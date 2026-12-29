@@ -7,6 +7,8 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+from cdrivemaster.system_change_journal import persist_system_change_record
+
 CONFIRM_TOKEN = "CLEAN-WINSXS"
 
 
@@ -93,15 +95,55 @@ def execute_component_cleanup(
         "/Online", "/Cleanup-Image", "/StartComponentCleanup", "/NoRestart"
     ]
     started = datetime.now(timezone.utc).isoformat()
+    before_state = {
+        "captured_at": started,
+        "root": str(root),
+        "free_bytes": before,
+        "plan": plan,
+    }
+    journal = persist_system_change_record(
+        operation="DISM_COMPONENT_CLEANUP",
+        phase="PREPARED",
+        status="PENDING",
+        before=before_state,
+        details={"requires_confirmation": CONFIRM_TOKEN, "reversible": False, "reset_base_used": False},
+    )
     try:
         cp = runner(
             argv, capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=timeout, check=False, shell=False
         )
         after = _free_bytes(root)
+        status = "SUCCEEDED" if cp.returncode == 0 else "FAILED"
+        journal_final = persist_system_change_record(
+            operation="DISM_COMPONENT_CLEANUP",
+            phase="COMPLETED" if cp.returncode == 0 else "NEEDS_REVIEW",
+            status=status,
+            before=before_state,
+            after={
+                "captured_at": datetime.now(timezone.utc).isoformat(),
+                "exit_code": int(cp.returncode),
+                "free_after_bytes": after,
+                "actual_free_space_delta_bytes": (
+                    after - before if before is not None and after is not None else None
+                ),
+                "stdout": (cp.stdout or "")[-3000:],
+                "stderr": (cp.stderr or "")[-2000:],
+            },
+            details={
+                "record_id": journal["record_id"],
+                "requires_confirmation": CONFIRM_TOKEN,
+                "reversible": False,
+                "reset_base_used": False,
+            },
+            record_id=journal["record_id"],
+        )
         return {
             "schema": "cdrivemaster.winsxs-cleanup-result.v1",
-            "status": "SUCCEEDED" if cp.returncode == 0 else "FAILED",
+            "status": status,
+            "journal_path": journal_final["journal_path"],
+            "journal_persisted": journal_final["persisted"],
+            "journal_record_id": journal["record_id"],
             "started_at": started,
             "completed_at": datetime.now(timezone.utc).isoformat(),
             "exit_code": cp.returncode,
@@ -118,9 +160,20 @@ def execute_component_cleanup(
             "notice": "实际 C 盘空闲空间变化包含同期系统活动影响，不等同于 DISM 单独回收量。",
         }
     except subprocess.TimeoutExpired as exc:
+        journal_final = persist_system_change_record(
+            operation="DISM_COMPONENT_CLEANUP",
+            phase="INTERRUPTED",
+            status="TIMEOUT_OR_STILL_RUNNING",
+            before=before_state,
+            details={"record_id": journal["record_id"], "error": repr(exc)},
+            record_id=journal["record_id"],
+        )
         return {
             "schema": "cdrivemaster.winsxs-cleanup-result.v1",
             "status": "TIMEOUT_OR_STILL_RUNNING",
+            "journal_path": journal_final["journal_path"],
+            "journal_persisted": journal_final["persisted"],
+            "journal_record_id": journal["record_id"],
             "started_at": started,
             "error": repr(exc),
             "free_before_bytes": before,
@@ -129,9 +182,20 @@ def execute_component_cleanup(
             "notice": "不要重复启动清理；先检查 DISM/CBS 日志和系统维护状态。",
         }
     except OSError as exc:
+        journal_final = persist_system_change_record(
+            operation="DISM_COMPONENT_CLEANUP",
+            phase="COMPLETED",
+            status="LAUNCH_FAILED",
+            before=before_state,
+            details={"record_id": journal["record_id"], "error": repr(exc)},
+            record_id=journal["record_id"],
+        )
         return {
             "schema": "cdrivemaster.winsxs-cleanup-result.v1",
             "status": "LAUNCH_FAILED",
+            "journal_path": journal_final["journal_path"],
+            "journal_persisted": journal_final["persisted"],
+            "journal_record_id": journal["record_id"],
             "started_at": started,
             "error": repr(exc),
             "reversible": False,

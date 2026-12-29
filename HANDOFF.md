@@ -28,7 +28,8 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 - 完整源码导入 commit：`4fabc816a914e41f36c2e93d895cef601f6b930b`，已推送 origin/main；GitHub Issue #1 已关闭。
 - GitHub main 干净 clone 227 项 SHA-256 核验：227/227 通过；Python 编译与 GUI 模块导入通过。
 - 19 项 Windows 失败已逐项闭环（9 项真实业务缺陷 + 10 项测试环境假设），回归 520 passed / 4 skipped / 0 failed；见 `docs/G8.0.7_DEFECT_LIST.md`、`docs/G8.0.7_TEST_REPORT.md`。
-- G8.1 进行中：Windows 11 x64 便携版重建成功，修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷（`packaging/windows/cdm_windows.manifest`）；隔离可恢复环境端到端清理/回滚/恢复/隔离区验收 4/4 PASS；pytest 521 passed / 4 skipped。详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md` 与 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
+- G8.1 进行中：Windows 11 x64 便携版重建成功，修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷（`packaging/windows/cdm_windows.manifest`）；隔离可恢复环境端到端清理/回滚/恢复/隔离区验收 4/4 PASS；完整构建在 Inno Setup 编译器门禁受阻。详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md` 与 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
+- G8.2 / G8.3 隔离环境 PASS：可复用验收套件 `tools/acceptance/g82_g83_isolated_acceptance.py` 13/13 PASS；修复 5 项真实缺陷（三处高影响系统变更审计日志缺失、VSS 官方风险披露不足、journal 安全元数据覆盖）；pytest 527 passed / 4 skipped / 0 failed。详见 `docs/G8.2_G8.3_ISOLATED_ACCEPTANCE_REPORT.md` 与 `docs/G8.2_G8.3_DEFECT_LIST.md`。
 - Inno Setup 编译器安装在本机被安全策略拦截，安装包生成/安装/升级/卸载受阻；Windows 10、真实 DPI/分辨率与高影响系统治理实机验收待独立测试机完成。
 - Inno Setup 快捷方式 WorkingDir 已改为 `{app}`。
 - 增加安装配置回归测试，覆盖快捷方式工作目录与卸载用户数据保护规则。

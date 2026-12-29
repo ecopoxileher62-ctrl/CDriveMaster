@@ -6,6 +6,8 @@ import shutil
 import subprocess
 from datetime import datetime, timezone
 
+from cdrivemaster.system_change_journal import persist_system_change_record
+
 CONFIRM_TOKEN = "INCREASE-VSS-QUOTA"
 PLAN_SCHEMA = "cdrivemaster.vss-quota-plan.v1"
 RESULT_SCHEMA = "cdrivemaster.vss-quota-result.v1"
@@ -60,9 +62,16 @@ def build_vss_quota_plan(
         "allocated_bytes": allocated,
         "increase_bytes": desired - current,
         "may_delete_snapshots": False,
+        "windows_may_remove_shadow_copies": True,
+        "reversible_by_tool": False,
         "reboot_required": False,
+        "irreversible_warning": (
+            "Windows 官方文档说明调整卷影副本存储关联大小可能导致已有卷影副本消失；"
+            "本工具不主动删除快照，也不提供缩减配额回滚。执行前应在可恢复测试环境验证或做好独立备份。"
+        ),
         "limitations": [
             "仅允许增加配额；不执行缩减或删除还原点/卷影副本。",
+            "Windows 调整卷影副本存储关联大小可能导致已有卷影副本消失，影响不可在本工具内撤销。",
             "增加配额会占用更多磁盘空间，不会立即释放 C 盘空间。",
             "执行后必须重新读取 vssadmin list shadowstorage 核实实际配额。",
             "卷影副本配额不等于可立即使用的空间，快照增长取决于系统变化量。",
@@ -94,6 +103,26 @@ def execute_vss_quota_increase(
         raise PermissionError("需要管理员权限；本工具不会自动提权")
     drive = str(plan["volume"]).upper()
     desired = int(plan["desired_maximum_bytes"])
+    before_state = {
+        "captured_at": datetime.now(timezone.utc).isoformat(),
+        "volume": drive,
+        "current_maximum_bytes": int(plan["current_maximum_bytes"]),
+        "used_bytes": int(plan["used_bytes"]),
+        "allocated_bytes": int(plan["allocated_bytes"]),
+        "desired_maximum_bytes": desired,
+        "plan": plan,
+    }
+    journal = persist_system_change_record(
+        operation="VSS_QUOTA_INCREASE",
+        phase="PREPARED",
+        status="PENDING",
+        before=before_state,
+        details={
+            "requires_confirmation": CONFIRM_TOKEN,
+            "reversible_by_tool": False,
+            "windows_may_remove_shadow_copies": True,
+        },
+    )
     # Use an exact byte count so the user's requested quota is not rounded by a display unit.
     size_arg = f"{desired}B"
     executable = shutil.which("vssadmin.exe") or "vssadmin.exe"
@@ -104,9 +133,34 @@ def execute_vss_quota_increase(
             argv, capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=timeout, check=False, shell=False
         )
+        status = "SUCCEEDED_NEEDS_RESCAN" if cp.returncode == 0 else "FAILED"
+        after_state = {
+            "captured_at": datetime.now(timezone.utc).isoformat(),
+            "exit_code": int(cp.returncode),
+            "stdout": (cp.stdout or "")[-3000:],
+            "stderr": (cp.stderr or "")[-2000:],
+            "verification_required": True,
+        }
+        journal_final = persist_system_change_record(
+            operation="VSS_QUOTA_INCREASE",
+            phase="COMPLETED" if cp.returncode == 0 else "NEEDS_REVIEW",
+            status=status,
+            before=before_state,
+            after=after_state,
+            details={
+                "record_id": journal["record_id"],
+                "requires_confirmation": CONFIRM_TOKEN,
+                "reversible_by_tool": False,
+                "windows_may_remove_shadow_copies": True,
+            },
+            record_id=journal["record_id"],
+        )
         return {
             "schema": RESULT_SCHEMA,
-            "status": "SUCCEEDED_NEEDS_RESCAN" if cp.returncode == 0 else "FAILED",
+            "status": status,
+            "journal_path": journal_final["journal_path"],
+            "journal_persisted": journal_final["persisted"],
+            "journal_record_id": journal["record_id"],
             "exit_code": cp.returncode,
             "stdout": (cp.stdout or "")[-6000:],
             "stderr": (cp.stderr or "")[-3000:],
@@ -117,17 +171,29 @@ def execute_vss_quota_increase(
             "reboot_required": False,
             "verification_required": True,
             "notice": (
-                "Windows 命令已完成，但尚未证明配额已按预期生效；请重新扫描并核实 vssadmin 实际结果。增加配额会占用更多磁盘空间。"
+                "Windows 命令已完成，但尚未证明配额已按预期生效；请重新扫描并核实 vssadmin 实际结果。"
+                "增加配额会占用更多磁盘空间，且 Windows 调整关联大小可能影响已有卷影副本，请核对快照清单。"
                 if cp.returncode == 0 else
                 "Windows 未接受配额修改；未报告成功。请重新读取当前配额后再决定是否重试。"
             ),
             "shell": False,
         }
     except subprocess.TimeoutExpired as exc:
+        journal_final = persist_system_change_record(
+            operation="VSS_QUOTA_INCREASE",
+            phase="INTERRUPTED",
+            status="TIMEOUT",
+            before=before_state,
+            details={"record_id": journal["record_id"], "error": repr(exc)},
+            record_id=journal["record_id"],
+        )
         return {
             "schema": RESULT_SCHEMA,
             "status": "TIMEOUT",
+            "journal_path": journal_final["journal_path"],
+            "journal_persisted": journal_final["persisted"],
+            "journal_record_id": journal["record_id"],
             "error": repr(exc),
             "verification_required": True,
-            "notice": "命令超时；先重新读取当前 VSS 配额，不要连续重复执行。",
+            "notice": "命令超时；先重新读取当前 VSS 配额与卷影副本清单，不要连续重复执行。",
         }

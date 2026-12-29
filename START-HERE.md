@@ -18,12 +18,13 @@
 - 完整源码导入 commit：`4fabc816a914e41f36c2e93d895cef601f6b930b`（229 项，推送至 origin/main）。
 - 远端干净 clone 227 项 SHA-256 核验：227/227 通过；Python 编译与 GUI 模块导入通过。
 - G8.0.7 已正式关闭：19 项失败逐项分析并闭环（9 项真实业务缺陷 + 10 项测试环境假设），回归 520 passed / 4 skipped / 0 failed；详见 `docs/G8.0.7_DEFECT_LIST.md` 与 `docs/G8.0.7_TEST_REPORT.md`。GitHub Issue #1 已关闭。
-- G8.1 进行中：Windows 11 x64 便携版重建成功（ZIP SHA-256 `218e21f67d22bc6e33bdc3fe7f3558f3f1d6c01e675057aa1f3a687cd70873ac`），修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷；隔离可恢复环境端到端清理/回滚/恢复/隔离区验收 4/4 PASS；pytest 521 passed / 4 skipped。详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md` 与 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
+- G8.1 进行中：Windows 11 x64 便携版重建成功（ZIP SHA-256 `218e21f67d22bc6e33bdc3fe7f3558f3f1d6c01e675057aa1f3a687cd70873ac`），修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷；隔离可恢复环境端到端清理/回滚/恢复/隔离区验收 4/4 PASS；完整构建在 Inno Setup 编译器门禁受阻，安装包未生成。详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md` 与 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
+- G8.2 / G8.3 隔离环境 PASS：新增 `tools/acceptance/g82_g83_isolated_acceptance.py`（13/13 PASS），修复 5 项高影响系统变更审计日志与 VSS 风险披露缺陷；pytest 527 passed / 4 skipped / 0 failed。详见 `docs/G8.2_G8.3_ISOLATED_ACCEPTANCE_REPORT.md` 与 `docs/G8.2_G8.3_DEFECT_LIST.md`。
 - 受阻/未完成：Inno Setup 编译器安装被本机安全策略拦截（安装包/升级/卸载未执行）；Windows 10、真实 DPI/分辨率矩阵、长路径与高影响系统治理实机验收仍未完成。
 - GitHub main 现在是完整可构建源码镜像，其他开发端可直接 clone 接续。
 
 ## 当前最高优先级
-G8.1：在独立 Windows 10/11 测试机完成安装、运行、升级、卸载、DPI/路径与真实清理验收；详见 BACKUP-AND-HANDOFF.md 与 docs/G8.0.5_WINDOWS_ACCEPTANCE.md。不得扩张新功能。
+G8.1 L4：在允许 Inno Setup 编译器且可恢复的独立 Windows 10/11 测试机完成安装包、升级/卸载、真实 DPI/路径矩阵；随后按 `tools/acceptance/g82_g83_isolated_acceptance.py` 对应场景执行 G8.2/G8.3 真实 L4 验收。不得扩张新功能。
 
 ## 接续规则
 源码备份完成后，按路线图先做 Windows 10/11 实机验收，再修复阻断项；不得先盲目增加功能。每次开发更新状态、日志、路线图、测试证据和哈希清单并提交 Git。

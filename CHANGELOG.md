@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.5 — G8.2 / G8.3 隔离验收与高影响操作可追溯性修复
+- **真实缺陷修复**：`vss_quota`、`system_actions`、`windows_component_store` 三个高影响系统变更入口补齐系统变更日志（PREPARED/COMPLETED/INTERRUPTED，SHA-256 完整性校验），并在最终记录保留确认短语与不可逆标记；组件存储清理超时/启动失败改为结构化返回。
+- **风险披露修复**：VSS 配额计划新增 `windows_may_remove_shadow_copies`、`reversible_by_tool` 与 `irreversible_warning`，明示 Windows 官方关于调整卷影副本存储关联大小可能导致已有卷影副本消失的警告。
+- 新增可复用隔离验收套件 `tools/acceptance/g82_g83_isolated_acceptance.py`：13/13 PASS，覆盖空间测量与账本、占用/确认门禁、删除失败回滚、中断恢复、同卷隔离、休眠/模式/分页/还原点/VSS/DISM 安全门（mock 命令）、5 项只读诊断与 100–200% 模拟缩放布局构造。
+- 全量回归：**527 passed / 4 skipped / 0 failed**（新增 6 项回归测试）。
+- 证据：`docs/G8.2_G8.3_ISOLATED_ACCEPTANCE_REPORT.md`、`docs/G8.2_G8.3_DEFECT_LIST.md`。
+- 安装包链路、Windows 10 构建、真实 DPI 矩阵与生产机高影响系统操作仍未验收；不得宣称 G8.1/G8.2/G8.3 完整 L4 通过。
+
 ## 0.10.5 — G8.1 隔离验收与 DPI 修复
 - **真实打包缺陷修复**：两个 Windows EXE 内嵌 manifest 未声明 DPI 感知；新增 `packaging/windows/cdm_windows.manifest`（PerMonitorV2 / PerMonitor / dpiAware=true/pm / longPathAware），两份 spec 引用并新增回归测试；重建后便携 ZIP SHA-256 为 `218e21f67d22bc6e33bdc3fe7f3558f3f1d6c01e675057aa1f3a687cd70873ac`。
 - 隔离可恢复环境端到端验收 4/4 PASS：跨卷缓存备份与源清理、逻辑删除量与卷级净变化分开测量、删除失败回滚、中断恢复冲突阻断、同卷隔离与不覆盖恢复、中文/空格/深层路径启动。
