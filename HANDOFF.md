@@ -24,36 +24,24 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 
 ## 二、当前基线与证据
 - 项目版本：0.10.5
-- 当前阶段：G8.0.6（Windows 安装配置修复）
-- 最近开发环境自动化测试：524 项通过；测试使用隔离临时 HOME/LOCALAPPDATA。
-- Python 源码编译：通过。
-- GUI 模块导入：通过。
+- 当前阶段：G8.0.7（完整源码远端备份）已完成；下一阶段 G8.1（Windows 实机验收）。
+- 完整源码导入 commit：`4fabc816a914e41f36c2e93d895cef601f6b930b`，已推送 origin/main。
+- GitHub main 干净 clone 227 项 SHA-256 核验：227/227 通过；Python 编译与 GUI 模块导入通过。
+- 干净 clone 全量自动化测试（Python 3.12.10 Windows，隔离临时 HOME/LOCALAPPDATA）：524 收集，501 通过、4 跳过、19 失败（Windows 平台分支差异，待 G8.4 复核）。此前 Linux 开发环境 524 项通过属历史证据。
 - Inno Setup 快捷方式 WorkingDir 已改为 `{app}`。
 - 增加安装配置回归测试，覆盖快捷方式工作目录与卸载用户数据保护规则。
 - Windows EXE、安装包、Windows 10/11 实机运行、升级/卸载和系统治理操作均尚未实机验收。
 
-**注意：524 项是开发环境自动化测试，不是 Windows 实机测试。**
+**注意：自动化测试属于 L2 证据，不是 Windows 实机 L4 测试。**
 
-## 三、P0：先完成完整源码入库（不可跳过）
-仓库现已提供自动导入脚本：`tools/import_0.10.5_source_to_github.ps1`。该脚本会核验 ZIP SHA-256、227 项清单、目标仓库 origin 和分支，再导入源码目录并执行 git commit/push。
-当前 GitHub 已有项目总纲、协作规则、状态、路线图、交接、发布说明及 Windows 验收清单，但完整 `src/`、`tests/`、`packaging/` 等应用源码树尚未逐文件完整同步。Issue #1 专门跟踪此事。
+## 三、P0：完整源码入库（已完成，可跳过导入，直接 clone）
+不要重新导入或从头重写应用。GitHub main 已包含完整 0.10.5 源码树：
+- 导入 commit：`4fabc816a914e41f36c2e93d895cef601f6b930b`
+- 实际导入：229 项（227 项 manifest + G8.0.6-SHA256-MANIFEST.json + .gitattributes），覆盖 src/、tests/、packaging/、pyproject.toml、全部启动脚本、docs 与 G7/G8 历史 manifest。
+- 远端干净 clone 227/227 项大小与 SHA-256 核验通过；编译与 GUI 导入通过；全量测试 501 通过 / 4 跳过 / 19 失败。
+- 7 个与远端同名的治理/文档文件在交接更新 commit 中恢复为远端较新版本；原始 manifest 版本可从导入 commit 回溯。完整证据见 BACKUP-AND-HANDOFF.md 与 SYNC-REPORT-2026-12-29.md。
 
-最新完整源码包：
-- 文件名：`CDriveMaster-G8.0.6-packaging-hardening.zip`
-- 版本：0.10.5
-- 文件数：227
-- SHA-256：`86341b74eebfb5b2c096610cff5270c8cc159cd884c878b992794946cb7e4b24`
-
-该压缩包目前作为本轮对话的交付附件提供，不要假设它已经存在于 GitHub。若当前执行环境无法访问附件，请向用户索取该 ZIP，不要从旧版本猜测或重建源码。
-
-导入要求：
-1. 将 ZIP 解压到独立项目工作区。
-2. 检查恶意/意外文件、密钥、个人数据、缓存和构建产物；不提交密钥或用户隐私。
-3. 按原始相对路径导入完整源码、测试、打包配置和文档。
-4. 以一个或少量清晰 commit 完成批量导入；不要把 ZIP 本身当成源码同步完成。
-5. 回读 GitHub 文件清单，核对关键路径、版本、测试和 SHA-256。
-6. 更新 `STATUS.md`、`SYNC-REPORT-2026-12-29.md` 和 Issue #1，明确源码树是否已完整同步。
-7. 若平台写入工具不支持批量二进制/文件导入，使用可用的 Git 本地 clone/push、GitHub Git Database API 或其他经授权的文件传输方式；不要谎称完成。
+新开发端直接执行 `git clone https://github.com/ecopoxileher62-ctrl/CDriveMaster.git`，按本文件第四节开始 G8.1 实机验收。
 
 ## 四、P1：Windows 10/11 实机验收
 源码入库并可从仓库干净检出后，优先完成 Windows 验收，不要先扩张普通功能：
@@ -80,5 +68,5 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 只有在完整源码入库且可干净检出、Windows 10/11 实机关键验收有可复核证据后，才可宣布对应阶段完成。未通过项必须列出缺陷、复现步骤和后续负责人。
 
 
-## 最新附件说明（2026-12-29）
-完整源码 ZIP 已附在本轮会话中，227 个文件与包内 SHA-256 manifest 逐项核对全部通过。ZIP SHA-256：`86341b74eebfb5b2c096610cff5270c8cc159cd884c878b992794946cb7e4b24`。请直接使用该附件完成源码树导入；不要把附件存在误判为 GitHub 远端已包含源码。
+## 最新同步说明（2026-12-29）
+完整源码树已实际提交并核验在 GitHub main（commit `4fabc816a914e41f36c2e93d895cef601f6b930b`），不再依赖会话附件。历史 ZIP SHA-256 记录为 `86341b74eebfb5b2c096610cff5270c8cc159cd884c878b992794946cb7e4b24`；本轮工作区未找到 ZIP，故以完整 0.10.5 源码工作树 227/227 manifest 核验作为导入依据。

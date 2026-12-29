@@ -4,7 +4,7 @@
 仓库：https://github.com/ecopoxileher62-ctrl/CDriveMaster
 默认分支：main
 当前版本：0.10.5
-当前阶段：G8.0.6
+当前阶段：G8.0.7（完整源码远端备份）已完成；G8.1（Windows 实机验收）待执行
 
 ## 1. 目的
 本文件是所有接手端必须先看的备份状态登记与交接入口。GitHub 是跨端唯一事实来源。任何“已备份/已同步”结论必须以远端文件实际存在、可读取、哈希匹配为依据，不以本地 ZIP、聊天附件或脚本存在作为依据。
@@ -20,41 +20,63 @@
 - G8.0.5/G8.0.6 发布说明与 Windows 验收清单
 - CHANGELOG.md、README.md、SYNC-REPORT-2026-12-29.md
 - 自动导入脚本：tools/import_0.10.5_source_to_github.ps1
+- 完整源码树：src/（83 项）、tests/（105 项）、packaging/（4 项）、docs/（15 项）、根目录配置与启动脚本（20 项）、G7/G8 历史 SHA-256 清单、G8.0.6-SHA256-MANIFEST.json、.gitattributes
 
-以上文件已从 GitHub main 分支读取核验。
+## 3. 0.10.5 完整源码导入与核验结果（PASS）
+### 3.1 来源与校验
+- 原始 ZIP `CDriveMaster-G8.0.6-packaging-hardening.zip`（历史记录 SHA-256 `86341b74eebfb5b2c096610cff5270c8cc159cd884c878b992794946cb7e4b24`）在本轮执行环境中未找到，因此无法对本轮 ZIP 文件本身重新计算 SHA-256。
+- 本轮使用工作区中完整的 0.10.5 源码工作树 `CDriveMaster-G8.0.6-packaging-hardening/CDriveMaster`，与 `G8.0.6-SHA256-MANIFEST.json`（version=0.10.5，227 项）逐文件大小与 SHA-256 核验：**227/227 通过，0 缺失、0 不匹配**。
+- 敏感信息扫描：227 项内未发现 API 密钥、密码、Token 或个人扫描数据；仅包含应用内硬编码的安全确认口令常量（CONFIRM_TOKEN 等业务常量），属源码正常组成部分。未提交缓存、临时文件、构建产物或无关个人数据。
 
-## 3. 0.10.5 完整源码备份现状（重要）
-本地交付 ZIP：CDriveMaster-G8.0.6-packaging-hardening.zip
-- 版本：0.10.5
-- 清单文件数：227
-- 清单逐文件大小与 SHA-256：227/227 通过
-- ZIP SHA-256：86341b74eebfb5b2c096610cff5270c8cc159cd884c878b992794946cb7e4b24
+### 3.2 导入 commit
+- 源码导入 commit：`4fabc816a914e41f36c2e93d895cef601f6b930b`
+- 提交信息：`chore: import complete C Drive Master 0.10.5 source tree`
+- 推送至 `origin/main`，未强制覆盖、未删除任何既有治理文档。
+- 本轮导入文件总数：**229 项**（227 项 manifest 文件 + `G8.0.6-SHA256-MANIFEST.json` + `.gitattributes`），其中新增 222 项、修改 7 项；导入后 main 分支共 237 个文件。
+- `.gitattributes` 设置 `* -text` 且仓库 `core.autocrlf=false`，确保跨平台检出保持原字节与哈希一致。
 
-**但该 ZIP 尚未存入 GitHub，源码目录也尚未导入 GitHub。** 当前远端 main 分支根目录实测不存在 src/、tests/、packaging/、pyproject.toml 和 G8.0.6 源码 manifest。因此当前远端已备份项目治理/交接文档，但尚未完整备份可运行应用源码；不得宣称仓库已是完整可构建源码镜像。
+### 3.3 远端 227 项哈希核验
+从 GitHub main 干净 clone 后逐文件重新计算大小与 SHA-256（针对 commit `4fabc816a914e41f36c2e93d895cef601f6b930b`）：
+- manifest 条目：227
+- 缺失：0
+- 大小/SHA-256 不匹配：0
+- 结果：**227/227 通过**
 
-## 4. P0 备份完成条件
-1. 将 0.10.5 源码 ZIP 解压，并确认包内 227 项 manifest。
-2. 将 src/、tests/、packaging/、项目配置、启动脚本、历史 manifest 与相关文档按原路径提交。
-3. 远端回读目录，确认所有预期路径存在。
-4. 远端逐文件重新计算大小与 SHA-256；完整核验 manifest 列出的 227 项。
-5. 从远端干净 clone，运行 Python 编译、GUI 导入及自动化测试。
-6. 更新本文件、START-HERE、STATUS、SYNC-REPORT、Issue #1，记录导入 commit、文件数、哈希核验结果及干净克隆测试证据。
+### 3.4 干净 clone 测试
+从 `https://github.com/ecopoxileher62-ctrl/CDriveMaster.git` 重新干净 clone（Python 3.12.10 x64，pytest 9.2.0，tkinter 可用，隔离临时 HOME/LOCALAPPDATA）：
+- Python 源码编译 `python -m compileall -q src tests`：**通过**
+- GUI 模块导入 `cdrivemaster.gui` / `cleaner_center` / `gui_entry` / `cleaner_entry`：**通过**
+- 全量自动化测试（pytest -q）：收集 524 项，**501 通过、4 跳过、19 失败**（耗时 72.53s）。
+- 19 项失败集中在该 Windows 环境与原 Linux 开发环境的平台分支差异（`os.name`、Windows 命令调用、NTFS 硬链接/重解析点、管理员权限分支；其中 `test_windows_system.py` 触发的 `sc.exe` 被本机安全策略拦截）。这 19 项需作为 G8.1/G8.4 的平台兼容整改项复核，**不得将此前 Linux 环境的 524 项通过直接沿用为本轮结果**。
 
-只有 1–6 全部完成，才能把“完整源码远端备份”标记为 PASS。
+### 3.5 治理文档覆盖说明
+导入 commit `4fabc816a914e41f36c2e93d895cef601f6b930b` 为使 227 项逐字节对齐 manifest，曾将 7 个与远端同名的治理/文档文件替换为 0.10.5 原始版本。随后的交接文档更新 commit 已恢复远端较新的治理版本（CHANGELOG.md、README.md、STATUS.md、docs/G8.0.5_RELEASE_NOTES.md、docs/G8.0.5_WINDOWS_ACCEPTANCE.md、docs/G8.0.6_RELEASE_NOTES.md、docs/ROADMAP.md），并补充本轮结果。因此最终 main 上：
+- 220/227 项与原始 manifest 完全一致；
+- 7 项治理/文档为有意保留的远端较新版本（均可从 commit `4fabc816a914e41f36c2e93d895cef601f6b930b` 回溯原始 manifest 版本）；
+- 全部源码、测试、打包配置、启动脚本与 12 份历史 manifest 与原始 manifest 100% 一致。
+
+## 4. P0 备份完成条件（全部达成）
+1. 已核验 0.10.5 完整源码工作树 227 项 manifest。✅
+2. 已按原始相对路径导入 src、tests、packaging、项目配置、启动脚本、历史 manifest 与相关文档。✅
+3. 已从 GitHub 回读目录与关键路径。✅
+4. 已对导入 commit 的远端干净 clone 完整核验 227 项大小与 SHA-256：227/227 通过。✅
+5. 已在干净 clone 运行编译、GUI 导入和全量自动化测试，并真实记录 501 通过 / 4 跳过 / 19 失败。✅
+6. 已更新本文件、START-HERE、STATUS、SYNC-REPORT、HANDOFF、docs/ROADMAP 与 Issue #1。✅
+
+**结论：G8.0.7 完整源码远端备份 PASS（远端可恢复、其他开发端可独立接续）。Windows 实机验收仍未完成。**
 
 ## 5. 远端接手入口
 新开发端按顺序读取：START-HERE.md → PROJECT_CHARTER.md → DEVELOPMENT_RULES.md → STATUS.md → 本文件 → HANDOFF.md / HANDOFF-PROMPT-0.10.5.md → docs/ROADMAP.md → docs/G8.0.6_RELEASE_NOTES.md → docs/G8.0.5_WINDOWS_ACCEPTANCE.md → GitHub Issue #1。
 
-## 6. 后续开发计划
-- G8.0.7（P0）：完整源码远端备份与干净克隆验证。
-- G8.1（P1）：Windows 10/11 x64 构建、启动、安装、升级、卸载、DPI、路径兼容验收。
-- G8.2（P1）：清理真实执行验收；区分逻辑删除量、理论回收量、卷级实测净变化。
-- G8.3（P1）：休眠、虚拟内存、系统还原/卷影副本专项安全验收。
-- G8.4（P2）：修复实机缺陷、完善用户报告与恢复闭环。
-- G9（P2）：正式发布候选、安装包签名/哈希、发布说明和交付验收。
+## 6. 后续开发计划与负责人
+- G8.1（P1）：Windows 10/11 x64 实机安装、运行、升级、卸载、DPI/路径兼容验收；负责人：Windows 实机验收开发端（用户负责最终使用体验验收）。
+- G8.2（P1）：真实清理效果、空间释放及失败恢复验收；负责人：Windows 实机验收开发端。
+- G8.3（P1）：休眠、虚拟内存、系统还原/卷影副本专项安全测试；负责人：Windows 实机验收开发端。
+- G8.4（P2）：修复实机缺陷，含本轮 19 项 Windows 平台测试差异复核；负责人：应用开发端。
+- G9（P2）：正式发布候选、安装包签名/哈希、发布说明和交付验收；负责人：发布负责端。
 
 ## 7. 项目隔离与安全
 C Drive Master 与 Natural-Stone-Studio 完全独立。禁止交叉提交任何代码、文档、Issue、版本或发布包。不得提交密钥、个人数据、真实用户扫描记录。高风险系统操作只在可恢复测试环境进行，并逐项确认。
 
 ## 8. 当前明确结论
-**交接入口和后续计划已在远端；完整源码远端备份仍为 BLOCKED，等待 P0 源码导入及回读验证。**
+**完整 0.10.5 源码树已在 GitHub main，导入 commit `4fabc816a914e41f36c2e93d895cef601f6b930b`，227/227 远端哈希核验通过，干净 clone 可编译、可导入 GUI、可运行全部测试；Windows 10/11 实机验收（G8.1）尚未开始。**
