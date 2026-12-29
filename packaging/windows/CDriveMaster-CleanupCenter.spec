@@ -29,6 +29,7 @@ exe = EXE(
     upx=False,
     console=False,
     disable_windowed_traceback=False,
+    manifest=str(Path(SPECPATH) / "cdm_windows.manifest"),
 )
 coll = COLLECT(
     exe, a.binaries, a.datas,

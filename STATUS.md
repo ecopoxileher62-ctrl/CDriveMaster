@@ -26,15 +26,17 @@
 - 19 项 Windows 自动化测试失败逐项结论见 `docs/G8.0.7_DEFECT_LIST.md`：9 项真实业务缺陷 + 10 项测试环境假设问题，全部修复；回归 **520 passed, 4 skipped, 0 failed**。测试报告见 `docs/G8.0.7_TEST_REPORT.md`。
 
 ## G8.1 当前进度（进行中）
-- Windows 11 x64 便携版构建成功，主程序与安全瘦身中心 EXE 启动冒烟通过；5 项只读系统诊断全部 OK。
-- 构建脚本 4 项真实缺陷已修复。详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md`。
-- 本轮未对用户生产机执行任何真实清理或高影响系统修改。
+- Windows 11 x64 便携版重建成功（ZIP SHA-256 `ecfe7062ec11316df6a4fe38018771abcb9b103b7694df12a59e36a5a13d0022`），修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷；新增 `packaging/windows/cdm_windows.manifest` 与回归测试。
+- 隔离可恢复环境端到端验收 4/4 PASS（跨卷缓存备份与源清理、卷级净变化测量、删除失败回滚、中断恢复冲突阻断、同卷隔离与不覆盖恢复、中文/空格/深层路径启动）；便携 ZIP 解压与两个 EXE 启动 PASS。详见 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
+- 回归测试：pytest 521 passed / 4 skipped / 0 failed；构建脚本 unittest discover 525 tests OK (skipped=4)。
+- 5 项只读系统诊断与高影响操作确认机制核验通过；未对用户生产机执行任何真实清理或高影响系统修改。
 
 ## 尚未完成/未验证
-- Windows 10 x64 构建与运行；Inno Setup 安装包生成、升级、卸载与数据保留。
-- DPI/分辨率矩阵、中文用户名/空格/长路径矩阵。
-- 真实清理、占用文件、部分失败与卷级净变化测量（G8.2）。
-- 休眠、虚拟内存、系统还原/卷影副本专项高影响验收（G8.3，须在可恢复测试环境）。
+- **受阻**：Inno Setup 编译器安装被本机安全策略拦截，安装包生成/安装/覆盖升级/卸载与用户数据保留未执行。
+- Windows 10 x64 构建与运行；真实 100/125/150/200% DPI 与分辨率矩阵（本轮仅验证 manifest 声明）。
+- `LongPathsEnabled=0` 下 >260 字符 Win32 长路径实测。
+- 生产环境真实清理收益、占用文件与卷级净变化测量（G8.2，隔离环境已通过）。
+- 休眠、虚拟内存、系统还原/卷影副本专项高影响实机验收（G8.3，须在可恢复测试环境）。
 
 ## 下一步顺序
 1. P1：在独立 Windows 10/11 测试机完成 docs/G8.0.5_WINDOWS_ACCEPTANCE.md（G8.1）。

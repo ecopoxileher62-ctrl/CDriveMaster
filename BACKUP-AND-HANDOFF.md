@@ -70,8 +70,9 @@
 - 测试报告：`docs/G8.0.7_TEST_REPORT.md`。
 - 修复后回归：524 收集，**520 passed, 4 skipped, 0 failed**（4 项跳过均为 POSIX 分支在 Windows 上的设计内跳过）。
 - 额外修复：Windows 构建脚本 4 项缺陷、两份 PyInstaller spec 路径、Windows Update 只读诊断查询、验收清单契约措辞。
-- Windows 11 x64 便携版构建成功（ZIP SHA-256 `de24c59877a1857485f6584309a2401b768e8e71e45fc54775ae73c208a6a6b6`），主程序与独立清理中心 EXE 启动冒烟通过；进度见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md`。
-- Windows 实机完整验收（G8.1）仍未完成。
+- Windows 11 x64 便携版重建成功（ZIP SHA-256 `ecfe7062ec11316df6a4fe38018771abcb9b103b7694df12a59e36a5a13d0022`）；修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷，新增 `packaging/windows/cdm_windows.manifest` 与回归测试；pytest 521 passed / 4 skipped。
+- 隔离可恢复环境端到端验收 4/4 PASS（跨卷缓存清理、逻辑删除量与卷级净变化分开测量、删除失败回滚、中断恢复冲突阻断、同卷隔离与不覆盖恢复、中文/空格/深层路径启动），ZIP 解压与两个 EXE 启动 PASS；详见 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
+- Inno Setup 编译器安装被本机安全策略拦截，安装包链路受阻；Windows 实机完整验收（G8.1）仍未完成。
 
 ## 5. 远端接手入口
 新开发端按顺序读取：START-HERE.md → PROJECT_CHARTER.md → DEVELOPMENT_RULES.md → STATUS.md → 本文件 → HANDOFF.md / HANDOFF-PROMPT-0.10.5.md → docs/ROADMAP.md → docs/G8.0.6_RELEASE_NOTES.md → docs/G8.0.5_WINDOWS_ACCEPTANCE.md → GitHub Issue #1。
@@ -87,4 +88,4 @@
 C Drive Master 与 Natural-Stone-Studio 完全独立。禁止交叉提交任何代码、文档、Issue、版本或发布包。不得提交密钥、个人数据、真实用户扫描记录。高风险系统操作只在可恢复测试环境进行，并逐项确认。
 
 ## 8. 当前明确结论
-**完整 0.10.5 源码树已在 GitHub main，导入 commit `4fabc816a914e41f36c2e93d895cef601f6b930b`，227/227 远端哈希核验通过，干净 clone 可编译、可导入 GUI、可运行全部测试；Windows 10/11 实机验收（G8.1）尚未开始。**
+**完整 0.10.5 源码树已在 GitHub main，导入 commit `4fabc816a914e41f36c2e93d895cef601f6b930b`，227/227 远端哈希核验通过，干净 clone 可编译、可导入 GUI、可运行全部测试；G8.1 已完成 Windows 11 便携构建、DPI manifest 修复与隔离可恢复环境端到端验收，但安装包链路受阻、Windows 10 与真实显示/高影响实机验收尚未完成。**

@@ -37,6 +37,16 @@ class WindowsReleasePackagingTests(unittest.TestCase):
         self.assertNotIn("[UninstallDelete]", installer)
         self.assertIn("DefaultDirName={autopf}\\C Drive Master", installer)
 
+    def test_executables_declare_per_monitor_dpi_awareness(self):
+        manifest = (ROOT / "packaging/windows/cdm_windows.manifest").read_text(encoding="utf-8")
+        self.assertIn("PerMonitorV2", manifest)
+        self.assertIn("dpiAware", manifest)
+        self.assertIn("longPathAware", manifest)
+        self.assertIn("asInvoker", manifest)
+        for spec_name in ("CDriveMaster.spec", "CDriveMaster-CleanupCenter.spec"):
+            spec = (ROOT / "packaging/windows" / spec_name).read_text(encoding="utf-8")
+            self.assertIn("cdm_windows.manifest", spec)
+
     def test_manual_acceptance_checklist_exists(self):
         checklist = ROOT / "docs/G8.0.5_WINDOWS_ACCEPTANCE.md"
         self.assertTrue(checklist.is_file())
