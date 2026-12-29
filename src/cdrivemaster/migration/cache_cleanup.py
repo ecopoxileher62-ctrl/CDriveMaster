@@ -8,6 +8,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from ..platform_stat import entry_stat
+
 IS_WINDOWS = os.name == "nt"
 
 ALLOWED_CATEGORIES = {
@@ -51,7 +53,7 @@ def _inventory(root: Path, max_files: int, max_bytes: int) -> tuple[list[dict], 
                 for entry in entries:
                     path = Path(entry.path)
                     try:
-                        st = entry.stat(follow_symlinks=False)
+                        st = entry_stat(entry, follow_symlinks=False)
                         attrs = int(getattr(st, "st_file_attributes", 0))
                         if entry.is_symlink() or (attrs & 0x400):
                             rejected.append({"path": str(path), "reason": "reparse point/symlink"})

@@ -1,15 +1,17 @@
 import os
-import tempfile
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch, Mock
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from support_paths import clean_temp_dir
 from cdrivemaster.analysis.ntfs_compression import (
     build_ntfs_compression_plan, execute_ntfs_compression, CONFIRM_TOKEN
 )
 
 class NtfsCompressionTests(unittest.TestCase):
     def test_plan_only_selects_allowlisted_text_files(self):
-        with tempfile.TemporaryDirectory() as t:
+        with clean_temp_dir() as t:
             profile=Path(t)/"profile"
             work=profile/"Work"
             work.mkdir(parents=True)
@@ -23,7 +25,7 @@ class NtfsCompressionTests(unittest.TestCase):
             self.assertFalse(report["execution_performed"])
 
     def test_rejects_user_profile_root_and_outside_path(self):
-        with tempfile.TemporaryDirectory() as t:
+        with clean_temp_dir() as t:
             profile=Path(t)/"profile"
             profile.mkdir()
             outside=Path(t)/"outside"
@@ -34,7 +36,7 @@ class NtfsCompressionTests(unittest.TestCase):
                 build_ntfs_compression_plan(outside,user_profile=profile)
 
     def test_protected_nested_directory_is_skipped(self):
-        with tempfile.TemporaryDirectory() as t:
+        with clean_temp_dir() as t:
             profile=Path(t)/"profile"
             work=profile/"Work"
             (work/"Documents").mkdir(parents=True)
@@ -45,7 +47,7 @@ class NtfsCompressionTests(unittest.TestCase):
             self.assertEqual(Path(report["candidates"][0]["path"]).name,"public.txt")
 
     def test_execution_requires_exact_confirmation(self):
-        with tempfile.TemporaryDirectory() as t:
+        with clean_temp_dir() as t:
             profile=Path(t)/"profile"
             work=profile/"Work"
             work.mkdir(parents=True)
@@ -57,7 +59,7 @@ class NtfsCompressionTests(unittest.TestCase):
 
     @patch("cdrivemaster.analysis.ntfs_compression._is_windows", return_value=False)
     def test_non_windows_execution_blocked(self,_mock):
-        with tempfile.TemporaryDirectory() as t:
+        with clean_temp_dir() as t:
             profile=Path(t)/"profile"
             work=profile/"Work"
             work.mkdir(parents=True)
@@ -70,7 +72,7 @@ class NtfsCompressionTests(unittest.TestCase):
     @patch("cdrivemaster.analysis.ntfs_compression._is_windows", return_value=True)
     @patch("cdrivemaster.analysis.ntfs_compression.shutil.disk_usage")
     def test_execution_uses_fixed_compact_and_shell_false(self,disk_usage,_mock):
-        with tempfile.TemporaryDirectory() as t:
+        with clean_temp_dir() as t:
             profile=Path(t)/"profile"
             work=profile/"Work"
             work.mkdir(parents=True)
@@ -89,7 +91,7 @@ class NtfsCompressionTests(unittest.TestCase):
 
     @patch("cdrivemaster.analysis.ntfs_compression._is_windows", return_value=True)
     def test_plan_drift_blocks_execution(self,_mock):
-        with tempfile.TemporaryDirectory() as t:
+        with clean_temp_dir() as t:
             profile=Path(t)/"profile"
             work=profile/"Work"
             work.mkdir(parents=True)

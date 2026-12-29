@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.5 — G8.0.7 / G8.1 进度
+- **真实缺陷修复**：Windows 上 `DirEntry.stat()` 不返回 `st_nlink/st_dev/st_ino`，导致缓存清理把所有普通文件误判为硬链接并拒绝执行、查重与扫描硬链接去重失效；新增 `platform_stat.entry_stat()` 并接入 6 个模块。
+- **Windows 构建修复**：`build_windows.ps1` 解释器探测、项目根目录计算、PowerShell 5.1 错误处理与中文启动脚本复制；两份 PyInstaller spec 改为基于 `SPECPATH` 解析路径。
+- **只读诊断修复**：`windows_system.py` Windows Update 下载缓存统计过滤目录，5 项只读诊断全部 OK。
+- **测试环境假设修复**：保护目录临时路径（`tests/support_paths.py`）、Windows cmd shim、POSIX 分支 patch、服务查询桩；未删除测试、未降低断言。
+- Windows 11 x64 便携版构建成功，主程序与安全瘦身中心 EXE 启动冒烟通过；回归测试 520 passed / 4 skipped / 0 failed。
+- Windows 10、Inno Setup 安装包、升级/卸载、DPI/路径矩阵与真实清理高影响验收仍未完成。
+
 ## 0.10.5 — G8.0.6
 - 修正 Inno Setup 安装后主程序与安全瘦身中心快捷方式的 WorkingDir，统一指向 {app}，不再错误指向用户文档目录。
 - 新增安装配置回归测试，覆盖快捷方式工作目录与卸载用户数据保护规则。

@@ -6,6 +6,8 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from ..platform_stat import entry_stat
+
 SCHEMA = "cdrivemaster.duplicate-report.v1"
 DEFAULT_EXTENSIONS = {
     ".exe", ".msi", ".msix", ".zip", ".7z", ".rar", ".iso",
@@ -71,7 +73,7 @@ def find_exact_duplicates(
             with os.scandir(current) as entries:
                 for entry in entries:
                     try:
-                        st = entry.stat(follow_symlinks=False)
+                        st = entry_stat(entry, follow_symlinks=False)
                         if _is_reparse(entry, st):
                             skipped_reparse += 1
                             continue

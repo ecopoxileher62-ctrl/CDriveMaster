@@ -1,12 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
 # Windows x64 onedir build. Build only on Windows with matching Python architecture.
+from pathlib import Path
 from PyInstaller.utils.hooks import collect_submodules
 
+ROOT = Path(SPECPATH).resolve().parent.parent
 hidden = collect_submodules("cdrivemaster")
 
 a = Analysis(
-    ["src/cdrivemaster/cleaner_entry.py"],
-    pathex=["src"],
+    [str(ROOT / "src/cdrivemaster/cleaner_entry.py")],
+    pathex=[str(ROOT / "src")],
     binaries=[],
     datas=[],
     hiddenimports=hidden,

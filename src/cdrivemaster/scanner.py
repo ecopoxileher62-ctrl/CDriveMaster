@@ -11,6 +11,8 @@ from collections import defaultdict
 from dataclasses import dataclass, asdict
 from typing import Any, Callable
 
+from .platform_stat import entry_stat
+
 FILE_ATTRIBUTE_REPARSE_POINT = 0x0400
 
 # Avoid traversing volatile/protected system locations where a normal directory walk
@@ -182,7 +184,7 @@ class DriveScanner:
                     last_progress_at = now
                 path = Path(entry.path)
                 try:
-                    st = entry.stat(follow_symlinks=False)
+                    st = entry_stat(entry, follow_symlinks=False)
                 except OSError as exc:
                     self.errors.append(ScanError(str(path), repr(exc)))
                     continue

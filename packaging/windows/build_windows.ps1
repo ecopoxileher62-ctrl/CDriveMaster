@@ -4,7 +4,7 @@ param(
     [switch]$SkipInstaller
 )
 $ErrorActionPreference = "Stop"
-$ProjectRoot = Split-Path -Parent $PSScriptRoot
+$ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Set-Location $ProjectRoot
 
 if (-not $IsWindows -and $env:OS -ne "Windows_NT") {
@@ -20,9 +20,22 @@ if ([Environment]::Is64BitOperatingSystem -ne $true) {
 
 $Python = Get-Command py -ErrorAction SilentlyContinue
 if (-not $Python) { throw "Python Launcher 'py' not found. Install Python 3.11+ x64." }
-& py -3.11 -c "import sys,struct,tkinter; assert sys.version_info >= (3,11); assert struct.calcsize('P')*8 == 64; print(sys.version)"
-if ($LASTEXITCODE -ne 0) { throw "Python 3.11+ x64 is required, with working Tkinter." }
-$PythonExe = (& py -3.11 -c "import sys; print(sys.executable)").Trim()
+$PythonExe = $null
+foreach ($Minor in @("3.13","3.12","3.11")) {
+    $PreviousEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $Probe = & py "-$Minor" -c "import sys,struct,tkinter; assert sys.version_info >= (3,11); assert struct.calcsize('P')*8 == 64; print(sys.executable)" 2>$null
+        $ProbeExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $PreviousEap
+    }
+    if ($ProbeExit -eq 0 -and $Probe) {
+        $PythonExe = ($Probe | Select-Object -Last 1).Trim()
+        break
+    }
+}
+if (-not $PythonExe) { throw "Python 3.11+ x64 is required, with working Tkinter. Checked py -3.13, -3.12, -3.11." }
 
 $Version = (& $PythonExe -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])").Trim()
 if (-not $Version) { throw "Unable to read project version from pyproject.toml." }
@@ -68,8 +81,7 @@ if ((Get-Item $CleanupExe).Length -lt 1MB) { throw "Cleanup center EXE is unexpe
 $Release = Join-Path $Dist "CDriveMaster-Portable"
 New-Item -ItemType Directory -Path $Release -Force | Out-Null
 Copy-Item (Join-Path $Dist "CDriveMaster\*") $Release -Recurse -Force
-Copy-Item "启动 C Drive Master.bat" $Release
-Copy-Item "安全瘦身中心.bat" $Release
+Copy-Item (Join-Path $ProjectRoot "*.bat") $Release
 Copy-Item "README.md" $Release
 Copy-Item "docs\ROADMAP.md" $Release
 Copy-Item "docs\G8.0.5_RELEASE_NOTES.md" $Release

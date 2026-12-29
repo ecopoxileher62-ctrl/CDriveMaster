@@ -69,7 +69,7 @@ def analyze_windows_system(root: str = r"C:\\") -> dict:
         ("Windows更新下载缓存目录", [
             "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
             "$p=Join-Path $env:windir 'SoftwareDistribution\\Download'; "
-            "if(Test-Path -LiteralPath $p){Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue | "
+            "if(Test-Path -LiteralPath $p){Get-ChildItem -LiteralPath $p -Force -File -ErrorAction SilentlyContinue | "
             "Measure-Object -Property Length -Sum | ConvertTo-Json -Compress}else{'NOT_FOUND'}"
         ], 30),
     ]

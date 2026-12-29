@@ -6,6 +6,8 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+from ..platform_stat import entry_stat
+
 CONFIRM_TOKEN = "COMPRESS-APPROVED-FILES"
 SCHEMA = "cdrivemaster.ntfs-compression-plan.v1"
 ALLOWED_EXTENSIONS = {
@@ -81,7 +83,7 @@ def build_ntfs_compression_plan(
                             continue
                         if not entry.is_file(follow_symlinks=False):
                             continue
-                        st = entry.stat(follow_symlinks=False)
+                        st = entry_stat(entry, follow_symlinks=False)
                         if int(getattr(st, "st_nlink", 1)) > 1:
                             skipped["reparse_or_link"] += 1
                             continue

@@ -99,11 +99,18 @@ class TempCleanerTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 clean_stale_temp_files(preview,CONFIRM_TOKEN)
     def test_system_temp_requires_windows_and_admin(self):
+        import os
+        from types import SimpleNamespace
+        from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"Temp"; root.mkdir()
             preview=preview_stale_temp_files({"path":str(root),"kind":"WINDOWS_TEMP"})
-            with self.assertRaises(OSError):
-                clean_stale_temp_files(preview,CONFIRM_TOKEN,admin_check=lambda:True)
+            with patch("cdrivemaster.analysis.temp_cleaner.os", SimpleNamespace(name="posix")):
+                with self.assertRaises(OSError):
+                    clean_stale_temp_files(preview,CONFIRM_TOKEN,admin_check=lambda:True)
+            if os.name == "nt":
+                with self.assertRaises(PermissionError):
+                    clean_stale_temp_files(preview,CONFIRM_TOKEN,admin_check=lambda:False)
     def test_invalid_age_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"Temp"; root.mkdir()

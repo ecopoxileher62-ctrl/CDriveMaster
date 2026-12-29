@@ -37,13 +37,19 @@
 ## 四、治理文档处理
 导入 commit 为使 227 项逐字节对齐 manifest，替换了 7 个同名治理/文档文件；随后的交接更新 commit 已恢复远端较新的治理版本，并更新 `BACKUP-AND-HANDOFF.md`、`START-HERE.md`、`STATUS.md`、`HANDOFF.md`、`docs/ROADMAP.md` 与 Issue #1。最终 main 上 220/227 与原始 manifest 一致，7 项为有意保留的远端较新治理文档；全部源码、测试、打包配置、启动脚本与历史 manifest 与原始 manifest 完全一致。
 
-## 五、仍未完成
-1. G8.1：Windows 10/11 x64 构建、EXE 启动、安装/升级/卸载、DPI 与路径兼容实机验收。
+## 五、G8.0.7 收尾与 G8.1 进度（同日追加）
+- GitHub Issue #1 已真实更新并关闭（状态 closed，含导入 commit、229 项、227/227 哈希、编译/GUI 导入/测试证据）。
+- 19 项失败逐项闭环：9 项真实业务缺陷（`DirEntry.stat()` 在 Windows 不返回 `st_nlink/st_dev/st_ino`）+ 10 项测试环境假设；见 `docs/G8.0.7_DEFECT_LIST.md`。
+- 回归测试：**520 passed, 4 skipped, 0 failed**；报告 `docs/G8.0.7_TEST_REPORT.md`。
+- Windows 11 x64 便携版构建成功（ZIP SHA-256 `de24c59877a1857485f6584309a2401b768e8e71e45fc54775ae73c208a6a6b6`），主程序与独立清理中心 EXE 启动冒烟通过，5 项只读系统诊断全部 OK；见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md`。
+
+## 六、仍未完成
+1. G8.1：Windows 10 x64 构建、Inno Setup 安装包、安装/升级/卸载、DPI 与路径兼容实机验收。
 2. G8.2：真实清理效果、空间释放、失败恢复验收。
 3. G8.3：休眠、虚拟内存、系统还原/卷影副本专项安全测试。
-4. G8.4：修复实机缺陷及本轮 19 项 Windows 平台测试差异。
+4. G8.4：修复实机缺陷。
 5. G9：正式发布候选。
 
-## 六、证据边界与项目隔离
+## 七、证据边界与项目隔离
 L1 编译 / L2 自动化测试 / L3 Windows 构建产物 / L4 Windows 实机验收分开记录；L1/L2 不得代替 L3/L4，未通过实机验收不得宣布正式交付。
 C Drive Master 与 Natural-Stone-Studio 完全独立，禁止交叉提交。

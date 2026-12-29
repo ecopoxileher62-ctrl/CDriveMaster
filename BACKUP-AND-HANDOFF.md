@@ -4,7 +4,7 @@
 仓库：https://github.com/ecopoxileher62-ctrl/CDriveMaster
 默认分支：main
 当前版本：0.10.5
-当前阶段：G8.0.7（完整源码远端备份）已完成；G8.1（Windows 实机验收）待执行
+当前阶段：G8.0.7（完整源码远端备份）已完成并关闭；G8.1（Windows 实机验收）进行中
 
 ## 1. 目的
 本文件是所有接手端必须先看的备份状态登记与交接入口。GitHub 是跨端唯一事实来源。任何“已备份/已同步”结论必须以远端文件实际存在、可读取、哈希匹配为依据，不以本地 ZIP、聊天附件或脚本存在作为依据。
@@ -63,7 +63,15 @@
 5. 已在干净 clone 运行编译、GUI 导入和全量自动化测试，并真实记录 501 通过 / 4 跳过 / 19 失败。✅
 6. 已更新本文件、START-HERE、STATUS、SYNC-REPORT、HANDOFF、docs/ROADMAP 与 Issue #1。✅
 
-**结论：G8.0.7 完整源码远端备份 PASS（远端可恢复、其他开发端可独立接续）。Windows 实机验收仍未完成。**
+**结论：G8.0.7 完整源码远端备份 PASS（远端可恢复、其他开发端可独立接续；Issue #1 已关闭）。**
+
+### 3.6 G8.0.7 收尾：19 项失败闭环与回归
+- 逐项缺陷清单：`docs/G8.0.7_DEFECT_LIST.md`（9 项真实业务缺陷 + 10 项测试环境假设，含修复与回归结果）。
+- 测试报告：`docs/G8.0.7_TEST_REPORT.md`。
+- 修复后回归：524 收集，**520 passed, 4 skipped, 0 failed**（4 项跳过均为 POSIX 分支在 Windows 上的设计内跳过）。
+- 额外修复：Windows 构建脚本 4 项缺陷、两份 PyInstaller spec 路径、Windows Update 只读诊断查询、验收清单契约措辞。
+- Windows 11 x64 便携版构建成功（ZIP SHA-256 `de24c59877a1857485f6584309a2401b768e8e71e45fc54775ae73c208a6a6b6`），主程序与独立清理中心 EXE 启动冒烟通过；进度见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md`。
+- Windows 实机完整验收（G8.1）仍未完成。
 
 ## 5. 远端接手入口
 新开发端按顺序读取：START-HERE.md → PROJECT_CHARTER.md → DEVELOPMENT_RULES.md → STATUS.md → 本文件 → HANDOFF.md / HANDOFF-PROMPT-0.10.5.md → docs/ROADMAP.md → docs/G8.0.6_RELEASE_NOTES.md → docs/G8.0.5_WINDOWS_ACCEPTANCE.md → GitHub Issue #1。

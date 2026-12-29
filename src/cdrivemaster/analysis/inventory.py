@@ -6,6 +6,8 @@ from pathlib import Path
 from dataclasses import dataclass, asdict
 from typing import Iterable
 
+from ..platform_stat import entry_stat
+
 REPARSE = 0x0400
 MAX_ITEMS = 200_000
 
@@ -132,7 +134,7 @@ def analyze_directories(
                     break
                 path = Path(entry.path)
                 try:
-                    st = entry.stat(follow_symlinks=False)
+                    st = entry_stat(entry, follow_symlinks=False)
                 except OSError as exc:
                     issues.append(AnalysisIssue(str(path), repr(exc)))
                     continue

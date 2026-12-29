@@ -1,4 +1,4 @@
-import tempfile, unittest
+import os, tempfile, unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -33,7 +33,15 @@ class DeveloperCacheTests(unittest.TestCase):
             with patch("cdrivemaster.analysis.developer_cache.shutil.which",return_value="C:/node/npm.cmd"):
                 r=clean_developer_cache(p,CONFIRM_TOKEN,process_checker=lambda:[],runner=runner,free_space_reader=fake_free)
             self.assertEqual(r["status"],"SUCCEEDED")
-            self.assertEqual(calls[0][0][1:],["cache","clean","--force"])
+            argv=calls[0][0]
+            if os.name == "nt":
+                # npm.cmd shims are launched through cmd.exe /d /s /c with a
+                # fixed quoted command line; shell=False is still enforced.
+                self.assertEqual(argv[1:4],["/d","/s","/c"])
+                self.assertIn("npm.cmd",argv[4])
+                self.assertIn("cache clean --force",argv[4])
+            else:
+                self.assertEqual(argv[1:],["cache","clean","--force"])
             self.assertFalse(calls[0][1]["shell"])
     def test_windows_cmd_shim_uses_explicit_cmd_without_shell(self):
         argv=build_command_argv(r"C:\\Node.js\\npm.cmd",["cache","clean","--force"],is_windows=True)

@@ -24,10 +24,11 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 
 ## 二、当前基线与证据
 - 项目版本：0.10.5
-- 当前阶段：G8.0.7（完整源码远端备份）已完成；下一阶段 G8.1（Windows 实机验收）。
-- 完整源码导入 commit：`4fabc816a914e41f36c2e93d895cef601f6b930b`，已推送 origin/main。
+- 当前阶段：G8.0.7 已正式关闭；G8.1（Windows 实机验收）进行中。
+- 完整源码导入 commit：`4fabc816a914e41f36c2e93d895cef601f6b930b`，已推送 origin/main；GitHub Issue #1 已关闭。
 - GitHub main 干净 clone 227 项 SHA-256 核验：227/227 通过；Python 编译与 GUI 模块导入通过。
-- 干净 clone 全量自动化测试（Python 3.12.10 Windows，隔离临时 HOME/LOCALAPPDATA）：524 收集，501 通过、4 跳过、19 失败（Windows 平台分支差异，待 G8.4 复核）。此前 Linux 开发环境 524 项通过属历史证据。
+- 19 项 Windows 失败已逐项闭环（9 项真实业务缺陷 + 10 项测试环境假设），回归 520 passed / 4 skipped / 0 failed；见 `docs/G8.0.7_DEFECT_LIST.md`、`docs/G8.0.7_TEST_REPORT.md`。
+- Windows 11 x64 便携版构建成功，主程序与独立清理中心 EXE 启动冒烟通过；见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md`。
 - Inno Setup 快捷方式 WorkingDir 已改为 `{app}`。
 - 增加安装配置回归测试，覆盖快捷方式工作目录与卸载用户数据保护规则。
 - Windows EXE、安装包、Windows 10/11 实机运行、升级/卸载和系统治理操作均尚未实机验收。

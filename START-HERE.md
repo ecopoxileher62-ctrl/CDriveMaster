@@ -17,12 +17,12 @@
 - 版本：0.10.5；阶段：G8.0.7（完整源码远端备份）已完成，下一阶段 G8.1（Windows 实机验收）。
 - 完整源码导入 commit：`4fabc816a914e41f36c2e93d895cef601f6b930b`（229 项，推送至 origin/main）。
 - 远端干净 clone 227 项 SHA-256 核验：227/227 通过；Python 编译与 GUI 模块导入通过。
-- 干净 clone 全量自动化测试（Python 3.12.10 Windows）：524 项收集，501 通过、4 跳过、19 失败（Windows 平台分支差异，待 G8.4 复核）；此前 Linux 开发环境 524 项通过属历史证据，不得沿用为本轮结果。
-- Windows 10/11 EXE、安装包、升级/卸载及真实系统清理尚未实机验收。
-- GitHub main 现在已是完整可构建源码镜像，其他开发端可直接 clone 接续，无需重新导入或从头重写应用。
+- G8.0.7 已正式关闭：19 项失败逐项分析并闭环（9 项真实业务缺陷 + 10 项测试环境假设），回归 520 passed / 4 skipped / 0 failed；详见 `docs/G8.0.7_DEFECT_LIST.md` 与 `docs/G8.0.7_TEST_REPORT.md`。GitHub Issue #1 已关闭。
+- Windows 11 x64 便携版构建成功，主程序与独立清理中心 EXE 启动冒烟通过；Windows 10、Inno Setup 安装包、升级/卸载及真实系统清理尚未实机验收，详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md`。
+- GitHub main 现在是完整可构建源码镜像，其他开发端可直接 clone 接续。
 
 ## 当前最高优先级
-G8.1：Windows 10/11 实机安装、运行、升级、卸载与真实清理验收；详见 BACKUP-AND-HANDOFF.md 与 docs/G8.0.5_WINDOWS_ACCEPTANCE.md。不得在源码备份完成后扩张新功能。
+G8.1：在独立 Windows 10/11 测试机完成安装、运行、升级、卸载、DPI/路径与真实清理验收；详见 BACKUP-AND-HANDOFF.md 与 docs/G8.0.5_WINDOWS_ACCEPTANCE.md。不得扩张新功能。
 
 ## 接续规则
 源码备份完成后，按路线图先做 Windows 10/11 实机验收，再修复阻断项；不得先盲目增加功能。每次开发更新状态、日志、路线图、测试证据和哈希清单并提交 Git。

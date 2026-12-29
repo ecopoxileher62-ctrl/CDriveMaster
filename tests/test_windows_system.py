@@ -15,12 +15,13 @@ class WindowsSystemDiagnosticsTests(unittest.TestCase):
         result = _run_query("test", ["dism.exe", "/AnalyzeComponentStore"])
         self.assertEqual(result["status"], "UNSUPPORTED_PLATFORM")
 
-    @patch("cdrivemaster.analysis.windows_system.os.name", "posix")
-    def test_system_report_is_read_only(self):
+    @patch("cdrivemaster.analysis.windows_system.shutil.which", return_value=None)
+    def test_system_report_is_read_only(self, _):
         result = analyze_windows_system("/nonexistent")
         self.assertTrue(result["read_only"])
         self.assertEqual(result["forbidden_operations_performed"], [])
         self.assertEqual(len(result["diagnostics"]), 5)
+        self.assertTrue(all(row["read_only"] for row in result["diagnostics"]))
 
 if __name__ == "__main__":
     unittest.main()

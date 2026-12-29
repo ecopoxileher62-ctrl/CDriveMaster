@@ -6,6 +6,8 @@ from pathlib import Path
 from dataclasses import dataclass, asdict
 from typing import Iterable
 
+from ..platform_stat import entry_stat
+
 REPARSE = 0x0400
 MAX_REPORTED_CANDIDATES = 100_000
 
@@ -135,7 +137,7 @@ def preview_cleanup_candidates(
             for entry in batch:
                 path = Path(entry.path)
                 try:
-                    st = entry.stat(follow_symlinks=False)
+                    st = entry_stat(entry, follow_symlinks=False)
                 except OSError as exc:
                     issues.append(ScanIssue(str(path), repr(exc)))
                     continue
