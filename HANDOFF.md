@@ -34,6 +34,7 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 **注意：524 项是开发环境自动化测试，不是 Windows 实机测试。**
 
 ## 三、P0：先完成完整源码入库（不可跳过）
+仓库现已提供自动导入脚本：`tools/import_0.10.5_source_to_github.ps1`。该脚本会核验 ZIP SHA-256、227 项清单、目标仓库 origin 和分支，再导入源码目录并执行 git commit/push。
 当前 GitHub 已有项目总纲、协作规则、状态、路线图、交接、发布说明及 Windows 验收清单，但完整 `src/`、`tests/`、`packaging/` 等应用源码树尚未逐文件完整同步。Issue #1 专门跟踪此事。
 
 最新完整源码包：
