@@ -31,3 +31,10 @@
 
 ## 项目隔离
 C Drive Master 与 Natural-Stone-Studio 完全独立，禁止交叉提交。
+
+
+## 备份与交接入口强化（2026-12-29）
+- 新增 BACKUP-AND-HANDOFF.md，作为远端备份状态登记、接手入口和后续开发计划的权威页面。
+- 更新 START-HERE.md、STATUS.md、HANDOFF.md、docs/ROADMAP.md，统一标明源码备份仍为 BLOCKED。
+- 明确远端文档备份与完整应用源码备份的区别；GitHub main 尚缺 src/、tests/、packaging/、pyproject.toml 和 G8.0.6 manifest。
+- 完整源码远端备份的关闭条件：227 项逐文件哈希回读 + 干净 clone + 编译/GUI 导入/测试复跑。
