@@ -1,22 +1,29 @@
 # C Drive Master — START HERE
 
-**项目隔离：** 本仓库只属于 C Drive Master（Windows C 盘空间分析与安全治理工具），与 `Natural-Stone-Studio`（天然石材碎拼铺装软件）完全独立。禁止混用代码、任务、版本、日志、Issue/PR 或发布物。
+**项目隔离：** 本仓库只属于 C Drive Master（Windows C 盘空间分析与安全治理工具），与 Natural-Stone-Studio（天然石材碎拼铺装软件）完全独立。禁止混用代码、任务、版本、日志、Issue/PR 或发布物。
+
+## 新端接手必读入口
+1. 产品总纲：PROJECT_CHARTER.md
+2. 开发协作规则：DEVELOPMENT_RULES.md
+3. 当前状态：STATUS.md
+4. 备份与交接状态登记：BACKUP-AND-HANDOFF.md
+5. 完整交接说明：HANDOFF.md
+6. 可直接复制的接续提示词：HANDOFF-PROMPT-0.10.5.md
+7. 后续开发路线图：docs/ROADMAP.md
+8. 同步报告：SYNC-REPORT-2026-12-29.md
+9. GitHub Issue #1：完整源码导入与核验（P0）
 
 ## 当前基线
-- 源码版本：0.10.5
-- 最近阶段：G8.0.6（Windows 安装配置缺陷修正）
-- 开发环境自动化测试：524 项通过
-- Python 源码编译、GUI 模块导入：通过
-- Windows 10/11 EXE、安装包、升级/卸载及真实系统清理：尚未实机验收
-- **注意：完整应用源码目录尚未导入本仓库，当前仓库不能作为可构建源码镜像使用。**
+- 版本：0.10.5；阶段：G8.0.6。
+- 开发环境自动化测试：524 项通过；Python 编译与 GUI 模块导入通过。
+- Windows 10/11 EXE、安装包、升级/卸载及真实系统清理尚未实机验收。
+- 远端治理文档和交接资料已回读核验；完整应用源码尚未进入 GitHub，远端目前不是完整可构建源码镜像。
 
-## 接续顺序
-1. 阅读 `PROJECT_CHARTER.md`、`DEVELOPMENT_RULES.md`、`STATUS.md`。
-2. 阅读 `docs/ROADMAP.md`、`docs/G8.0.6_RELEASE_NOTES.md`、`docs/G8.0.5_WINDOWS_ACCEPTANCE.md`。
-3. 优先解决完整源码树导入任务（见 GitHub Issue）。
-4. 源码同步完成后，核对版本、文件清单和 SHA-256。
-5. 在 Windows 10/11 x64 实机执行构建与验收，再修复阻断项；不得先盲目增加功能。
-6. 每次开发更新状态、日志、路线图、测试证据和哈希清单并提交 Git。
+## 当前最高优先级
+G8.0.7：将 0.10.5 完整源码树导入 GitHub，逐文件核验 227 项 manifest，干净克隆并复跑测试。详见 BACKUP-AND-HANDOFF.md。未完成前不得宣称完整备份或从头重写应用。
+
+## 接续规则
+源码备份完成后，按路线图先做 Windows 10/11 实机验收，再修复阻断项；不得先盲目增加功能。每次开发更新状态、日志、路线图、测试证据和哈希清单并提交 Git。
 
 ## 证据等级
 - L1：静态源码检查/编译
