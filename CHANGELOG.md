@@ -1,11 +1,17 @@
 # Changelog
 
+## 0.10.5 — G8.0.6
+- 修正 Inno Setup 安装后主程序与安全瘦身中心快捷方式的 WorkingDir，统一指向 {app}，不再错误指向用户文档目录。
+- 新增安装配置回归测试，覆盖快捷方式工作目录与卸载用户数据保护规则。
+- 开发环境全套自动化测试 524 项通过（隔离临时 HOME/LOCALAPPDATA）。
+- Windows EXE、安装包和 Windows 10/11 实机验收仍未完成。
+
 ## 0.10.4 — G8.0.5
 - 加固 Windows 10/11 x64 构建前置检查、Tkinter 检查和运行环境自检。
 - 构建前运行自动化测试；构建后核验主程序与独立清理中心 EXE。
 - 便携 ZIP 生成 SHA-256 sidecar。
-- 默认要求 Inno Setup 生成安装包；只有显式 `-SkipInstaller` 才跳过安装包。
-- 对齐项目版本、Inno Setup fallback 版本和启动脚本 Python 版本。
+- 默认要求 Inno Setup 生成安装包；显式 -SkipInstaller 才跳过安装包。
+- 对齐项目版本、安装脚本 fallback 版本和启动脚本 Python 版本。
 - 新增 Windows 10/11 实机验收清单。
 - 开发环境 522 项自动化测试通过；Windows 实机验收尚未完成。
 
