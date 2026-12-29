@@ -37,15 +37,19 @@
 - 全量回归：**527 passed / 4 skipped / 0 failed**。报告见 `docs/G8.2_G8.3_ISOLATED_ACCEPTANCE_REPORT.md`。
 - 100/125/150/200% 模拟 Tk scaling 布局构造 PASS；高缩放下内容请求尺寸大于固定初始窗口，列为待实机视觉确认的易用性风险。
 
+## G8.1 Inno Setup 安装包链路（隔离 L4 PASS）
+- 纠正前次误判：Inno Setup 7.1.1 安装 ExitCode=4 是已有实例触发 EAbort，非安全策略拦截；静默安装 `ISCC.exe` EXIT=0。
+- 完整执行 `build_windows.ps1` EXIT=0：`unittest discover` **531 tests OK (skipped=4)**；便携 ZIP SHA-256 `f0f590be0252ec606d6d3b5f620a9717163789ead762d87e0d09ee616d79c302`；安装包 `CDriveMaster-0.10.5-Windows-x64-Setup.exe` SHA-256 `eba2eb5f22fa3130ba40601821a64f6f116642c0142aec6e27987215fe3a5637`。
+- 新增 `tools/acceptance/windows_installer_acceptance.py`：隔离沙箱真实 Setup.exe 安装 0.10.5 → 同 AppId 覆盖升级 0.10.6 → 静默卸载，**17/17 PASS**；程序文件、快捷方式、注册表版本与用户数据 SHA-256 逐项核验。详见 `docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.md`。
+
 ## 尚未完成/未验证
-- **受阻**：Inno Setup 编译器安装被本机安全策略拦截，安装包生成/安装/覆盖升级/卸载与用户数据保留未执行。
 - Windows 10 x64 构建与运行；真实 100/125/150/200% DPI 与分辨率矩阵（本轮仅验证 manifest 声明）。
 - `LongPathsEnabled=0` 下 >260 字符 Win32 长路径实测。
 - 生产环境真实清理收益、占用文件与卷级净变化测量（G8.2，隔离环境已通过）。
 - 休眠、虚拟内存、系统还原/卷影副本专项高影响实机验收（G8.3，须在可恢复测试环境）。
 
 ## 下一步顺序
-1. P1：在允许 Inno Setup 编译器的独立 Windows 10/11 测试机完成 docs/G8.0.5_WINDOWS_ACCEPTANCE.md（G8.1：安装包、升级/卸载、真实 DPI 与长路径矩阵）。
+1. P1：在独立 Windows 10/11 测试机完成 docs/G8.0.5_WINDOWS_ACCEPTANCE.md 剩余项（Windows 10 构建、真实 DPI 与分辨率矩阵、长路径、普通用户权限安装、高影响系统治理）。
 2. P1：在可恢复测试机完成 G8.2/G8.3 的真实 L4 验收（按 `tools/acceptance/g82_g83_isolated_acceptance.py` 对应场景执行真实系统操作并留存证据）。
 3. P2：修复实机缺陷（G8.4），准备正式发布候选（G9）。
 

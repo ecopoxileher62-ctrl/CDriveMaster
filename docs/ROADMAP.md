@@ -26,10 +26,10 @@
 
 ## G8.1 — Windows 实机安装、运行、升级、卸载验收（P1 / 进行中，负责人：Windows 实机验收开发端）
 - 已完成：Windows 11 x64 便携版构建与 DPI manifest 缺陷修复、两个 EXE 启动与 ZIP 解压启动、隔离可恢复环境端到端清理/回滚/恢复/隔离区验收（4/4 PASS）、中文空格深层路径启动、5 项只读系统诊断与高影响确认机制核验；回归 521 通过 / 4 跳过。详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md` 与 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
-- 受阻：Inno Setup 编译器安装被本机安全策略拦截，安装包链路未执行。
+- 已完成（Windows 11 x64 隔离 L4）：Inno Setup 7.1.1 编译与完整 `build_windows.ps1` EXIT=0，安装包 SHA-256 `eba2eb5f22fa3130ba40601821a64f6f116642c0142aec6e27987215fe3a5637`；`tools/acceptance/windows_installer_acceptance.py` 安装 0.10.5 → 覆盖升级 0.10.6 → 卸载与用户数据保留 17/17 PASS。详见 `docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.md`。
 - 待完成：
 1. Windows 10 x64 完整构建与运行。
-2. Inno Setup 安装包生成、安装、首次启动、覆盖升级、卸载和数据保留（在允许编译器的构建机执行）。
+2. Inno Setup 安装包在 Windows 10 x64 与普通用户权限下的构建、安装、首次启动、覆盖升级、卸载和数据保留复验（Windows 11 x64 隔离 L4 已通过）。
 3. 真实 100/125/150/200% DPI 与分辨率矩阵、`LongPathsEnabled=1` 下的 >260 字符长路径实测。
 
 ## G8.2 — 真实清理效果、空间释放及失败恢复验收（P1 / 隔离环境 PASS，L4 待执行，负责人：Windows 实机验收开发端）

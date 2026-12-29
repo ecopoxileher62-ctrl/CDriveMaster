@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.5 — G8.1 Inno Setup 完整构建与安装/升级/卸载链路
+- 纠正前次误判：Inno Setup 7.1.1 安装 ExitCode=4 系已有实例触发 EAbort，非安全策略拦截；静默安装 `ISCC.exe` EXIT=0。
+- 完整执行 `packaging/windows/build_windows.ps1` EXIT=0：`unittest discover` **531 passed / 4 skipped**；便携 ZIP SHA-256 `f0f590be0252ec606d6d3b5f620a9717163789ead762d87e0d09ee616d79c302`；安装包 `CDriveMaster-0.10.5-Windows-x64-Setup.exe` SHA-256 `eba2eb5f22fa3130ba40601821a64f6f116642c0142aec6e27987215fe3a5637`（sidecar 一致）。
+- 新增可复用隔离验收套件 `tools/acceptance/windows_installer_acceptance.py`：**17/17 PASS**，真实 Setup.exe 静默安装 0.10.5、同 AppId 覆盖升级 0.10.6、静默卸载；核验程序文件、开始菜单快捷方式、卸载注册表版本、安装后两个 EXE 启动、用户数据与安装目录内用户文件 SHA-256 全链路保留。
+- 证据：`docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.md`、`docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.json`、`docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md`。
+- Windows 10 构建、真实 DPI/分辨率矩阵、长路径与生产环境高影响系统操作仍未验收；G8.1 完整 L4 未通过。
+
 ## 0.10.5 — G8.2 / G8.3 隔离验收与高影响操作可追溯性修复
 - **真实缺陷修复**：`vss_quota`、`system_actions`、`windows_component_store` 三个高影响系统变更入口补齐系统变更日志（PREPARED/COMPLETED/INTERRUPTED，SHA-256 完整性校验），并在最终记录保留确认短语与不可逆标记；组件存储清理超时/启动失败改为结构化返回。
 - **风险披露修复**：VSS 配额计划新增 `windows_may_remove_shadow_copies`、`reversible_by_tool` 与 `irreversible_warning`，明示 Windows 官方关于调整卷影副本存储关联大小可能导致已有卷影副本消失的警告。
@@ -13,7 +20,7 @@
 - 隔离可恢复环境端到端验收 4/4 PASS：跨卷缓存备份与源清理、逻辑删除量与卷级净变化分开测量、删除失败回滚、中断恢复冲突阻断、同卷隔离与不覆盖恢复、中文/空格/深层路径启动。
 - 便携 ZIP 完整解压（1909 条目）并启动两个 EXE 通过；pytest 521 passed / 4 skipped / 0 failed。
 - 证据：`docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`、`docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md`。
-- Inno Setup 安装包生成受本机安全策略拦截；Windows 10、真实 DPI/分辨率矩阵与高影响系统治理实机验收仍未完成。
+- 当时安装包编译受阻（后续条目已纠正误判并跑通）；Windows 10、真实 DPI/分辨率矩阵与高影响系统治理实机验收仍未完成。
 
 ## 0.10.5 — G8.0.7 / G8.1 进度
 - **真实缺陷修复**：Windows 上 `DirEntry.stat()` 不返回 `st_nlink/st_dev/st_ino`，导致缓存清理把所有普通文件误判为硬链接并拒绝执行、查重与扫描硬链接去重失效；新增 `platform_stat.entry_stat()` 并接入 6 个模块。
