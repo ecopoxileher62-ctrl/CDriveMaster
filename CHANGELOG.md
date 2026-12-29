@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.10.5 — G8.1 隔离验收与 DPI 修复
-- **真实打包缺陷修复**：两个 Windows EXE 内嵌 manifest 未声明 DPI 感知；新增 `packaging/windows/cdm_windows.manifest`（PerMonitorV2 / PerMonitor / dpiAware=true/pm / longPathAware），两份 spec 引用并新增回归测试；重建后便携 ZIP SHA-256 为 `ecfe7062ec11316df6a4fe38018771abcb9b103b7694df12a59e36a5a13d0022`。
+- **真实打包缺陷修复**：两个 Windows EXE 内嵌 manifest 未声明 DPI 感知；新增 `packaging/windows/cdm_windows.manifest`（PerMonitorV2 / PerMonitor / dpiAware=true/pm / longPathAware），两份 spec 引用并新增回归测试；重建后便携 ZIP SHA-256 为 `218e21f67d22bc6e33bdc3fe7f3558f3f1d6c01e675057aa1f3a687cd70873ac`。
 - 隔离可恢复环境端到端验收 4/4 PASS：跨卷缓存备份与源清理、逻辑删除量与卷级净变化分开测量、删除失败回滚、中断恢复冲突阻断、同卷隔离与不覆盖恢复、中文/空格/深层路径启动。
 - 便携 ZIP 完整解压（1909 条目）并启动两个 EXE 通过；pytest 521 passed / 4 skipped / 0 failed。
 - 证据：`docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`、`docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md`。

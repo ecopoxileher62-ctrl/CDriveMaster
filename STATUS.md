@@ -26,7 +26,7 @@
 - 19 项 Windows 自动化测试失败逐项结论见 `docs/G8.0.7_DEFECT_LIST.md`：9 项真实业务缺陷 + 10 项测试环境假设问题，全部修复；回归 **520 passed, 4 skipped, 0 failed**。测试报告见 `docs/G8.0.7_TEST_REPORT.md`。
 
 ## G8.1 当前进度（进行中）
-- Windows 11 x64 便携版重建成功（ZIP SHA-256 `ecfe7062ec11316df6a4fe38018771abcb9b103b7694df12a59e36a5a13d0022`），修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷；新增 `packaging/windows/cdm_windows.manifest` 与回归测试。
+- Windows 11 x64 便携版重建成功（ZIP SHA-256 `218e21f67d22bc6e33bdc3fe7f3558f3f1d6c01e675057aa1f3a687cd70873ac`），修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷；新增 `packaging/windows/cdm_windows.manifest` 与回归测试。
 - 隔离可恢复环境端到端验收 4/4 PASS（跨卷缓存备份与源清理、卷级净变化测量、删除失败回滚、中断恢复冲突阻断、同卷隔离与不覆盖恢复、中文/空格/深层路径启动）；便携 ZIP 解压与两个 EXE 启动 PASS。详见 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
 - 回归测试：pytest 521 passed / 4 skipped / 0 failed；构建脚本 unittest discover 525 tests OK (skipped=4)。
 - 5 项只读系统诊断与高影响操作确认机制核验通过；未对用户生产机执行任何真实清理或高影响系统修改。

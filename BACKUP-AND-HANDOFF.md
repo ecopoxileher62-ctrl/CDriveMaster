@@ -70,7 +70,7 @@
 - 测试报告：`docs/G8.0.7_TEST_REPORT.md`。
 - 修复后回归：524 收集，**520 passed, 4 skipped, 0 failed**（4 项跳过均为 POSIX 分支在 Windows 上的设计内跳过）。
 - 额外修复：Windows 构建脚本 4 项缺陷、两份 PyInstaller spec 路径、Windows Update 只读诊断查询、验收清单契约措辞。
-- Windows 11 x64 便携版重建成功（ZIP SHA-256 `ecfe7062ec11316df6a4fe38018771abcb9b103b7694df12a59e36a5a13d0022`）；修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷，新增 `packaging/windows/cdm_windows.manifest` 与回归测试；pytest 521 passed / 4 skipped。
+- Windows 11 x64 便携版重建成功（ZIP SHA-256 `218e21f67d22bc6e33bdc3fe7f3558f3f1d6c01e675057aa1f3a687cd70873ac`）；修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷，新增 `packaging/windows/cdm_windows.manifest` 与回归测试；pytest 521 passed / 4 skipped。
 - 隔离可恢复环境端到端验收 4/4 PASS（跨卷缓存清理、逻辑删除量与卷级净变化分开测量、删除失败回滚、中断恢复冲突阻断、同卷隔离与不覆盖恢复、中文/空格/深层路径启动），ZIP 解压与两个 EXE 启动 PASS；详见 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
 - Inno Setup 编译器安装被本机安全策略拦截，安装包链路受阻；Windows 实机完整验收（G8.1）仍未完成。
 

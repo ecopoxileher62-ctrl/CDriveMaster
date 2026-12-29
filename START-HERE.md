@@ -18,7 +18,7 @@
 - 完整源码导入 commit：`4fabc816a914e41f36c2e93d895cef601f6b930b`（229 项，推送至 origin/main）。
 - 远端干净 clone 227 项 SHA-256 核验：227/227 通过；Python 编译与 GUI 模块导入通过。
 - G8.0.7 已正式关闭：19 项失败逐项分析并闭环（9 项真实业务缺陷 + 10 项测试环境假设），回归 520 passed / 4 skipped / 0 failed；详见 `docs/G8.0.7_DEFECT_LIST.md` 与 `docs/G8.0.7_TEST_REPORT.md`。GitHub Issue #1 已关闭。
-- G8.1 进行中：Windows 11 x64 便携版重建成功（ZIP SHA-256 `ecfe7062ec11316df6a4fe38018771abcb9b103b7694df12a59e36a5a13d0022`），修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷；隔离可恢复环境端到端清理/回滚/恢复/隔离区验收 4/4 PASS；pytest 521 passed / 4 skipped。详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md` 与 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
+- G8.1 进行中：Windows 11 x64 便携版重建成功（ZIP SHA-256 `218e21f67d22bc6e33bdc3fe7f3558f3f1d6c01e675057aa1f3a687cd70873ac`），修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷；隔离可恢复环境端到端清理/回滚/恢复/隔离区验收 4/4 PASS；pytest 521 passed / 4 skipped。详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md` 与 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
 - 受阻/未完成：Inno Setup 编译器安装被本机安全策略拦截（安装包/升级/卸载未执行）；Windows 10、真实 DPI/分辨率矩阵、长路径与高影响系统治理实机验收仍未完成。
 - GitHub main 现在是完整可构建源码镜像，其他开发端可直接 clone 接续。
 
