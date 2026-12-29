@@ -9,6 +9,7 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 ## 一、先读取仓库，不依赖旧聊天
 按顺序读取：
 1. `START-HERE.md`
+2. `BACKUP-AND-HANDOFF.md`（远端备份状态与接手计划）
 2. `PROJECT_CHARTER.md`
 3. `DEVELOPMENT_RULES.md`
 4. `STATUS.md`
@@ -16,7 +17,7 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 6. `docs/ROADMAP.md`
 7. `docs/G8.0.6_RELEASE_NOTES.md`
 8. `docs/G8.0.5_WINDOWS_ACCEPTANCE.md`
-9. `SYNC-REPORT-2026-12-29.md)
+9. `SYNC-REPORT-2026-12-29.md`
 10. GitHub Issue #1：P0 完整源码导入与校验
 
 确认默认分支最新 commit、当前版本及工作树内容。不得仅凭本提示词假设远端源码已经齐全。
