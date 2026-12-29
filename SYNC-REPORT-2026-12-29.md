@@ -2,24 +2,32 @@
 
 仓库：https://github.com/ecopoxileher62-ctrl/CDriveMaster
 
-## 已在远端
-项目治理与交接文件：README、START-HERE、PROJECT_CHARTER、DEVELOPMENT_RULES、STATUS、HANDOFF、CHANGELOG、docs/ROADMAP、G8.0.5/G8.0.6 发布说明、Windows 验收清单，以及源码导入 Issue #1。
+## 已提交到远端
+项目治理与接续文件：README、START-HERE、PROJECT_CHARTER、DEVELOPMENT_RULES、STATUS、HANDOFF、HANDOFF-PROMPT-0.10.5、CHANGELOG、docs/ROADMAP、G8.0.5/G8.0.6 发布说明、Windows 验收清单，以及完整源码导入 Issue #1。
 
-## 最新本地成果（尚未完整进入远端源码树）
-- 版本：0.10.5
-- 阶段：G8.0.6
-- 修复 Inno Setup 安装快捷方式 WorkingDir 指向 {app}。
-- 新增安装配置回归测试：快捷方式工作目录与卸载用户数据保护。
-- Python 编译通过、GUI 模块导入通过、524 项自动化测试通过（隔离临时 HOME/LOCALAPPDATA）。
-- 完整源码交付包：CDriveMaster-G8.0.6-packaging-hardening.zip
-- 包内文件：227
+## 本轮已核验的完整源码交付包
+- 文件：CDriveMaster-G8.0.6-packaging-hardening.zip
+- 项目版本：0.10.5
+- ZIP 内文件数：227
+- G8.0.6 manifest：227 条
+- 逐文件大小与 SHA-256 校验：227/227 通过，0 个缺失或不匹配
 - ZIP SHA-256：86341b74eebfb5b2c096610cff5270c8cc159cd884c878b992794946cb7e4b24
 
-## 关键缺口
-完整 src/、tests/、packaging/ 等源码目录尚未全部导入并逐文件回读核验。不能把治理文档已同步描述为完整代码同步。请优先处理 GitHub Issue #1。
+源码包现已作为本轮会话附件提供给接手端；但尚未提交为 GitHub 仓库内的源码树。附件可用于下载和导入，不能等同于远端仓库已包含 src/、tests/、packaging/。
 
-## Windows 验收
-Windows 10/11 EXE、安装包、升级/卸载、DPI、真实清理及高影响系统操作仍未实机验证。524 项自动化测试不等于 Windows 实机验收。
+## 最新开发成果
+- 版本：0.10.5
+- 阶段：G8.0.6
+- Inno Setup 安装快捷方式 WorkingDir 修正为 {app}。
+- 新增安装配置回归测试，覆盖快捷方式工作目录与卸载用户数据保护。
+- Python 编译通过、GUI 模块导入通过、524 项自动化测试通过（隔离临时 HOME/LOCALAPPDATA）。
+
+## 仍未完成
+1. 将 227 个文件完整导入 GitHub 源码树，并逐文件回读核验。
+2. Windows 10/11 EXE、安装包、升级/卸载、DPI、真实清理及高影响系统治理实机验收。
+
+## 证据边界
+524 项自动化测试属于开发环境 L2 证据，不是 Windows 实机 L4 验收。没有 Windows 实机证据不得宣布正式交付。
 
 ## 项目隔离
-C Drive Master 与 Natural-Stone-Studio 完全独立。不得交叉提交任何文件。
+C Drive Master 与 Natural-Stone-Studio 完全独立，禁止交叉提交。
