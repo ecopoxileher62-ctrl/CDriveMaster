@@ -1,0 +1,1055 @@
+{
+  "version": "0.10.0",
+  "files": [
+    {
+      "path": "G7.4.1-SHA256-MANIFEST.json",
+      "size_bytes": 33220,
+      "sha256": "b693f4de09ee2948d7a924ddd379413cab4e00efd89081cafdad82785d0b21a9"
+    },
+    {
+      "path": "G7.5.1-SHA256-MANIFEST.json",
+      "size_bytes": 33741,
+      "sha256": "4b97bb407124c0cc32653b4079cc274025a459289cfc1bf5947fea4051933d29"
+    },
+    {
+      "path": "G7.6.1-SHA256-MANIFEST.json",
+      "size_bytes": 34421,
+      "sha256": "a0aa6499c85c68002cb60f091e3de06fda9a038158d35e0bcb0290078210a4f4"
+    },
+    {
+      "path": "G7.7.1-SHA256-MANIFEST.json",
+      "size_bytes": 35124,
+      "sha256": "0bddf4a943267ec19b9646f57bc63cb1a4c2f7ea29e18ae7885c5425621ad27e"
+    },
+    {
+      "path": "G7.8.1-SHA256-MANIFEST.json",
+      "size_bytes": 35821,
+      "sha256": "1dd29a134648c255f196befcfaab88b0169025b4ff546fe7dfa2d7f5743d7a03"
+    },
+    {
+      "path": "G7.9.1-SHA256-MANIFEST.json",
+      "size_bytes": 36517,
+      "sha256": "652496efa46e096a5428e284d48c0a8d24fa0d39168b370d58c54f8b21b8d6f9"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 78681,
+      "sha256": "eaa44c10dfa06dec64d06e10ec9627d46383bff5fc58cdfe8af5f4a20939066a"
+    },
+    {
+      "path": "docs/G7.4.1_RELEASE_NOTES.md",
+      "size_bytes": 1379,
+      "sha256": "76e2b3f2b9f188885ff5411497dd5834fff4b9e748c1ba44a9d5e8cf13715672"
+    },
+    {
+      "path": "docs/G7.5.1_RELEASE_NOTES.md",
+      "size_bytes": 1168,
+      "sha256": "7010bdcc07591f16d0076898d1922e08e8cd5e933bf46cd24bdb746b0bef812b"
+    },
+    {
+      "path": "docs/G7.6.1_RELEASE_NOTES.md",
+      "size_bytes": 1021,
+      "sha256": "e3dc6d778caa849f90c532deadc8fa5fe8cad6151c14c439526ced915984acfc"
+    },
+    {
+      "path": "docs/G7.7.1_RELEASE_NOTES.md",
+      "size_bytes": 889,
+      "sha256": "63f810c1b0ade9e285f29bd34fd5a132675f21b256fdea1bc6a4e060172f9a9c"
+    },
+    {
+      "path": "docs/G7.8.1_RELEASE_NOTES.md",
+      "size_bytes": 1070,
+      "sha256": "df13b0d49b33688e87cda4d119fe3c27c8fd5f01b7577716a3b2fbe705033501"
+    },
+    {
+      "path": "docs/G7.9.1_RELEASE_NOTES.md",
+      "size_bytes": 806,
+      "sha256": "6464656e1e9581e4fe7c35824ec33ee15b1af655267119050f938c317aa14c27"
+    },
+    {
+      "path": "docs/G8.0.1_RELEASE_NOTES.md",
+      "size_bytes": 877,
+      "sha256": "5769aedb0ae4dac29f3dec055531e0269c146c06d20713a65d0ef5115bad4451"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "size_bytes": 53670,
+      "sha256": "a24acda8ae1eee0dc702bd1babaf82f2175e6dc214d792ef824c5e641367d1b1"
+    },
+    {
+      "path": "docs/WINDOWS_RELEASE_GATE_G7.2.md",
+      "size_bytes": 2051,
+      "sha256": "5bae7e8c03d5419392fc102bf029d78eeddbd8eedd29756dfc47a49e7ccd4a7b"
+    },
+    {
+      "path": "packaging/windows/CDriveMaster-CleanupCenter.spec",
+      "size_bytes": 862,
+      "sha256": "bc004765e8628937fada435c869c9c6a8b98046415580d758f57a290a8e9b5a3"
+    },
+    {
+      "path": "packaging/windows/CDriveMaster.iss",
+      "size_bytes": 1791,
+      "sha256": "b455c9f62a025eeab45affccabef8f5b496b39cd02ea712e289ec6baad3caca3"
+    },
+    {
+      "path": "packaging/windows/CDriveMaster.spec",
+      "size_bytes": 830,
+      "sha256": "da95cf19e6108a5dcf3c00e8ab06d61ad67008fb9deac07fd5b1ed5b6f1770ff"
+    },
+    {
+      "path": "packaging/windows/build_windows.ps1",
+      "size_bytes": 3366,
+      "sha256": "3f2fbe76cb1e9a6e904ce358218a9aab2ed03e4ee2c1cce5e520c19100ec74d2"
+    },
+    {
+      "path": "pyproject.toml",
+      "size_bytes": 455,
+      "sha256": "b795c23e9d64a2f6ef357fdfad8ce52d4487ab81565fa77ff98fc0e77bebf510"
+    },
+    {
+      "path": "run_scan.bat",
+      "size_bytes": 85,
+      "sha256": "f896364bb4430550d300e016063271ee279f011b18f59a85f8d722ea3cb86198"
+    },
+    {
+      "path": "src/cdrivemaster/__init__.py",
+      "size_bytes": 22,
+      "sha256": "91447944015cec709e8aa7655f7e9d64e1e4508e7023a57fe3746911c0fc6fed"
+    },
+    {
+      "path": "src/cdrivemaster/__main__.py",
+      "size_bytes": 13023,
+      "sha256": "440f13e8e0cd35786464e95cc78827be56bce484a1c6a01a59dfd8b01eba89ea"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/action_queue.py",
+      "size_bytes": 3801,
+      "sha256": "341a549d5c8bb47581e75813ba972dfbd499cbb475a89df498633b1037754a11"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/application_cache.py",
+      "size_bytes": 7709,
+      "sha256": "26c7cf79e8e84e9a561aa1dd1ec90508a65a8e61822e18d246116ce64d948ae1"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/cache_cleaner.py",
+      "size_bytes": 8082,
+      "sha256": "fb41104cf33c80be1c15febd390780c6eeeea28e54abcdf79c18803a23680649"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/cache_file_preview.py",
+      "size_bytes": 3463,
+      "sha256": "4a865eccdbd45d1fe481cec04bea5cb6de98267bc347392ea4504232f5b5d90c"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/cache_opportunities.py",
+      "size_bytes": 4455,
+      "sha256": "e0053e394b4c64771832cc259c316ecd824533e4ec0cb03130d66256dbffcccf"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/cleanup_history.py",
+      "size_bytes": 2821,
+      "sha256": "ceab3ae22cd5cdaea975432247bccd1fe7e1d9ce5416460e218c2391205c2451"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/cleanup_measurement.py",
+      "size_bytes": 2340,
+      "sha256": "80a65e3e563c119c959e92bb0375b2e2d39b16d260279fc90ac8011bdd3da8d2"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/cleanup_report.py",
+      "size_bytes": 6706,
+      "sha256": "2ec82ceb9db79b0ccbfc5fc95453d3ec6b35123450acd91213f7c4ee90a0b5fd"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/cleanup_task_center.py",
+      "size_bytes": 5029,
+      "sha256": "5178fea5ec23d56ba63a23706de4a1d6fe4bf7971ebe266793985bbbc8ec0c3f"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/component_store.py",
+      "size_bytes": 4288,
+      "sha256": "d05440b1e25cf67ff7bfefcc8a89813cd2c00d898d7aea6debc9b1a8f0857be6"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/crash_dumps.py",
+      "size_bytes": 5543,
+      "sha256": "e7c1cef37415883d27775c69e955e728e07dcb94f314fd4b7febbd6b1de19b8f"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/dashboard.py",
+      "size_bytes": 1789,
+      "sha256": "fd986ddccd6ee5557b5728cfe42eeff6061bf615601e5ef69afb4d3796a8c3db"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/developer_cache.py",
+      "size_bytes": 14836,
+      "sha256": "04732fba093b8b0c8832c04686b0ff4bbf0fb0b6ece671791f3a74398c24ff54"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/duplicate_review.py",
+      "size_bytes": 4970,
+      "sha256": "7919dda7a94b287231484c6f445bc41529b63fb7fc70f6a0c04e0ac6d1cb2d9a"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/duplicates.py",
+      "size_bytes": 8282,
+      "sha256": "493fe7970d5a60c683a58dcb9dcee5ea2d7c2293d05ac96476621c44aaf71494"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/environment_check.py",
+      "size_bytes": 4559,
+      "sha256": "f189ca5b8fa1475f43b91f661325a67645363f2318707644c08411a3866b3f91"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/execution_center.py",
+      "size_bytes": 5126,
+      "sha256": "d9346a64561177b81f160ace9a10744796da06d41f0a22936de733c521551983"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/hibernation.py",
+      "size_bytes": 13697,
+      "sha256": "4c86d5f4d0841061987f30e1c85784b0a6432384bfdd72612f08c3c432c35848"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/inventory.py",
+      "size_bytes": 7130,
+      "sha256": "cb2d0ccb6716221203b3151e22f8dbcc5f9848d5d68b4aced29cec0a371ebbb1"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/large_file_review.py",
+      "size_bytes": 5212,
+      "sha256": "df35d3c2af202c419c6be8b329aa52a1551a147372258a8ceff37867da37427c"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/ntfs_compression.py",
+      "size_bytes": 10860,
+      "sha256": "58595cf0ff02cafc92260aaaf1e86a35c10e80b335074ad1953d115fdbcfb45d"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/one_click_plan.py",
+      "size_bytes": 6927,
+      "sha256": "0bf556ee29eeac4ce6542750220c89d37b8cb6780d84a42367f5bdfda2b1e8d9"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/opportunities.py",
+      "size_bytes": 6621,
+      "sha256": "cbc560681e7647e982ba7eb58403684d62a8447add5cd79f15b53ab8c92b9a6d"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/package_inventory.py",
+      "size_bytes": 5599,
+      "sha256": "63f7e06d6af379d0817e8061eb41dc13428a3b346cbf2e6f149c083a70d9505e"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/providers.py",
+      "size_bytes": 4311,
+      "sha256": "39ac3f4bdce1d9b1f5924ae30ba6724f4b323d7cebd55fca232c95c4bdb0cddf"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/quarantine_expiry.py",
+      "size_bytes": 7874,
+      "sha256": "769d7a29f00d295a25c294ae213d8b839b633d949197a362ce4c27d0b71715c7"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/software_residue.py",
+      "size_bytes": 11554,
+      "sha256": "104cd69de2d8b392190ba06ee565e293d4707140927a18b16d6bbc54e0d17bca"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/space_ledger.py",
+      "size_bytes": 8891,
+      "sha256": "5e370ec9d46bcb1c6e020f66df0ce3132fb6791dd78cf624d88f25b767a6cfe1"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/space_measurement.py",
+      "size_bytes": 2482,
+      "sha256": "26ceca513adfaf8fb6100033ebbc41f3a90b90747856800eb0b5207b30d48e33"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/space_tracking.py",
+      "size_bytes": 6627,
+      "sha256": "7dd807ae5cddda70f838625d6a38910e805d68b4cc85be9c821390cce3a5bc03"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/system_actions.py",
+      "size_bytes": 5088,
+      "sha256": "32d3f7655357b049ceb40946004bdb8f22c43a6da7d72ae4a2ebe3e17453abbd"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/system_governance.py",
+      "size_bytes": 5728,
+      "sha256": "05739d23adf8957027d8eb1ccc0e7158302df050b4ff89d47093c41be2b53111"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/system_restore.py",
+      "size_bytes": 7046,
+      "sha256": "7526f983fe9f55bd73eed789ea02fff44cfac0ae9a53d25de2ad5aa37615092b"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/system_storage.py",
+      "size_bytes": 13656,
+      "sha256": "105ccbed1c97781ef8d4f415b9f9d45d09491b5d9e3fe399be7d67f5c7280b54"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/temp_cleaner.py",
+      "size_bytes": 9418,
+      "sha256": "fad297fbe05c2f9e7b821d76f7506f38ebaa52026e3f56378ddaedd656ad7c28"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/temp_quarantine.py",
+      "size_bytes": 10580,
+      "sha256": "f96c1a70565fce28d92524ea92232678ee11ce37228861db73eb32b07fa82e00"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/tencent_data.py",
+      "size_bytes": 8588,
+      "sha256": "40b6771dc318b3f517715f6840e0e43cb36727fed9bbd5da796f23c8eec38563"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/unified_review.py",
+      "size_bytes": 6528,
+      "sha256": "43ce9288294f66b8a8e21f15aba9c21d9cb0d8af1f6a38178ed2ed5aef75932a"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/update_cache.py",
+      "size_bytes": 7483,
+      "sha256": "dfdf1706446b08ad4f16324737c99dd23301b77ac333fb3ae9838b055c8a41b9"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/vss_quota.py",
+      "size_bytes": 5673,
+      "sha256": "7ec09979475abc0be306ee9cb71b83d6003940540537ec37b40e482efaa66e70"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/wer_quarantine.py",
+      "size_bytes": 11664,
+      "sha256": "9b5cfd0c8f5c8005dc4599151262cffb5b9b94a20643b7bc98d43fc124186ccf"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/windows_system.py",
+      "size_bytes": 3978,
+      "sha256": "fdd0f99a310f3a8ec3c03703425e2ef29445b5bc61075a16d91a9ee25a7f161c"
+    },
+    {
+      "path": "src/cdrivemaster/analysis/winre_integrity.py",
+      "size_bytes": 9496,
+      "sha256": "1789cbb8565d6588755ba2aa280ccf755c502ea1762a6336dcee31542066e86a"
+    },
+    {
+      "path": "src/cdrivemaster/cleaner_center.py",
+      "size_bytes": 35799,
+      "sha256": "4a2c8f91ef9d7e3d6e98b37268eb9f1ca8c1c1a1d3d8a1e7842ea354a1815f90"
+    },
+    {
+      "path": "src/cdrivemaster/cleaner_entry.py",
+      "size_bytes": 182,
+      "sha256": "4c184262ac536dc6856d65fb9de94b5686ba3eb7ad0cafdd2c2ddf033cb8c489"
+    },
+    {
+      "path": "src/cdrivemaster/cleaning/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/cdrivemaster/cleaning/policy.py",
+      "size_bytes": 4304,
+      "sha256": "14d461e3c4d370fe2cb407117a1189136dc23f935bce451af2104012be3ba2ed"
+    },
+    {
+      "path": "src/cdrivemaster/cleaning/preview.py",
+      "size_bytes": 7533,
+      "sha256": "7c4330708e27c337adb7b4883e50a75420b02a3648011e86315015c79e0f795a"
+    },
+    {
+      "path": "src/cdrivemaster/cleaning/transaction.py",
+      "size_bytes": 10301,
+      "sha256": "9072d15837073f8afce660d8d78e510b4515325429240a12efa5519a8ff4ed88"
+    },
+    {
+      "path": "src/cdrivemaster/gui.py",
+      "size_bytes": 154611,
+      "sha256": "bace5dd3f9e3b7b42b278e3a0006b2c7224e481a9dd56418b9bba8267e30fb3a"
+    },
+    {
+      "path": "src/cdrivemaster/gui_entry.py",
+      "size_bytes": 151,
+      "sha256": "5f965f50254cca4ab3ad7bbd0d0b2b7bacc48b48d199f0ab4a518c8e06c026ef"
+    },
+    {
+      "path": "src/cdrivemaster/maintenance/__init__.py",
+      "size_bytes": 40,
+      "sha256": "67ba55c6b86378f8640da14d4b70cf0a8c7e7492a3aed056467f3f087f2f6bb3"
+    },
+    {
+      "path": "src/cdrivemaster/maintenance/delivery_optimization.py",
+      "size_bytes": 3767,
+      "sha256": "6b270848aba2284a702b340445bdf8b23a2a074b1b15ac42683373274d8fb23d"
+    },
+    {
+      "path": "src/cdrivemaster/maintenance/windows_component_store.py",
+      "size_bytes": 4376,
+      "sha256": "d46ae94fa451d960e5bf05426600fc055a67a88f03bbe1fb68afef5f8ab5644a"
+    },
+    {
+      "path": "src/cdrivemaster/migration/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/cdrivemaster/migration/activation.py",
+      "size_bytes": 5094,
+      "sha256": "a4e1f4f36f9c29e9ea1dea2ffc496d44aa2279ee35d35ad3f364589bb447abd1"
+    },
+    {
+      "path": "src/cdrivemaster/migration/application_adapters.py",
+      "size_bytes": 8987,
+      "sha256": "4e48d22899ddd16da2730f3c7bcbcce92b670685da2f1906078446b0c8f100af"
+    },
+    {
+      "path": "src/cdrivemaster/migration/backup_transfer.py",
+      "size_bytes": 18900,
+      "sha256": "e9de54bac2fd9aa75215167126506facf5bfaa3ceeaa79c6d67658f31006268e"
+    },
+    {
+      "path": "src/cdrivemaster/migration/cache_batch.py",
+      "size_bytes": 4720,
+      "sha256": "8d4f926bf5bf45e94bdcda379dcda9e69980273f461ba5c8f2002712fcdc8143"
+    },
+    {
+      "path": "src/cdrivemaster/migration/cache_cleanup.py",
+      "size_bytes": 20437,
+      "sha256": "84005f615b405b49ef389de35b6345cb1684d027b19b6814202f9b2ac777fec9"
+    },
+    {
+      "path": "src/cdrivemaster/migration/cache_recovery.py",
+      "size_bytes": 9848,
+      "sha256": "c95fd1d1a0ba8b6513fa585c3b04d454183075789c4a7fe185cb0ceeac5cbf87"
+    },
+    {
+      "path": "src/cdrivemaster/migration/coordinator.py",
+      "size_bytes": 1769,
+      "sha256": "b8b0fcf29162830cc7069faa0457cf201b3e20e3a18b96c6cdc490039a19c796"
+    },
+    {
+      "path": "src/cdrivemaster/migration/health.py",
+      "size_bytes": 2671,
+      "sha256": "0bc6e57fe0864f5be4d5895962ce52a214a06ba00c3b44e8261de7bb3ac722f1"
+    },
+    {
+      "path": "src/cdrivemaster/migration/junction_provider.py",
+      "size_bytes": 3618,
+      "sha256": "c5bf2461b007b30bef79b9bcf0961af7404d3bf2f729229a82e0fad3da588a9b"
+    },
+    {
+      "path": "src/cdrivemaster/migration/pagefile.py",
+      "size_bytes": 19830,
+      "sha256": "1959a555cd85c31781902e07721e994ac7839f44779d969f03d751c69b9c6ed1"
+    },
+    {
+      "path": "src/cdrivemaster/migration/process_guard.py",
+      "size_bytes": 4085,
+      "sha256": "2d6a25a17826b6d07bbb3fba69e6df6e19ed73d796acefeabc44ce24be72ef7d"
+    },
+    {
+      "path": "src/cdrivemaster/migration/profile_cache.py",
+      "size_bytes": 4829,
+      "sha256": "c72d3e6618861f3924bb1996647670e057324fcccadbc2c3c2b7081eeb62874b"
+    },
+    {
+      "path": "src/cdrivemaster/migration/profiles.py",
+      "size_bytes": 6429,
+      "sha256": "aaeabd2e30b562c5f22dac3af0b45e39ea253a8bc4596a2ec5e242f23d96dd2c"
+    },
+    {
+      "path": "src/cdrivemaster/migration/release_gate.py",
+      "size_bytes": 5139,
+      "sha256": "085b312fb6021469bf4ac6ba143d2e74d42521961a40933b45ed27f72d04107b"
+    },
+    {
+      "path": "src/cdrivemaster/migration/restart_manager.py",
+      "size_bytes": 7817,
+      "sha256": "4f935d9ab4ac6b221cd3b38f73a76d6962de4017c8db1d7ae7d81e2839fd89cc"
+    },
+    {
+      "path": "src/cdrivemaster/migration/safe_rollback.py",
+      "size_bytes": 11277,
+      "sha256": "0217ce7f9f6513bb6bfa6ed7b3b6968dfefa8186f7e3796735b23e0a0488da93"
+    },
+    {
+      "path": "src/cdrivemaster/migration/single_file.py",
+      "size_bytes": 7250,
+      "sha256": "5533931859229499b1004c19238b3eaa23583444141a1128c8d100b782441236"
+    },
+    {
+      "path": "src/cdrivemaster/migration/staging.py",
+      "size_bytes": 16951,
+      "sha256": "476197c7c8b6d21e525c7529a40afc940ccaa28ba9f9ee6ff300aaebc927322b"
+    },
+    {
+      "path": "src/cdrivemaster/migration/testwrite",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/cdrivemaster/migration/windows_cache_cleanup.py",
+      "size_bytes": 1134,
+      "sha256": "9e92a1898501722b7c0932ac685a6398e6665648e265d34cf900ced8f66f303b"
+    },
+    {
+      "path": "src/cdrivemaster/recovery_center.py",
+      "size_bytes": 6292,
+      "sha256": "7b5a7499d287e5ad7c42915f32ac526e80e48aa9dfd83c38b09788c6e0910ff8"
+    },
+    {
+      "path": "src/cdrivemaster/scanner.py",
+      "size_bytes": 10408,
+      "sha256": "0e4e87b7737136e47539b0158b259f21d4669c28eaa9b7295be144b0d4ae2f10"
+    },
+    {
+      "path": "src/cdrivemaster/system_change_journal.py",
+      "size_bytes": 4613,
+      "sha256": "ecc711fc37d56de97f9724814025598dfedfafc157f2845bf9778c4c180d773d"
+    },
+    {
+      "path": "src/cdrivemaster/system_governance_dashboard.py",
+      "size_bytes": 5050,
+      "sha256": "6b9f60c5d92dfb87dc956a42b5c7d0b73020eed6647de0d3b728b613b6858f29"
+    },
+    {
+      "path": "tests/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/test_activation.py",
+      "size_bytes": 1545,
+      "sha256": "57fda049c50645cc23295b2c37fe0177de6d7461db618a8ae24319c72328ead1"
+    },
+    {
+      "path": "tests/test_application_adapters.py",
+      "size_bytes": 3940,
+      "sha256": "fc1a1e0864afb347021e4c3f211be079dfd8e32c8c8ef396f62d20b1c9ed13bb"
+    },
+    {
+      "path": "tests/test_application_cache.py",
+      "size_bytes": 2402,
+      "sha256": "769bb6f5f148163b3c3629b1ce8b591ce8ba7bed0abde707aee1425652fdf668"
+    },
+    {
+      "path": "tests/test_application_cache_exact_inventory.py",
+      "size_bytes": 3390,
+      "sha256": "f753bec56a7366ceb81238a3f6269a09b7b202c313cef4e93f2dd838d81243c0"
+    },
+    {
+      "path": "tests/test_backup_cleanup_readiness_hardening.py",
+      "size_bytes": 5228,
+      "sha256": "8fb28fe3cc63bf7b69ce7bdd3bef7684cc953f2da82d794ea54be90051423eeb"
+    },
+    {
+      "path": "tests/test_backup_restore_drill.py",
+      "size_bytes": 4227,
+      "sha256": "bf76be992bac02251d3f0d4e445f3ca2cfe614c1ac02e1d43606bb49a7f5deca"
+    },
+    {
+      "path": "tests/test_backup_transfer.py",
+      "size_bytes": 3268,
+      "sha256": "c9235ecd02eead9f68572d5422bb9fd6451927fd2f1fed2339ed659707f5712f"
+    },
+    {
+      "path": "tests/test_cache_cleanup.py",
+      "size_bytes": 5762,
+      "sha256": "1d374be981d2022ec7f443c6cb90e06b504b9b533e5a179f3bdb11c74ea3c90a"
+    },
+    {
+      "path": "tests/test_cache_cleanup_batch.py",
+      "size_bytes": 2702,
+      "sha256": "6040a8ae5de20e64ae2f83c0313c834cabf3d228509c179b1e86b92e98a6801f"
+    },
+    {
+      "path": "tests/test_cache_cleanup_restore.py",
+      "size_bytes": 4028,
+      "sha256": "f0fdd63b533005195069eeb1750d7d672967decdc4362d8cb4863020b2fb744f"
+    },
+    {
+      "path": "tests/test_cache_file_preview.py",
+      "size_bytes": 3218,
+      "sha256": "13b8bcef520fe4401686fd771e22c5c99539d6ac5c8afbe19fc6b21bed3045a1"
+    },
+    {
+      "path": "tests/test_cache_opportunities.py",
+      "size_bytes": 3001,
+      "sha256": "4ddd54ef136dd54a3fcb8e2e59eac2377e4fc829d2243e74a6e8dbe34ceada74"
+    },
+    {
+      "path": "tests/test_cache_recovery.py",
+      "size_bytes": 5074,
+      "sha256": "ad24cbb6d7531b3c9f75be3a5bb2f5a772a6f65cc33eec799c01e5f0f41d6ccf"
+    },
+    {
+      "path": "tests/test_cache_recovery_gui.py",
+      "size_bytes": 2250,
+      "sha256": "c2da4842dca5336c31341bfada566317f3e36205af6c2ad8a7aa55ea62eea9c2"
+    },
+    {
+      "path": "tests/test_category_chart_contract.py",
+      "size_bytes": 599,
+      "sha256": "6e56c75c1458f1221845283488899a856880fcbe2b0e0209cec7b66e038c54a0"
+    },
+    {
+      "path": "tests/test_chromium_cache_io_smoke.py",
+      "size_bytes": 5261,
+      "sha256": "975545658b82037e504d62a7a7cf7d0cba4fe92e4998b9257f294d1768c3bb94"
+    },
+    {
+      "path": "tests/test_cleanup_history.py",
+      "size_bytes": 2442,
+      "sha256": "809af6580934f199187335e6f6e12cad041d5029179ca7c864119501cc72aea4"
+    },
+    {
+      "path": "tests/test_cleanup_history_dashboard.py",
+      "size_bytes": 1686,
+      "sha256": "b5bf7811d1ab533c1ab1d853b4db8a1372b7d0c301a000eaa8fdc81050d80c78"
+    },
+    {
+      "path": "tests/test_cleanup_history_filters.py",
+      "size_bytes": 1525,
+      "sha256": "4489eed5bea310461e51ffe9982a2b6cdbb68938f13b5507e68ad33297803247"
+    },
+    {
+      "path": "tests/test_cleanup_impact_analysis.py",
+      "size_bytes": 2695,
+      "sha256": "cdd62d0423c7e270fa9553c69ec7143b18ebf3adccd90204044c9dd3e6d0277e"
+    },
+    {
+      "path": "tests/test_cleanup_measurement.py",
+      "size_bytes": 1659,
+      "sha256": "ff4a592c8cb9bc2bd06da7cee27836b3f575fcfc2533e8ace7ab4fb90f3b1b9b"
+    },
+    {
+      "path": "tests/test_cleanup_preview.py",
+      "size_bytes": 2015,
+      "sha256": "46f602826ef7b79865faf50b51629a69c92ffb52ebc9b3677dda1c9ddd3099ea"
+    },
+    {
+      "path": "tests/test_cleanup_report.py",
+      "size_bytes": 2438,
+      "sha256": "2e336e066dd45705d0c55c5ffd9d868218042e757ec2ebb0a23d31c62b419829"
+    },
+    {
+      "path": "tests/test_cleanup_task_center.py",
+      "size_bytes": 2889,
+      "sha256": "93ace87d50498804999608468d7430a20c39d3ed88276f6624e2c4def1c5816a"
+    },
+    {
+      "path": "tests/test_component_store_analysis.py",
+      "size_bytes": 2805,
+      "sha256": "9c9abcd8347dd1498f5e6ae5460d7f65587f684f2326f33af268267f90b1623b"
+    },
+    {
+      "path": "tests/test_crash_dump_inventory.py",
+      "size_bytes": 3042,
+      "sha256": "d3b522111e4e29055e37f0b3a788330cb2ef64a437c3f19391b208708d8f1f1c"
+    },
+    {
+      "path": "tests/test_dashboard_summary.py",
+      "size_bytes": 1916,
+      "sha256": "22343783178257a063581bb3fb7d6ffa82414267f8d5ad333b538d965d3a86a8"
+    },
+    {
+      "path": "tests/test_delivery_optimization.py",
+      "size_bytes": 3442,
+      "sha256": "a93f079664527a171e5334e2e4d9ada2c09ad65040ce92fdf85fb46c71f327e9"
+    },
+    {
+      "path": "tests/test_developer_cache.py",
+      "size_bytes": 4758,
+      "sha256": "df0f9bd8fda9e9590a03c800a733dcaf3820efd54e7698255410ec3a67126731"
+    },
+    {
+      "path": "tests/test_developer_cache_discovery.py",
+      "size_bytes": 3145,
+      "sha256": "52ad8d3b72e6f3405c59fbdad67e70958278f837c10eb2ccc9a03f2281eb8d29"
+    },
+    {
+      "path": "tests/test_directory_inventory_nested_roots.py",
+      "size_bytes": 2179,
+      "sha256": "c7262582708af19537d9fd9577d09da10426dc8712de7391457254d41eb21cd0"
+    },
+    {
+      "path": "tests/test_directory_inventory_view.py",
+      "size_bytes": 2002,
+      "sha256": "1d1c8eac564418b074539b30e512e7ae0f2c53261c766b04f4ca1e9ac3ebbe4d"
+    },
+    {
+      "path": "tests/test_duplicate_review.py",
+      "size_bytes": 3519,
+      "sha256": "c17f313c1024b94650f3b1cd51f31de22e70e346d8d1c9c5bb5f88ecdad4b064"
+    },
+    {
+      "path": "tests/test_duplicates.py",
+      "size_bytes": 2683,
+      "sha256": "f8f4e2e9c9712daf035a9162dfd2340cef761f5b672071496560a196d3ed5150"
+    },
+    {
+      "path": "tests/test_environment_self_check.py",
+      "size_bytes": 2439,
+      "sha256": "1524929d31f7750874f854f1cec0e15e3f3a9d5edef8c41ab404f9381075b5e1"
+    },
+    {
+      "path": "tests/test_execution_center.py",
+      "size_bytes": 3565,
+      "sha256": "7fd2c784d0d3e02a6088093cfd739092b4efdde918c682f64d8d6981a22fe205"
+    },
+    {
+      "path": "tests/test_g414_cleaner_integration.py",
+      "size_bytes": 1747,
+      "sha256": "550d3888ed14384fb4183a93268048442a27afc178bd383d70bf3ee8ae8dcc55"
+    },
+    {
+      "path": "tests/test_gui_helpers.py",
+      "size_bytes": 1984,
+      "sha256": "13cafd340affdb506958a8e7232a359726f299b786da5bb3522695500bcb13cd"
+    },
+    {
+      "path": "tests/test_guided_slimming_workflow.py",
+      "size_bytes": 1887,
+      "sha256": "5ad7f75c85b35bb9f4b245bbe4c53f3d88b0e7d9a301c0fac958c33ad4ba6de5"
+    },
+    {
+      "path": "tests/test_hibernation.py",
+      "size_bytes": 3566,
+      "sha256": "a6b827958ffe8b20a01d8fd7b9a6a5fccf103a4e65bfb013ab48afc6d51fe886"
+    },
+    {
+      "path": "tests/test_hibernation_modes.py",
+      "size_bytes": 3246,
+      "sha256": "e967fbe1d3bb88e6b488d13c769df125f8df3eb16a0ccd51a1ccfda91a09bd9e"
+    },
+    {
+      "path": "tests/test_inventory.py",
+      "size_bytes": 1178,
+      "sha256": "b6c9fa729ff83aa0d47aea45ac45ef4b91a9aeaa3c7554ee0361607c94878788"
+    },
+    {
+      "path": "tests/test_junction_provider.py",
+      "size_bytes": 541,
+      "sha256": "6dab06c373961f3cc2633f7a6103a6a5b804fbcd3df71a9b39b126cee01e3f0d"
+    },
+    {
+      "path": "tests/test_large_file_review.py",
+      "size_bytes": 2185,
+      "sha256": "fac186e83c5b2047ea5b51ac409913cc4990e2184538988c2ad5a670ec387df2"
+    },
+    {
+      "path": "tests/test_main_navigation_grouping.py",
+      "size_bytes": 822,
+      "sha256": "3cfbfb6000cee843165ad6d5e1d9a204e2de0748cd46f9811e468f3dd4f5fa4f"
+    },
+    {
+      "path": "tests/test_migration_g48.py",
+      "size_bytes": 2244,
+      "sha256": "33a755514c31325b02cc04134f3a88b21d2ecc957e00c8da18e72e129c961632"
+    },
+    {
+      "path": "tests/test_migration_profile_reparse.py",
+      "size_bytes": 2608,
+      "sha256": "62488497887ceaca69cfb2a83c33320a9725ef78b5645415d99ad6a152a96c46"
+    },
+    {
+      "path": "tests/test_migration_profiles_coordinator.py",
+      "size_bytes": 2284,
+      "sha256": "d97a8c65efdd2162996495f6174e4b0c5d1cf895bd8b708e8a166083e56bc446"
+    },
+    {
+      "path": "tests/test_migration_reverification.py",
+      "size_bytes": 3970,
+      "sha256": "c1433171f5cf391684135e448816d25ec55bdc1aa57bc6caa6c55eb3f1e1684c"
+    },
+    {
+      "path": "tests/test_migration_staging.py",
+      "size_bytes": 4436,
+      "sha256": "85ba5e2a3132f84d4fa31aa12b76cfb78abeae9c5888aadf7f6bd9a518acd59f"
+    },
+    {
+      "path": "tests/test_ntfs_compression.py",
+      "size_bytes": 4825,
+      "sha256": "42070d528a0294b5e1ac33b046724acc14df677d04df71eed432bb30340698a0"
+    },
+    {
+      "path": "tests/test_one_click_plan.py",
+      "size_bytes": 4778,
+      "sha256": "00e2c0916a456d774d28e8c2449982fe1e612daf6ec2f74d68d8781d9e3bbc08"
+    },
+    {
+      "path": "tests/test_opportunities.py",
+      "size_bytes": 1707,
+      "sha256": "19eca10c023d25d72a02adb24f13d9652d05538c6387832519265eab90b43a20"
+    },
+    {
+      "path": "tests/test_package_inventory.py",
+      "size_bytes": 2626,
+      "sha256": "059a3cc235bdd782311cfba3ba4e69d19669b6690adc43442d9c720d6a153e38"
+    },
+    {
+      "path": "tests/test_pagefile_migration.py",
+      "size_bytes": 4061,
+      "sha256": "5373cfd899979550a3363efe0074c87100c3ec1e48a2b3e1eb5e918df041b32c"
+    },
+    {
+      "path": "tests/test_pagefile_post_reboot_verification.py",
+      "size_bytes": 4041,
+      "sha256": "2be436767840b5db5a796b5ba42444af8e84e0dcba633f60104808d0b123122f"
+    },
+    {
+      "path": "tests/test_pagefile_snapshot_persistence.py",
+      "size_bytes": 4543,
+      "sha256": "fb6d4e1d304eb234389a56a65526fc2ad26f042cb0206adf17fdcf8d4bf23d06"
+    },
+    {
+      "path": "tests/test_policy.py",
+      "size_bytes": 1326,
+      "sha256": "b5858c91008498569cf791427b7e8ef40b34f90aebee56b46eafcefa52de0666"
+    },
+    {
+      "path": "tests/test_process_guard_health.py",
+      "size_bytes": 2455,
+      "sha256": "04b501c47ad3d84b8be7dbdfc8df59d0c39e1d29f4e8de54048d56c0f2012486"
+    },
+    {
+      "path": "tests/test_profile_cache_migration.py",
+      "size_bytes": 4732,
+      "sha256": "7a11cf2cc91a0253de44a8b6108f464aa93c3f7006ced29214cd5a950ba72dc8"
+    },
+    {
+      "path": "tests/test_providers.py",
+      "size_bytes": 1093,
+      "sha256": "1ab9a2c4c7ddd34961c9a5f79be7d923ad8b85c2045b8bb492bcf6b2ef09a52b"
+    },
+    {
+      "path": "tests/test_quarantine.py",
+      "size_bytes": 3029,
+      "sha256": "59cf4e8d2b16d419471f44ffe6bb405733a61dc41f31c84e89693373eacabf10"
+    },
+    {
+      "path": "tests/test_quarantine_center.py",
+      "size_bytes": 3633,
+      "sha256": "ee31bdd1ef2058f1c19d31af72276fe3bc9b0c51be08b2aa8af0a8dc77da9935"
+    },
+    {
+      "path": "tests/test_quarantine_expiry.py",
+      "size_bytes": 4935,
+      "sha256": "12b47d6f4bd8d9caed64d3f7317bab0f1bbf5ff137a4aa9de59c6f1b37e2bfa5"
+    },
+    {
+      "path": "tests/test_recovery_center.py",
+      "size_bytes": 2841,
+      "sha256": "56e2e2f25c518bbb3b46d0e56826422b5fd6ad77f13c596d45a73268abf26521"
+    },
+    {
+      "path": "tests/test_restart_manager.py",
+      "size_bytes": 2013,
+      "sha256": "5ad6da24abecdba15187738282b8bf8407252d4d24d5ba3c4c5c4b35a0654774"
+    },
+    {
+      "path": "tests/test_safe_cache_cleaner.py",
+      "size_bytes": 3936,
+      "sha256": "0838da3a8d5cf9528b403ae61df366d88aba4b0572a5679ab09deac35a1eb0dd"
+    },
+    {
+      "path": "tests/test_safe_rollback.py",
+      "size_bytes": 2887,
+      "sha256": "4a989e036f78464f7a482f8fcf88ac7abdb6d4e833398a9552c8e01593692eeb"
+    },
+    {
+      "path": "tests/test_scanner.py",
+      "size_bytes": 810,
+      "sha256": "9d5b16a577ac556a050a549814aa2e0aef72a28be909e922d18b1fe02d06eeae"
+    },
+    {
+      "path": "tests/test_scanner_progress.py",
+      "size_bytes": 1293,
+      "sha256": "696714afb53239021f25fc980ef00a2a05429d254a9fe931b28d12cbdfcbd3ce"
+    },
+    {
+      "path": "tests/test_scanner_top_files_heap.py",
+      "size_bytes": 1181,
+      "sha256": "67d12d3baf811bfd7e87870a09b4f02ae284c7e6d195c3220a97520a4b23bd41"
+    },
+    {
+      "path": "tests/test_shadow_storage_parser.py",
+      "size_bytes": 1522,
+      "sha256": "fc79e70d6fdfd8a18c679564f34508c271d007e2efd244f63de934911822d6e0"
+    },
+    {
+      "path": "tests/test_single_file_migration.py",
+      "size_bytes": 3868,
+      "sha256": "4055583efc66e9e32350b8c12d4bdc82eb99b87a8d543944328f35ad4122746b"
+    },
+    {
+      "path": "tests/test_software_residue.py",
+      "size_bytes": 3407,
+      "sha256": "54f839c72c4a9e25cf27817879ed2663105d647dc822103822750b074e08c4ec"
+    },
+    {
+      "path": "tests/test_source_release_gate.py",
+      "size_bytes": 4612,
+      "sha256": "769bdb1e507edb65b2a29730af423c322e49db12252c4c642adcf4b002c089e1"
+    },
+    {
+      "path": "tests/test_space_delta.py",
+      "size_bytes": 888,
+      "sha256": "16cf28569a79a57cbfd692aae7be779d6de593015f7e985aa91c196f5e12d230"
+    },
+    {
+      "path": "tests/test_space_ledger.py",
+      "size_bytes": 3990,
+      "sha256": "74b819c197b0d57175ddcde688cb3abce9f54acdafebcf169413bda2a7c7d1da"
+    },
+    {
+      "path": "tests/test_space_measurement.py",
+      "size_bytes": 2105,
+      "sha256": "fa2d83361ea4775a99bcfebe3f49c11178e0dc5f60fac90984c7bf390883b851"
+    },
+    {
+      "path": "tests/test_space_operation_ledger.py",
+      "size_bytes": 2468,
+      "sha256": "0f8046a780740b7684eea42e418730add96855ba861837129d74292f68cfb886"
+    },
+    {
+      "path": "tests/test_space_tracking.py",
+      "size_bytes": 1839,
+      "sha256": "c555f193fc0e030da803a6e8c0b0b8f92139bc4b8d7f2155949c7e5ab84ff8c2"
+    },
+    {
+      "path": "tests/test_space_tracking_ui_contract.py",
+      "size_bytes": 812,
+      "sha256": "eb3ba8356e968ce861a4109106aa61dded6a2a44d98942164d67f220806046a4"
+    },
+    {
+      "path": "tests/test_system_actions.py",
+      "size_bytes": 2058,
+      "sha256": "160d14560946139283216952691c4cdf049756965365e1dd730357d72455ec66"
+    },
+    {
+      "path": "tests/test_system_change_journal.py",
+      "size_bytes": 2388,
+      "sha256": "36ef84a9482ae4be0fce34589058d9d163a490ec6ad2d4cd19b9a73a0630b6bc"
+    },
+    {
+      "path": "tests/test_system_change_journal_integrity.py",
+      "size_bytes": 2656,
+      "sha256": "be1f2e20facfa549071b5439050d1bba3472f6d3fe2fe2f8c11618e8c89fe99b"
+    },
+    {
+      "path": "tests/test_system_governance_advice.py",
+      "size_bytes": 2454,
+      "sha256": "8e51e3dbdb765c19b17b862352cf846e4f424a1f93a7135bb0e1e4acb676d28f"
+    },
+    {
+      "path": "tests/test_system_governance_dashboard.py",
+      "size_bytes": 2232,
+      "sha256": "383349a1561b4b08551e8f501f820ad0af3bb24103e66a04c74f8c00ceebeb49"
+    },
+    {
+      "path": "tests/test_system_governance_extended.py",
+      "size_bytes": 3528,
+      "sha256": "3038475bbeaa0467d2a1f6874bd06e3b217175a4aae1bcaedb887449d27125d6"
+    },
+    {
+      "path": "tests/test_system_restore.py",
+      "size_bytes": 3422,
+      "sha256": "657c2912d29402555b0f2b77189cd745f924019c0a0a8508dc93e98d4536d954"
+    },
+    {
+      "path": "tests/test_system_storage_analysis.py",
+      "size_bytes": 2935,
+      "sha256": "8797ec958faa058add7a25d0dc4abdbdb5dd1a9d0eed7c178cd3bd9df710f81c"
+    },
+    {
+      "path": "tests/test_temp_cleaner.py",
+      "size_bytes": 4277,
+      "sha256": "a31e398c26ac88851d2214b87e0b9da181573d7777f87c108e88cfd8e0880017"
+    },
+    {
+      "path": "tests/test_temp_quarantine.py",
+      "size_bytes": 5690,
+      "sha256": "428910e554e5b69d90deece1b0a8b8d7fe74b421042879b1eefb3b2a8a6683ba"
+    },
+    {
+      "path": "tests/test_tencent_data_inventory.py",
+      "size_bytes": 4603,
+      "sha256": "df4d22830b3bb76dcf920f5b511bfd184e4dcbeea5897583ea5c555474727f0b"
+    },
+    {
+      "path": "tests/test_unified_review.py",
+      "size_bytes": 3064,
+      "sha256": "f8bfb28b594dcfda8cfb3d0451de04d9a131eaa82419eb40cbc765a9bf0c9711"
+    },
+    {
+      "path": "tests/test_update_cache.py",
+      "size_bytes": 1162,
+      "sha256": "ffc46b2169888a02a076d6eba453ce644eaca79d2a6a20c3349e3adf82985ee5"
+    },
+    {
+      "path": "tests/test_update_cache_assessment.py",
+      "size_bytes": 3078,
+      "sha256": "f73f65ff54d4ba82788101795ad72047346cbbdec93887e971bb10e78b7a6739"
+    },
+    {
+      "path": "tests/test_vss_quota.py",
+      "size_bytes": 3214,
+      "sha256": "eeb490085a7169d1e6d082a6f8a14596112e3a269d039618297880a57a4eee79"
+    },
+    {
+      "path": "tests/test_wer_quarantine.py",
+      "size_bytes": 3975,
+      "sha256": "208b9e33e0154f6fc34a590ef567c533812c3a54e1ec0303c107e3b2e5146910"
+    },
+    {
+      "path": "tests/test_windows_cache_cleanup.py",
+      "size_bytes": 1167,
+      "sha256": "4e468956e10deeccd374bee1dca23ac4d2754ad86cdba0ade0560928a41a9e93"
+    },
+    {
+      "path": "tests/test_windows_component_store.py",
+      "size_bytes": 3001,
+      "sha256": "8fb682bed776c68d0d9ec8f1cd73b53b7fe2919244db23851938dab3e3d40d71"
+    },
+    {
+      "path": "tests/test_windows_packaging_contract.py",
+      "size_bytes": 1666,
+      "sha256": "55cbaaeaf7dab3707fc00c95757ca800a31b72b9daf75c8da5588724a10c7f2e"
+    },
+    {
+      "path": "tests/test_windows_system.py",
+      "size_bytes": 1219,
+      "sha256": "23622162383466e7ffad4ca0c2ca7c5d0421f0cbf637192f2d63cbd6d1b0224f"
+    },
+    {
+      "path": "tests/test_winre_integrity.py",
+      "size_bytes": 4042,
+      "sha256": "0ac5c7fe8be91942960652641f60afc43ac76db307e59a99adad0a663d5c2dbe"
+    },
+    {
+      "path": "启动 C Drive Master.bat",
+      "size_bytes": 363,
+      "sha256": "7c51aff2f51bbc3da09101986c2da9db3362871d2a4e3eecc384b9c2eb75f2e3"
+    },
+    {
+      "path": "安全瘦身中心.bat",
+      "size_bytes": 489,
+      "sha256": "ab6d92daf4ed5ac346fd21b0ddb69930857bacf302cda9af96a21389ba436c25"
+    },
+    {
+      "path": "安装并启动 C Drive Master.bat",
+      "size_bytes": 1334,
+      "sha256": "35de7fc44365c937c5ab7317984b258e9cc4c8007c5fe389d63c296a5dcc6669"
+    }
+  ]
+}

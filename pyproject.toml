@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cdrivemaster"
+version = "0.10.5"
+description = "Local-first Windows C drive storage analyzer"
+requires-python = ">=3.11"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+cdrivemaster-gui = "cdrivemaster.gui:launch"
+cdrivemaster-cleaner = "cdrivemaster.cleaner_center:launch_standalone"

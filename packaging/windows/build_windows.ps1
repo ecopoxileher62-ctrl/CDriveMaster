@@ -1,0 +1,106 @@
+[CmdletBinding()]
+param(
+    [switch]$SkipTests,
+    [switch]$SkipInstaller
+)
+$ErrorActionPreference = "Stop"
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $ProjectRoot
+
+if (-not $IsWindows -and $env:OS -ne "Windows_NT") {
+    throw "Windows packaging must run on Windows 10/11; cross-building from Linux/macOS is unsupported."
+}
+$Os = Get-CimInstance Win32_OperatingSystem
+if ($Os.Caption -notmatch "Windows 10|Windows 11") {
+    throw "Supported build hosts are Windows 10/11 only. Detected: $($Os.Caption)"
+}
+if ([Environment]::Is64BitOperatingSystem -ne $true) {
+    throw "A 64-bit Windows build host is required."
+}
+
+$Python = Get-Command py -ErrorAction SilentlyContinue
+if (-not $Python) { throw "Python Launcher 'py' not found. Install Python 3.11+ x64." }
+& py -3.11 -c "import sys,struct,tkinter; assert sys.version_info >= (3,11); assert struct.calcsize('P')*8 == 64; print(sys.version)"
+if ($LASTEXITCODE -ne 0) { throw "Python 3.11+ x64 is required, with working Tkinter." }
+$PythonExe = (& py -3.11 -c "import sys; print(sys.executable)").Trim()
+
+$Version = (& $PythonExe -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])").Trim()
+if (-not $Version) { throw "Unable to read project version from pyproject.toml." }
+
+$Venv = Join-Path $ProjectRoot ".venv-build"
+$VenvPython = Join-Path $Venv "Scripts\python.exe"
+if (-not (Test-Path $VenvPython)) {
+    & $PythonExe -m venv $Venv
+    if ($LASTEXITCODE -ne 0) { throw "Failed to create build virtual environment." }
+}
+& $VenvPython -m pip install --disable-pip-version-check --upgrade "pip<26"
+if ($LASTEXITCODE -ne 0) { throw "pip bootstrap failed." }
+& $VenvPython -m pip install --disable-pip-version-check -e . "pyinstaller>=6.10,<7"
+if ($LASTEXITCODE -ne 0) { throw "Project/PyInstaller installation failed." }
+
+# Check runtime environment before packaging; this is a diagnostic, not a claim of full feature acceptance.
+$env:PYTHONPATH = Join-Path $ProjectRoot "src"
+& $VenvPython -m cdrivemaster --self-check --root C:\ --output (Join-Path $ProjectRoot "build-self-check.json")
+if ($LASTEXITCODE -ne 0) { throw "Runtime self-check failed; build stopped." }
+
+if (-not $SkipTests) {
+    & $VenvPython -m unittest discover -s tests -t . -v
+    if ($LASTEXITCODE -ne 0) { throw "Automated test suite failed; build stopped." }
+}
+
+$Dist = Join-Path $ProjectRoot "dist"
+$Build = Join-Path $ProjectRoot "build"
+if (Test-Path $Dist) { Remove-Item $Dist -Recurse -Force }
+if (Test-Path $Build) { Remove-Item $Build -Recurse -Force }
+
+& $VenvPython -m PyInstaller --noconfirm --clean packaging/windows/CDriveMaster.spec
+if ($LASTEXITCODE -ne 0) { throw "Main application packaging failed." }
+& $VenvPython -m PyInstaller --noconfirm --clean packaging/windows/CDriveMaster-CleanupCenter.spec
+if ($LASTEXITCODE -ne 0) { throw "Cleanup center packaging failed." }
+
+$MainExe = Join-Path $Dist "CDriveMaster\CDriveMaster.exe"
+$CleanupExe = Join-Path $Dist "CDriveMaster-CleanupCenter\CDriveMaster-CleanupCenter.exe"
+if (-not (Test-Path $MainExe)) { throw "Main EXE missing: $MainExe" }
+if (-not (Test-Path $CleanupExe)) { throw "Cleanup center EXE missing: $CleanupExe" }
+if ((Get-Item $MainExe).Length -lt 1MB) { throw "Main EXE is unexpectedly small; packaging may be incomplete." }
+if ((Get-Item $CleanupExe).Length -lt 1MB) { throw "Cleanup center EXE is unexpectedly small; packaging may be incomplete." }
+
+$Release = Join-Path $Dist "CDriveMaster-Portable"
+New-Item -ItemType Directory -Path $Release -Force | Out-Null
+Copy-Item (Join-Path $Dist "CDriveMaster\*") $Release -Recurse -Force
+Copy-Item "启动 C Drive Master.bat" $Release
+Copy-Item "安全瘦身中心.bat" $Release
+Copy-Item "README.md" $Release
+Copy-Item "docs\ROADMAP.md" $Release
+Copy-Item "docs\G8.0.5_RELEASE_NOTES.md" $Release
+Copy-Item "dist\CDriveMaster-CleanupCenter\*" (Join-Path $Release "CleanupCenter") -Recurse -Force
+
+$Zip = Join-Path $Dist "CDriveMaster-$Version-Windows-x64-Portable.zip"
+if (Test-Path $Zip) { Remove-Item $Zip -Force }
+Compress-Archive -Path (Join-Path $Release "*") -DestinationPath $Zip -CompressionLevel Optimal
+if (-not (Test-Path $Zip)) { throw "Portable archive was not created." }
+
+$HashFile = "$Zip.sha256"
+$Hash = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
+"$Hash  $(Split-Path -Leaf $Zip)" | Set-Content -Encoding ascii $HashFile
+
+if (-not $SkipInstaller) {
+    $ISCC = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+    if (-not $ISCC) {
+        $ISCC = Get-Command iscc.exe -ErrorAction SilentlyContinue
+    }
+    if (-not $ISCC) {
+        throw "Inno Setup compiler (ISCC.exe) is required for the installer. Install Inno Setup, or explicitly pass -SkipInstaller to build portable ZIP only."
+    }
+    & $ISCC.Source "/DAppVersion=$Version" "packaging\windows\CDriveMaster.iss"
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer compilation failed." }
+    $Installer = Join-Path $Dist "CDriveMaster-$Version-Windows-x64-Setup.exe"
+    if (-not (Test-Path $Installer)) { throw "Installer EXE missing: $Installer" }
+    $InstallerHash = (Get-FileHash -Algorithm SHA256 $Installer).Hash.ToLowerInvariant()
+    "$InstallerHash  $(Split-Path -Leaf $Installer)" | Set-Content -Encoding ascii "$Installer.sha256"
+}
+
+Write-Host "Portable release created: $Zip"
+Write-Host "SHA-256: $Hash"
+if (-not $SkipInstaller) { Write-Host "Installer created: $Installer" }
+Write-Warning "Build completion is not Windows runtime acceptance. Complete docs\G8.0.5_WINDOWS_ACCEPTANCE.md on clean Windows 10/11 machines before public release."
