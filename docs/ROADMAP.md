@@ -42,6 +42,11 @@
 - 修复 5 项真实缺陷（审计日志缺失与 VSS 风险披露不足），清单见 `docs/G8.2_G8.3_DEFECT_LIST.md`。
 - 待 L4：在可恢复测试机逐项执行真实系统变更与恢复验证；禁止在生产机执行。
 
+## G8.2 — 系统级核心功能验收与产品完善（P1 / 本机可执行项已完成，负责人：应用开发端）
+- 已完成：系统级只读能力补齐（还原点识别、卷影存储占用与恢复分区保护）并接入界面；普通用户 + 中文用户名安装/升级/卸载/数据保护全链路实测；L4 实机 6/6、安装链路 17/17、隔离 13/13、回归 554 passed / 4 skipped；交付三份报告与交付索引。
+- 证据：`docs/G8.2_WINDOWS_ACCEPTANCE_REPORT.md`、`docs/G8.2_SYSTEM_CORE_FUNCTION_REPORT.md`、`docs/G8.2_CLEANUP_SAFETY_LOOP_REPORT.md`、`docs/G8.2_DELIVERY_INDEX.md`、`docs/evidence/standard-user-acceptance-2026-12-30.json`。
+- 待完成：Windows 10 x64 构建与运行、真实 DPI 切换与多分辨率矩阵、高影响系统治理真实变更（带快照环境）、安装包代码签名。
+
 ## G8.4 — 修复实机缺陷（P2，进行中，负责人：应用开发端）
 - 已完成：L4 实机验收套件 `tools/acceptance/l4_live_acceptance.py` 6/6 PASS，并据此修复三项真实缺陷——主窗口固定几何导致内容裁切、`LongPathsEnabled=0` 下 >260 字符路径全面失败、关闭窗口残留 Tcl 报错；新增 14 项回归测试，全量 541 passed / 4 skipped。
 - 证据：`docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.md`、`docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.json`。

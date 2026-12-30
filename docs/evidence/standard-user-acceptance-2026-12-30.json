@@ -1,0 +1,38 @@
+﻿{
+    "account":  "CDM测试用户",
+    "generated_at":  "2026-12-30T12:53:33",
+    "account_created":  true,
+    "install_exit":  0,
+    "installed_version":  "0.10.5",
+    "installed_app_dir":  "C:\\Users\\CDM测试用户.WIN-LJTO1VS9CQE.002\\AppData\\Local\\Programs\\C Drive Master",
+    "installed_main_exe":  true,
+    "installed_cleanup_exe":  true,
+    "installed_start_menu":  [
+                                 "C Drive Master 安全瘦身中心.lnk",
+                                 "C Drive Master.lnk"
+                             ],
+    "gui_alive_after_6s":  true,
+    "user_data_hashes_before":  {
+                                    "C:\\Users\\CDM测试用户.WIN-LJTO1VS9CQE.002\\.cdrivemaster\\system-change-journal\\record.json":  "454D2984D1A3EA3373263F0434A797BD6139A52DA4A4F58F310D66C4DB8B4F9F",
+                                    "C:\\Users\\CDM测试用户.WIN-LJTO1VS9CQE.002\\AppData\\Local\\Programs\\C Drive Master\\user-data-keep.txt":  "3CD9AFAE75302F38897586C96A96D157F3FDB9A242B7DC72A959EADEBDF4CF71",
+                                    "C:\\Users\\CDM测试用户.WIN-LJTO1VS9CQE.002\\.cdrivemaster\\space-history.json":  "35B92C0A5823BA1748FD395E46DF4A2126AF029052FA9E0A03424E7E7BE0F912"
+                                },
+    "upgrade_exit":  0,
+    "after_upgrade_version":  "0.10.6",
+    "after_upgrade_main_exe":  true,
+    "after_upgrade_cleanup_exe":  true,
+    "after_upgrade_start_menu":  [
+                                     "C Drive Master 安全瘦身中心.lnk",
+                                     "C Drive Master.lnk"
+                                 ],
+    "user_data_unchanged_after_upgrade":  true,
+    "uninstaller_present":  true,
+    "uninstall_exit":  0,
+    "registry_after_uninstall":  false,
+    "main_exe_after_uninstall":  false,
+    "cleanup_exe_after_uninstall":  false,
+    "start_menu_after_uninstall":  [
+
+                                   ],
+    "user_data_unchanged_after_uninstall":  true
+}

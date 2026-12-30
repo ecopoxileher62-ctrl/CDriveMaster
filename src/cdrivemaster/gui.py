@@ -14,6 +14,8 @@ from .analysis.component_store import analyze_component_store
 from .analysis.system_storage import build_system_storage_report
 from .analysis.system_governance import build_system_governance_advice
 from .analysis.system_restore import build_restore_point_plan, create_restore_point, CONFIRM_TOKEN as RESTORE_POINT_CONFIRM_TOKEN
+from .analysis.restore_points import list_restore_points
+from .analysis.vss_storage import inspect_vss_storage
 from .analysis.crash_dumps import build_crash_dump_report
 from .analysis.wer_quarantine import preview_old_wer_reports
 from .analysis.opportunities import build_opportunity_report
@@ -214,6 +216,7 @@ class CDriveMasterApp:
         self._closed = False
         self._after_ids: list[str] = []
         self._poll_after_id = None
+        self.recovery_loading = False
 
         self.root.configure(bg="#f3f5f8")
         style = ttk.Style(self.root)
@@ -783,6 +786,22 @@ class CDriveMasterApp:
             system_governance_tab, textvariable=self.system_governance_notice,
             wraplength=1030, justify="left"
         ).pack(fill="x", pady=(8, 0))
+        recovery_frame = ttk.LabelFrame(
+            system_governance_tab, text="恢复能力现状（只读，不会改动系统）",
+            style="Card.TLabelframe",
+        )
+        recovery_frame.pack(fill="x", pady=(10, 0))
+        self.recovery_status = tk.StringVar(
+            value="尚未读取。点击下方按钮查看系统还原点与卷影副本占用情况。"
+        )
+        ttk.Label(
+            recovery_frame, textvariable=self.recovery_status,
+            wraplength=990, justify="left"
+        ).pack(fill="x", pady=(4, 6))
+        ttk.Button(
+            recovery_frame, text="读取恢复能力现状",
+            command=self.refresh_recovery_capacity
+        ).pack(anchor="w")
         governance_actions = ttk.Frame(system_governance_tab)
         governance_actions.pack(anchor="w", pady=(10, 0))
         ttk.Button(
@@ -1081,6 +1100,66 @@ class CDriveMasterApp:
             self.root.geometry("1120x760")
             self.root.minsize(900, 650)
 
+    def refresh_recovery_capacity(self):
+        """Read restore points and shadow copy storage without changing anything."""
+        if getattr(self, "recovery_loading", False):
+            return
+        self.recovery_loading = True
+        self.recovery_status.set("正在读取系统还原点与卷影副本占用…")
+        threading.Thread(target=self._recovery_capacity_worker, daemon=True).start()
+
+    def _recovery_capacity_worker(self):
+        try:
+            restore = list_restore_points()
+            vss = inspect_vss_storage()
+            self.events.put(("recovery_capacity", {"restore": restore, "vss": vss}))
+        except Exception as exc:
+            self.events.put(("recovery_capacity", {"error": repr(exc)}))
+
+    def _format_recovery_capacity(self, payload: dict) -> str:
+        if payload.get("error"):
+            return f"读取失败：{payload['error']}"
+        restore = payload.get("restore") or {}
+        vss = payload.get("vss") or {}
+        lines: list[str] = []
+        if restore.get("supported") is False:
+            lines.append("系统还原点：当前系统不支持读取。")
+        elif restore.get("system_protection_disabled"):
+            lines.append("系统还原点：系统保护未启用，无法读取还原点（不会自动开启）。")
+        else:
+            count = int(restore.get("count") or 0)
+            points = restore.get("restore_points") or []
+            if count and points:
+                newest = points[0]
+                lines.append(
+                    f"系统还原点：{count} 个，最近一个「{newest.get('description') or '未命名'}」"
+                    f"（{newest.get('created_at')}）。建议保留最近 3 个。"
+                )
+            else:
+                lines.append("系统还原点：未读取到还原点。")
+        volumes = vss.get("volumes") or []
+        if volumes:
+            parts = []
+            for volume in volumes:
+                drive = volume.get("drive") or "未知卷"
+                if volume.get("protected"):
+                    parts.append(f"{drive} 恢复分区（已保护，不参与清理）")
+                else:
+                    used = volume.get("used_bytes")
+                    maximum = volume.get("maximum_bytes")
+                    parts.append(
+                        f"{drive} 已用 {format_bytes(used) if used is not None else '未知'}"
+                        f" / 上限 {format_bytes(maximum) if maximum is not None else '未知'}"
+                    )
+            lines.append("卷影副本存储：" + "；".join(parts) + "。")
+        else:
+            lines.append("卷影副本存储：未读取到关联卷。")
+        policy = (vss.get("retention_policy") or {}).get("action")
+        if policy:
+            lines.append(f"保留策略：{policy}")
+        lines.append("恢复环境与 OEM 恢复内容受保护，本工具不提供删除恢复映像或恢复分区的操作。")
+        return "\n".join(lines)
+
     def _set_details(self, text: str):
         self.details.configure(state="normal")
         self.details.delete("1.0", "end")
@@ -1111,6 +1190,10 @@ class CDriveMasterApp:
         try:
             while True:
                 kind, payload = self.events.get_nowait()
+                if kind == "recovery_capacity":
+                    self.recovery_loading = False
+                    self.recovery_status.set(self._format_recovery_capacity(payload))
+                    continue
                 if kind == "scan_progress":
                     self.scan_progress_text.set(
                         f"已检查 {payload.get('processed_entries', 0):,} 项｜"

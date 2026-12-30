@@ -1,7 +1,7 @@
 {
   "schema": "cdrivemaster.l4-live-acceptance.v1",
   "evidence_level": "L4 live Windows machine acceptance",
-  "started_at": "2026-12-30T03:53:50.841543+00:00",
+  "started_at": "2026-12-30T05:00:46.969618+00:00",
   "cases": {
     "live_readonly_diagnostics": {
       "status": "PASS",
@@ -44,7 +44,7 @@
           "/a"
         ],
         "returncode": 0,
-        "seconds": 0.03,
+        "seconds": 0.02,
         "output": "��ϵͳ��������˯��״̬:\n    ���� (S3)\n\n��ϵͳ��û������˯��״̬:\n    ���� (S1)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ���� (S2)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ����\n\t��δ�������ߡ�\n\n    ����(S0 �͵�������)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ���˯��\n\t���߲����á�\n\n    ��������\n\t���߲����á�\n\n"
       },
       "vssadmin_shadowstorage": {
@@ -54,7 +54,7 @@
           "shadowstorage"
         ],
         "returncode": 0,
-        "seconds": 0.03,
+        "seconds": 0.05,
         "output": "vssadmin 1.1 - ��Ӱ���Ʒ�����������й���\n(C) ��Ȩ���� 2001-2013 Microsoft Corp.\n\n��Ӱ�����洢����\n   ��: (D:)\\\\?\\Volume{6149d45f-1a1c-4b72-a6d0-b827628525d7}\\\n   ��Ӱ�����洢��: (D:)\\\\?\\Volume{6149d45f-1a1c-4b72-a6d0-b827628525d7}\\\n   ���þ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����ľ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����Ӱ�����洢�ռ�: 150 GB (10%)\n\n��Ӱ�����洢����\n   ��: (E:)\\\\?\\Volume{66d3ed51-bad1-4451-b4b1-adcb32a02bf6}\\\n   ��Ӱ�����洢��: (E:)\\\\?\\Volume{66d3ed51-bad1-4451-b4b1-adcb32a02bf6}\\\n   ���þ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����ľ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����Ӱ�����洢�ռ�: 129 GB (10%)\n\n"
       },
       "restore_points": {
@@ -66,7 +66,7 @@
           "Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Select-Object SequenceNumber,Description,CreationTime,RestorePointType | ConvertTo-Json -Compress"
         ],
         "returncode": 0,
-        "seconds": 0.31,
+        "seconds": 0.34,
         "output": ""
       },
       "pagefile": {
@@ -79,7 +79,7 @@
         ],
         "returncode": 0,
         "seconds": 0.41,
-        "output": "{\"Name\":\"C:\\\\pagefile.sys\",\"AllocatedBaseSize\":23552,\"CurrentUsage\":1308,\"PeakUsage\":2457}\nTrue\n"
+        "output": "{\"Name\":\"C:\\\\pagefile.sys\",\"AllocatedBaseSize\":23552,\"CurrentUsage\":1309,\"PeakUsage\":2457}\nTrue\n"
       },
       "display_and_longpaths": {
         "cmd": [
@@ -104,7 +104,7 @@
       "engine_measured_volume_free_delta_bytes": 3145728,
       "measurement_status": "MEASURED",
       "restore_verified_files": 6,
-      "journal": "C:\\CDM-L4-CACHE-BACKUP-dfe3e053\\CDM-Cache-Backup-981c7ddd5ecb4ffc9a6d836b58d2a915\\cache-cleanup-journal.json",
+      "journal": "C:\\CDM-L4-CACHE-BACKUP-c6a0f127\\CDM-Cache-Backup-960bc9c67903419aafffea5bc448d622\\cache-cleanup-journal.json",
       "restore_status": "RESTORED"
     },
     "live_long_path": {
@@ -140,7 +140,7 @@
       "status": "PASS",
       "exe": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\dist\\CDriveMaster\\CDriveMaster.exe",
       "window": {
-        "hwnd": 13504872,
+        "hwnd": 9044420,
         "title": "C Drive Master",
         "left": 182,
         "top": 101,
@@ -162,8 +162,8 @@
           "Add-Type -AssemblyName System.Drawing; $b = New-Object System.Drawing.Bitmap 1471, 979; $g = [System.Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(182, 101, 0, 0, $b.Size); $b.Save('D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\docs\\l4-evidence\\l4_gui_window.png', [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $b.Dispose(); (Get-Item 'D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\docs\\l4-evidence\\l4_gui_window.png').Length"
         ],
         "returncode": 0,
-        "seconds": 0.38,
-        "output": "123514\n"
+        "seconds": 0.39,
+        "output": "124213\n"
       }
     },
     "live_dpi_geometry": {
@@ -180,9 +180,9 @@
           ],
           "content_requested_size": [
             1407,
-            1325
+            1431
           ],
-          "scrollregion_height": 1325.0,
+          "scrollregion_height": 1431.0,
           "scrollable": true,
           "content_reachable": true
         },
@@ -196,9 +196,9 @@
           ],
           "content_requested_size": [
             1681,
-            1402
+            1524
           ],
-          "scrollregion_height": 1402.0,
+          "scrollregion_height": 1524.0,
           "scrollable": true,
           "content_reachable": true
         },
@@ -212,9 +212,9 @@
           ],
           "content_requested_size": [
             1662,
-            1445
+            1574
           ],
-          "scrollregion_height": 1445.0,
+          "scrollregion_height": 1574.0,
           "scrollable": true,
           "content_reachable": true
         },
@@ -228,9 +228,9 @@
           ],
           "content_requested_size": [
             1917,
-            1616
+            1756
           ],
-          "scrollregion_height": 1616.0,
+          "scrollregion_height": 1756.0,
           "scrollable": true,
           "content_reachable": true
         }
@@ -248,7 +248,7 @@
             "/a"
           ],
           "returncode": 0,
-          "seconds": 0.02,
+          "seconds": 0.03,
           "output": "��ϵͳ��������˯��״̬:\n    ���� (S3)\n\n��ϵͳ��û������˯��״̬:\n    ���� (S1)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ���� (S2)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ����\n\t��δ�������ߡ�\n\n    ����(S0 �͵�������)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ���˯��\n\t���߲����á�\n\n    ��������\n\t���߲����á�\n\n"
         },
         "pagefile": {
@@ -260,7 +260,7 @@
             "Get-CimInstance Win32_PageFileUsage | Select-Object Name,AllocatedBaseSize | ConvertTo-Json -Compress"
           ],
           "returncode": 0,
-          "seconds": 0.41,
+          "seconds": 0.38,
           "output": "{\"Name\":\"C:\\\\pagefile.sys\",\"AllocatedBaseSize\":23552}\n"
         },
         "vss": {
@@ -270,7 +270,7 @@
             "shadowstorage"
           ],
           "returncode": 0,
-          "seconds": 0.05,
+          "seconds": 0.03,
           "output": "vssadmin 1.1 - ��Ӱ���Ʒ�����������й���\n(C) ��Ȩ���� 2001-2013 Microsoft Corp.\n\n��Ӱ�����洢����\n   ��: (D:)\\\\?\\Volume{6149d45f-1a1c-4b72-a6d0-b827628525d7}\\\n   ��Ӱ�����洢��: (D:)\\\\?\\Volume{6149d45f-1a1c-4b72-a6d0-b827628525d7}\\\n   ���þ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����ľ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����Ӱ�����洢�ռ�: 150 GB (10%)\n\n��Ӱ�����洢����\n   ��: (E:)\\\\?\\Volume{66d3ed51-bad1-4451-b4b1-adcb32a02bf6}\\\n   ��Ӱ�����洢��: (E:)\\\\?\\Volume{66d3ed51-bad1-4451-b4b1-adcb32a02bf6}\\\n   ���þ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����ľ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����Ӱ�����洢�ռ�: 129 GB (10%)\n\n"
         },
         "restore_point_count": {
@@ -321,5 +321,5 @@
     "failed": 0,
     "failed_cases": []
   },
-  "finished_at": "2026-12-30T03:54:37.236620+00:00"
+  "finished_at": "2026-12-30T05:01:32.382972+00:00"
 }

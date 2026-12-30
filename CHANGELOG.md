@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.5 — G8.2 系统级核心功能补齐与普通用户实机验收
+- **新增只读能力**：`analysis/restore_points.py` 只读列出系统还原点并给出保留建议（工具不删除还原点，Windows 无受支持的删除接口）；`analysis/vss_storage.py` 解析 `vssadmin list shadowstorage`（中英文输出）给出每卷已用/分配/上限，并读取分区表识别 WinRE/OEM 恢复分区，标记为 `protected`、不列为可回收，附微软官方风险提示。
+- **界面新增**「系统治理 → 恢复能力现状（只读，不会改动系统）」面板：一次点击读取还原点与卷影占用，用日常语言说明，不要求用户理解底层技术。
+- **普通用户 + 中文用户名全链路实测通过**：新建本地标准用户实测安装 0.10.5 → GUI 启动 → 覆盖升级 0.10.6 → 卸载；程序文件、快捷方式与卸载注册表项正确清理，用户数据 SHA-256 全程不变；验收后测试账户与 profile 已清理。
+- 新增 13 项回归测试（只读检查 9 + 界面 4）；全量回归 **554 passed / 4 skipped / 0 failed**；L4 实机 6/6、安装链路 17/17、G8.2/G8.3 隔离 13/13（无沙箱）全部通过。
+- 重建产物：便携 ZIP SHA-256 `a337db21df451814dcc4160a9219aa82892054f6f5b5b6a0a50830246792d01c`；安装包 SHA-256 `e6c468e899c5ec8532583b0156af313f23cdba7ce8bb267e1f1e5169060b9ebd`。
+- 交付物：`docs/G8.2_WINDOWS_ACCEPTANCE_REPORT.md`、`docs/G8.2_SYSTEM_CORE_FUNCTION_REPORT.md`、`docs/G8.2_CLEANUP_SAFETY_LOOP_REPORT.md`、`docs/G8.2_DELIVERY_INDEX.md`。
+- 仍未验收：Windows 10、真实 DPI 切换矩阵、高影响系统治理真实变更；不得宣称完整 L4 通过。
+
 ## 0.10.5 — G8.4 L4 实机验收与三项真实缺陷修复
 - **界面真实缺陷修复**：主窗口固定 `1120x760`，而内容自然请求尺寸在 100% 缩放下已达 `1407x1325`，用户看不到底部内容。改为内容区滚动容器（垂直+水平滚动条）+ 窗口尺寸按内容与屏幕工作区自适应（实测 100% → `1455x940`，200% → `1840x940`，内容全部可达），并随窗口宽度重排文本换行。
 - **长路径真实缺陷修复**：`LongPathsEnabled=0` 时 >260 字符路径的 `mkdir/stat/scandir` 全部抛 `FileNotFoundError`（实测 703 字符），深层用户目录会被整片跳过。新增 `src/cdrivemaster/windows_paths.py`（扩展路径、stat/lstat、scandir、目录创建、重解析点判定），接入 `platform_stat` 与 `scanner`、`analysis/inventory`、`analysis/temp_cleaner`、`analysis/duplicates`、`analysis/ntfs_compression`；普通路径优先，Win32 拒绝时才回退扩展路径。
