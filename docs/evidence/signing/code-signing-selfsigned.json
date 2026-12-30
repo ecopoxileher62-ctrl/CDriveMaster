@@ -1,0 +1,47 @@
+﻿{
+    "generated_at":  "2026-12-31T03:08:38",
+    "certificate_subject":  "CN=C Drive Master Development Signing",
+    "certificate_thumbprint":  "C5F0D37B0765F2EFFDBE910E63E96F2ECD18A99D",
+    "certificate_type":  "self signed code signing certificate",
+    "timestamp_server":  "http://timestamp.digicert.com",
+    "publicly_trusted":  false,
+    "note":  "The pipeline is proven end to end. Only the issuer differs from a production certificate; Windows will still report an unknown publisher until a real certificate is installed.",
+    "artifacts":  [
+                      {
+                          "file":  "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\dist\\CDriveMaster-0.10.5-Windows-x64-Setup.exe",
+                          "status":  "UnknownError",
+                          "status_message":  "已处理证书链，但是在不受信任提供程序信任的根证书中终止。",
+                          "signature_status":  "UnknownError",
+                          "signer":  "CN=C Drive Master Development Signing",
+                          "timestamp_subject":  "CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O=\"DigiCert, Inc.\", C=US",
+                          "sha256_before_signing":  "aecddb3d82f656e67a209d56dd7fb8e0cb92301f00b0b38a15ce46769c829480",
+                          "sha256_after_signing":  "9b5b6bbfc0afb095f6f0f04ed98a97e74bf84233255a7dd9560fb305c6738eb5",
+                          "signature_changed_the_file":  true,
+                          "trusted_by_public_root":  false
+                      },
+                      {
+                          "file":  "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\dist\\CDriveMaster\\CDriveMaster.exe",
+                          "status":  "UnknownError",
+                          "status_message":  "已处理证书链，但是在不受信任提供程序信任的根证书中终止。",
+                          "signature_status":  "UnknownError",
+                          "signer":  "CN=C Drive Master Development Signing",
+                          "timestamp_subject":  "CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O=\"DigiCert, Inc.\", C=US",
+                          "sha256_before_signing":  "fecd32859ee91c5af9e641f297f762c827a4ccc4e54fcd11086b6bc1713cb108",
+                          "sha256_after_signing":  "090b07ca573e1ca6c77d2b9c533ef3b047f319f405351618fafe0a51bdac41ed",
+                          "signature_changed_the_file":  true,
+                          "trusted_by_public_root":  false
+                      },
+                      {
+                          "file":  "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\dist\\CDriveMaster-CleanupCenter\\CDriveMaster-CleanupCenter.exe",
+                          "status":  "UnknownError",
+                          "status_message":  "已处理证书链，但是在不受信任提供程序信任的根证书中终止。",
+                          "signature_status":  "UnknownError",
+                          "signer":  "CN=C Drive Master Development Signing",
+                          "timestamp_subject":  "CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O=\"DigiCert, Inc.\", C=US",
+                          "sha256_before_signing":  "3b582b12ce74049a813186f3f32c0d89d337612e190292c5fd207901399f6e82",
+                          "sha256_after_signing":  "7f5e3f123790a41bc620c9d798f3646defcc8660e7f62c55dec19611576b4931",
+                          "signature_changed_the_file":  true,
+                          "trusted_by_public_root":  false
+                      }
+                  ]
+}

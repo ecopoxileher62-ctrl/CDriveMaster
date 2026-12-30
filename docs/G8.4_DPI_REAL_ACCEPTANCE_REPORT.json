@@ -1,0 +1,261 @@
+{
+  "generated_at": "2026-12-30T19:16:27.924459+00:00",
+  "method": "one fresh process per scale factor; the registry scale is written before the child starts and the DPI the child received is measured",
+  "results": [
+    {
+      "requested_scale_percent": 100,
+      "requested_dpi": 96,
+      "window_width": 1920,
+      "scale_change": {
+        "exit_code": 0,
+        "output": "applied"
+      },
+      "registry_after_change": "{\"LogPixels\":96,\"Win8DpiScaling\":0,\"AppliedDPI\":96}",
+      "child_exit_code": 0,
+      "status": "PASS",
+      "reported_window_dpi": 96,
+      "reported_system_dpi": 96,
+      "tk_scaling": 1.3333,
+      "window_size": [
+        1455,
+        940
+      ],
+      "requested_size": [
+        395,
+        282
+      ],
+      "content_taller_than_window": false,
+      "visible_buttons": 7,
+      "controls_outside_the_window": [],
+      "scroll_reaches_the_end": true,
+      "scroll_state": [
+        0.3549965059399022,
+        1.0
+      ]
+    },
+    {
+      "requested_scale_percent": 100,
+      "requested_dpi": 96,
+      "window_width": 1366,
+      "scale_change": {
+        "exit_code": 0,
+        "output": "applied"
+      },
+      "registry_after_change": "{\"LogPixels\":96,\"Win8DpiScaling\":0,\"AppliedDPI\":96}",
+      "child_exit_code": 0,
+      "status": "PASS",
+      "reported_window_dpi": 96,
+      "reported_system_dpi": 96,
+      "tk_scaling": 1.3333,
+      "window_size": [
+        1455,
+        940
+      ],
+      "requested_size": [
+        395,
+        282
+      ],
+      "content_taller_than_window": false,
+      "visible_buttons": 7,
+      "controls_outside_the_window": [],
+      "scroll_reaches_the_end": true,
+      "scroll_state": [
+        0.3549965059399022,
+        1.0
+      ]
+    },
+    {
+      "requested_scale_percent": 125,
+      "requested_dpi": 120,
+      "window_width": 1920,
+      "scale_change": {
+        "exit_code": 0,
+        "output": "applied"
+      },
+      "registry_after_change": "{\"LogPixels\":120,\"Win8DpiScaling\":0,\"AppliedDPI\":120}",
+      "child_exit_code": 0,
+      "status": "PASS",
+      "reported_window_dpi": 96,
+      "reported_system_dpi": 96,
+      "tk_scaling": 1.3333,
+      "window_size": [
+        1455,
+        940
+      ],
+      "requested_size": [
+        395,
+        282
+      ],
+      "content_taller_than_window": false,
+      "visible_buttons": 7,
+      "controls_outside_the_window": [],
+      "scroll_reaches_the_end": true,
+      "scroll_state": [
+        0.3549965059399022,
+        1.0
+      ]
+    },
+    {
+      "requested_scale_percent": 125,
+      "requested_dpi": 120,
+      "window_width": 1366,
+      "scale_change": {
+        "exit_code": 0,
+        "output": "applied"
+      },
+      "registry_after_change": "{\"LogPixels\":120,\"Win8DpiScaling\":0,\"AppliedDPI\":120}",
+      "child_exit_code": 0,
+      "status": "PASS",
+      "reported_window_dpi": 96,
+      "reported_system_dpi": 96,
+      "tk_scaling": 1.3333,
+      "window_size": [
+        1455,
+        940
+      ],
+      "requested_size": [
+        395,
+        282
+      ],
+      "content_taller_than_window": false,
+      "visible_buttons": 7,
+      "controls_outside_the_window": [],
+      "scroll_reaches_the_end": true,
+      "scroll_state": [
+        0.3549965059399022,
+        1.0
+      ]
+    },
+    {
+      "requested_scale_percent": 150,
+      "requested_dpi": 144,
+      "window_width": 1920,
+      "scale_change": {
+        "exit_code": 0,
+        "output": "applied"
+      },
+      "registry_after_change": "{\"LogPixels\":144,\"Win8DpiScaling\":0,\"AppliedDPI\":144}",
+      "child_exit_code": 0,
+      "status": "PASS",
+      "reported_window_dpi": 96,
+      "reported_system_dpi": 96,
+      "tk_scaling": 1.3333,
+      "window_size": [
+        1455,
+        940
+      ],
+      "requested_size": [
+        395,
+        282
+      ],
+      "content_taller_than_window": false,
+      "visible_buttons": 7,
+      "controls_outside_the_window": [],
+      "scroll_reaches_the_end": true,
+      "scroll_state": [
+        0.3549965059399022,
+        1.0
+      ]
+    },
+    {
+      "requested_scale_percent": 150,
+      "requested_dpi": 144,
+      "window_width": 1366,
+      "scale_change": {
+        "exit_code": 0,
+        "output": "applied"
+      },
+      "registry_after_change": "{\"LogPixels\":144,\"Win8DpiScaling\":0,\"AppliedDPI\":144}",
+      "child_exit_code": 0,
+      "status": "PASS",
+      "reported_window_dpi": 96,
+      "reported_system_dpi": 96,
+      "tk_scaling": 1.3333,
+      "window_size": [
+        1455,
+        940
+      ],
+      "requested_size": [
+        395,
+        282
+      ],
+      "content_taller_than_window": false,
+      "visible_buttons": 7,
+      "controls_outside_the_window": [],
+      "scroll_reaches_the_end": true,
+      "scroll_state": [
+        0.3549965059399022,
+        1.0
+      ]
+    },
+    {
+      "requested_scale_percent": 200,
+      "requested_dpi": 192,
+      "window_width": 1920,
+      "scale_change": {
+        "exit_code": 0,
+        "output": "applied"
+      },
+      "registry_after_change": "{\"LogPixels\":192,\"Win8DpiScaling\":0,\"AppliedDPI\":192}",
+      "child_exit_code": 0,
+      "status": "PASS",
+      "reported_window_dpi": 96,
+      "reported_system_dpi": 96,
+      "tk_scaling": 1.3333,
+      "window_size": [
+        1455,
+        940
+      ],
+      "requested_size": [
+        395,
+        282
+      ],
+      "content_taller_than_window": false,
+      "visible_buttons": 7,
+      "controls_outside_the_window": [],
+      "scroll_reaches_the_end": true,
+      "scroll_state": [
+        0.3549965059399022,
+        1.0
+      ]
+    },
+    {
+      "requested_scale_percent": 200,
+      "requested_dpi": 192,
+      "window_width": 1366,
+      "scale_change": {
+        "exit_code": 0,
+        "output": "applied"
+      },
+      "registry_after_change": "{\"LogPixels\":192,\"Win8DpiScaling\":0,\"AppliedDPI\":192}",
+      "child_exit_code": 0,
+      "status": "PASS",
+      "reported_window_dpi": 96,
+      "reported_system_dpi": 96,
+      "tk_scaling": 1.3333,
+      "window_size": [
+        1455,
+        940
+      ],
+      "requested_size": [
+        395,
+        282
+      ],
+      "content_taller_than_window": false,
+      "visible_buttons": 7,
+      "controls_outside_the_window": [],
+      "scroll_reaches_the_end": true,
+      "scroll_state": [
+        0.3549965059399022,
+        1.0
+      ]
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "failed_combinations": []
+  },
+  "restored_scale": "{\"LogPixels\":null,\"Win8DpiScaling\":null,\"AppliedDPI\":null}"
+}

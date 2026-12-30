@@ -50,7 +50,10 @@ RESULT: dict = {
     "started_at": datetime.now(timezone.utc).isoformat(),
     "cases": {},
 }
+# The evidence directory can be redirected so that a run inside a disposable
+# session never overwrites the evidence of the host machine.
 EVIDENCE_DIR = REPO / "docs" / "l4-evidence"
+_EVIDENCE_OVERRIDE = os.environ.get("CDM_L4_EVIDENCE_DIR")
 WORKSPACE = REPO.parent
 
 
@@ -352,7 +355,8 @@ def case_live_gui_window() -> dict:
     exe = REPO / "dist" / "CDriveMaster" / "CDriveMaster.exe"
     if not exe.is_file():
         return {"status": "SKIPPED", "reason": f"built executable missing: {exe}"}
-    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    evidence_dir = Path(_EVIDENCE_OVERRIDE) if _EVIDENCE_OVERRIDE else EVIDENCE_DIR
+    evidence_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     proc = subprocess.Popen([str(exe)], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     window = None
@@ -367,7 +371,7 @@ def case_live_gui_window() -> dict:
             if window:
                 break
         assert window is not None, "real GUI window 'C Drive Master' not found"
-        shot = EVIDENCE_DIR / "l4_gui_window.png"
+        shot = evidence_dir / "l4_gui_window.png"
         capture = powershell(
             "Add-Type -AssemblyName System.Drawing; "
             f"$b = New-Object System.Drawing.Bitmap {window['width']}, {window['height']}; "

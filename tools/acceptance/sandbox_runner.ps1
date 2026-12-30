@@ -216,6 +216,9 @@ $summary.python_available = $true
 $summary.python_has_tkinter = [bool]($pythonHasTk)
 
 $env:PYTHONPATH = Join-Path $repo "src"
+# The evidence of the host machine must not be overwritten by a run inside
+# the disposable session.
+$env:CDM_L4_EVIDENCE_DIR = Join-Path $out "l4-evidence"
 Set-Location $repo
 
 $suiteResults = @()
@@ -223,7 +226,9 @@ foreach ($suite in @(
     "l4_live_acceptance",
     "windows_installer_acceptance",
     "gui_interaction_matrix",
-    "long_path_content_verification"
+    "long_path_content_verification",
+    "dpi_real_scaling_acceptance",
+    "notebook_clipping_check"
 )) {
     Write-Log "running $suite"
     # Each suite runs as its own process with a hard time limit, so a suite

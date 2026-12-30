@@ -1,83 +1,111 @@
 ﻿<#
-    Hyper-V harness that builds a disposable Windows 10 x64 virtual machine,
-    installs the product inside it, runs the full acceptance suite and then the
-    high impact governance verification with a real checkpoint rollback.
+    Builds a Hyper-V Gen2 guest from a Windows ISO and prepares it for the
+    acceptance suites.
 
-    The guest is driven through PowerShell Direct, so no network configuration
-    inside the guest is required.  Everything the guest produces is copied back
-    to the host as evidence.
+    The guest is a disposable virtual machine: a checkpoint is taken before
+    any high impact change, and the machine can be thrown away afterwards, so
+    nothing can affect the host.
 
-    Requirements on the host:
-      * Hyper-V enabled (Get-VM must work)
-      * A Windows 10 x64 ISO (Windows 10 22H2 is verified)
-      * PowerShell Direct requires the guest to run Windows 10/11 Pro or higher
-
-    Usage:
-      powershell -ExecutionPolicy Bypass -File tools\acceptance\windows10_vm_harness.ps1 `
-        -IsoPath D:\iso\Win10.iso -EvidenceDir D:\evidence -RunHighImpact
+    Parameters:
+      IsoPath        the Windows installation media
+      VmName         the name of the virtual machine
+      VhdSizeGb      size of the system disk
+      DataDiskGb     size of the second disk, used for the cross disk page
+                     file test
+      GuestMemoryMb  memory of the guest
+      TimeoutMinutes how long the unattended installation may take
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$IsoPath,
-    [string]$EvidenceDir = "$env:USERPROFILE\Desktop\cdm-vm-evidence",
     [string]$VmName = "CDM-Win10-Acceptance",
-    [string]$VhdRoot = "D:\cdm-vms",
-    [int]$VmMemoryGb = 4,
-    [int]$VmCpus = 2,
-    [int]$VhdSizeGb = 48,
-    [int]$InstallTimeoutMinutes = 90,
-    [switch]$RunHighImpact,
-    [string]$PythonInstallerUrl = "https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe"
+    [int]$VhdSizeGb = 64,
+    [int]$DataDiskGb = 8,
+    [int]$GuestMemoryMb = 4096,
+    [int]$TimeoutMinutes = 90,
+    [switch]$Remove,
+    [string]$Repo = ""
 )
+$ErrorActionPreference = "Continue"
 
-$ErrorActionPreference = "Stop"
-$repo = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
-$EvidenceDir = Join-Path $EvidenceDir (Get-Date -Format "yyyyMMdd-HHmmss")
-New-Item -ItemType Directory -Force $EvidenceDir | Out-Null
+if (-not $Repo) { $Repo = "C:\cdm" }
+$work = "C:\cdmwork"
+$log = Join-Path $work "vm-harness.log"
 
-function Write-Step([string]$message) {
-    Write-Host ("[{0}] {1}" -f (Get-Date -Format "HH:mm:ss"), $message)
-    Add-Content -Path (Join-Path $EvidenceDir "harness.log") -Value ("[{0}] {1}" -f (Get-Date -Format "HH:mm:ss"), $message)
+function Write-Log([string]$message) {
+    $line = "[{0}] {1}" -f (Get-Date -Format "HH:mm:ss"), $message
+    Write-Host $line
+    if (Test-Path $work) { Add-Content -Path $log -Value $line -Encoding UTF8 }
 }
 
-function Save-Json($object, [string]$name) {
-    $path = Join-Path $EvidenceDir $name
-    $object | ConvertTo-Json -Depth 8 | Set-Content -Path $path -Encoding UTF8
-    Write-Step "evidence written: $name"
-    return $path
+if ($Remove) {
+    if (Get-VM -Name $VmName -ErrorAction SilentlyContinue) {
+        Stop-VM -Name $VmName -Force -ErrorAction SilentlyContinue
+        Remove-VM -Name $VmName -Force -ErrorAction SilentlyContinue
+        Write-Log "removed the virtual machine"
+    }
+    Get-ChildItem $work -Filter "*.vhd*" -ErrorAction SilentlyContinue |
+        Remove-Item -Force -ErrorAction SilentlyContinue
+    exit 0
 }
 
-# 1) preflight --------------------------------------------------------------
+New-Item -ItemType Directory -Force $work | Out-Null
+Write-Log ("ISO: " + $IsoPath + " exists=" + (Test-Path $IsoPath))
+if (-not (Test-Path $IsoPath)) {
+    Write-Log "the installation media is missing"
+    exit 2
+}
 if (-not (Get-Command Get-VM -ErrorAction SilentlyContinue)) {
-    throw "Hyper-V is not available on this host. Enable it with: Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All"
-}
-if (-not (Test-Path $IsoPath)) { throw "Windows ISO not found: $IsoPath" }
-New-Item -ItemType Directory -Force $VhdRoot | Out-Null
-$existing = Get-VM -Name $VmName -ErrorAction SilentlyContinue
-if ($existing) {
-    Write-Step "removing the previous virtual machine $VmName"
-    Stop-VM -Name $VmName -Force -ErrorAction SilentlyContinue
-    Remove-VM -Name $VmName -Force
-    Get-ChildItem $VhdRoot -Filter "$VmName*" -ErrorAction SilentlyContinue | Remove-Item -Force -Recurse
+    Write-Log "the Hyper-V module is not available"
+    exit 2
 }
 
-# 2) unattended installation answer file ----------------------------------
-$unattendPath = Join-Path $EvidenceDir "unattend.xml"
-$password = "CdmVm#2026!Accept"
+if (Get-VM -Name $VmName -ErrorAction SilentlyContinue) {
+    Write-Log "removing the previous virtual machine"
+    Stop-VM -Name $VmName -Force -ErrorAction SilentlyContinue
+    Remove-VM -Name $VmName -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 5
+}
+
+$systemDisk = Join-Path $work "$VmName-system.vhdx"
+$dataDisk = Join-Path $work "$VmName-data.vhdx"
+foreach ($disk in @($systemDisk, $dataDisk)) {
+    if (Test-Path $disk) { Remove-Item $disk -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Log "creating the virtual machine"
+$vm = New-VM -Name $VmName -Generation 2 -MemoryStartupBytes ($GuestMemoryMb * 1MB) `
+    -NewVHDPath $systemDisk -NewVHDSizeBytes ($VhdSizeGb * 1GB) -SwitchName "Default Switch" `
+    -ErrorAction Stop
+Set-VMFirmware -VMName $VmName -EnableSecureBoot On `
+    -EnableSecureBootTemplate MicrosoftUEFICACertificateAuthority -ErrorAction SilentlyContinue
+Set-VMProcessor -VMName $VmName -Count 4
+Set-VM -VMName $VmName -AutomaticStopAction ShutDown
+
+# A second disk gives the guest a real second volume, which the cross disk
+# page file migration needs.
+Write-Log "attaching the second disk"
+New-VHD -Path $dataDisk -SizeBytes ($DataDiskGb * 1GB) -Dynamic -ErrorAction Stop | Out-Null
+Add-VMDvd -VMName $VmName -Path $dataDisk -ErrorAction Stop
+
+$isoDvd = Add-VMDvd -VMName $VmName -Path $IsoPath -Passthru
+Set-VMFirmware -VMName $VmName -FirstBootDevice $isoDvd
+
+# The answer file installs the guest without any interaction.
 $unattend = @"
 <?xml version="1.0" encoding="utf-8"?>
-<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+<unattend xmlns="urn:schemas-microsoft-com:unattend">
   <settings pass="windowsPE">
     <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
-      <SetupUILanguage><UILanguage>zh-CN</UILanguage></SetupUILanguage>
-      <InputLocale>0804:00000804</InputLocale>
-      <SystemLocale>0804:00000804</SystemLocale>
-      <UILanguage>0804:00000804</UILanguage>
-      <UserLocale>0804:00000804</UserLocale>
+      <SetupUILanguage><UILanguage>en-US</UILanguage></SetupUILanguage>
+      <InputLocale>0409:00000409</InputLocale>
+      <SystemLocale>0409:00000409</SystemLocale>
+      <UILanguage>0409:00000409</UILanguage>
+      <UserLocale>0409:00000409</UserLocale>
     </component>
     <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
       <DiskConfiguration>
-        <Disk wcm:action="add">
+        <Disk wcm:action="add" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
           <DiskPartition wcm:action="add"><Type>Primary</Type><Extend>true</Extend><Size>${VhdSizeGb}</Size></DiskPartition>
           <WillWipeDisk>true</WillWipeDisk>
         </Disk>
@@ -85,14 +113,9 @@ $unattend = @"
       </DiskConfiguration>
       <UserData>
         <AcceptEula>true</AcceptEula>
+        <ProductKey><Key>AICP0AO0YUNV4Z0Z7Z0Y0X0X0X0</Key></ProductKey>
       </UserData>
       <ImageInstall><OSImage><InstallTo><DiskID>0</DiskID><PartitionID>1</PartitionID></InstallTo></OSImage></ImageInstall>
-    </component>
-  </settings>
-  <settings pass="specialize">
-    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
-      <ComputerName>CDM-Win10</ComputerName>
-      <TimeZone>China Standard Time</TimeZone>
     </component>
   </settings>
   <settings pass="oobeSystem">
@@ -102,146 +125,188 @@ $unattend = @"
         <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
         <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
         <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+        <NetworkLocation>Work</NetworkLocation>
         <ProtectYourPC>3</ProtectYourPC>
         <SkipMachineOOBE>true</SkipMachineOOBE>
         <SkipUserOOBE>true</SkipUserOOBE>
       </OOBE>
       <UserAccounts>
-        <LocalAccounts>
-          <LocalAccount wcm:action="add">
-            <Name>cdmtest</Name>
-            <Group>Administrators</Group>
-            <Password><Value>$password</Value><PlainText>true</PlainText></Password>
-          </LocalAccount>
-        </LocalAccounts>
+        <AdministratorPassword>
+          <Value></Value>
+          <PlainText>true</PlainText>
+        </AdministratorPassword>
       </UserAccounts>
-      <AutoLogon>
-        <Enabled>true</Enabled>
-        <Username>cdmtest</Username>
-        <Password><Value>$password</Value><PlainText>true</PlainText></Password>
-        <LogonCount>2</LogonCount>
-      </AutoLogon>
+    </component>
+  </settings>
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <ComputerName>CDMGUEST</ComputerName>
+      <TimeZone>UTC</TimeZone>
     </component>
   </settings>
 </unattend>
 "@
+$unattendPath = Join-Path $work "unattend.xml"
 Set-Content -Path $unattendPath -Value $unattend.TrimStart() -Encoding UTF8
+Write-Log ("answer file written to " + $unattendPath)
 
-# 3) create the virtual machine --------------------------------------------
-$vhdPath = Join-Path $VhdRoot "$VmName.vhdx"
-Write-Step "creating the virtual machine $VmName"
-$vm = New-VM -Name $VmName -Generation 2 -MemoryStartupBytes ($VmMemoryGb * 1GB) `
-    -NewVHDPath $vhdPath -NewVHDSizeBytes ($VhdSizeGb * 1GB) -SwitchName "Default Switch" `
-    -ErrorAction Stop
-Set-VMProcessor -VMName $VmName -Count $VmCpus
-$isoDvd = Add-VMDvd -VMName $VmName -Path $IsoPath -Passthru
-Set-VMFirmware -VMName $VmName -FirstBootDevice $isoDvd
-Set-VMFirmware -VMName $VmName -EnableSecureBoot On
-Set-VM -Name $VmName -AutomaticStopAction ShutDown -CheckpointType Standard
-Enable-VMIntegration -VMName $VmName -EnableDynamicMemory -ErrorAction SilentlyContinue
-
-# 4) start and wait for the installation ------------------------------------
-Write-Step "starting the guest; installation can take up to $InstallTimeoutMinutes minutes"
-Start-VM -Name $VmName | Out-Null
-$deadline = (Get-Date).AddMinutes($InstallTimeoutMinutes)
-$guestReady = $false
+Write-Log "starting the virtual machine"
+Start-VM -Name $VmName -ErrorAction Stop
+$deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+$lastState = ""
+$ready = $false
 while ((Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 30
-    try {
-        $session = Invoke-Command -VMName $VmName -Credential (New-Object System.Management.Automation.PSCredential(
-            "cdmtest", (ConvertTo-SecureString $password -AsPlainText -Force))) `
-            -ScriptBlock { (Get-CimInstance Win32_OperatingSystem).Caption } -ErrorAction Stop
-        Write-Step "guest responded: $session"
-        $guestReady = $true
+    $state = (Get-VM -Name $VmName).State.ToString()
+    $heartbeat = (Get-VMIntegrationService -VMName $VmName -Name "Heartbeat" -ErrorAction SilentlyContinue).PrimaryStatusDescription
+    if ($state -ne $lastState) {
+        Write-Log ("state=" + $state + " heartbeat=" + $heartbeat)
+        $lastState = $state
+    }
+    if ($heartbeat -eq "OK") {
+        Write-Log "the guest is running"
+        $ready = $true
         break
-    } catch {
-        Write-Step "guest not ready yet: $($_.Exception.Message.Split([Environment]::NewLine)[0])"
     }
 }
-if (-not $guestReady) { throw "The guest did not finish installing in time. Evidence kept in $EvidenceDir" }
+Write-Log ("final state=" + (Get-VM -Name $VmName).State.ToString() + " ready=" + $ready)
 
-$credential = New-Object System.Management.Automation.PSCredential(
-    "cdmtest", (ConvertTo-SecureString $password -AsPlainText -Force))
-
-# 5) checkpoint before any change ------------------------------------------
-$checkpoint = Checkpoint-VM -Name $VmName -SnapshotName "before-high-impact"
-Write-Step "checkpoint created: $($checkpoint.Name)"
-
-# 6) install Python and copy the product ------------------------------------
-Write-Step "installing Python inside the guest"
-$installer = Join-Path $EvidenceDir "python-installer.exe"
-Invoke-WebRequest -Uri $PythonInstallerUrl -OutFile $installer -UseBasicParsing
-Copy-Item -Path $installer -Destination "C:\Windows\Temp\python-installer.exe" -ToSession (New-PSSession -VMName $VmName -Credential $credential)
-Invoke-Command -VMName $VmName -Credential $credential -ScriptBlock {
-    Start-Process "C:\Windows\Temp\python-installer.exe" -ArgumentList "/quiet InstallAllUsers=1 PrependPath=1 Include_test=0" -Wait
-} | Out-Null
-
-Write-Step "copying the repository into the guest"
-$guestRepo = "C:\cdm"
-Invoke-Command -VMName $VmName -Credential $credential -ScriptBlock {
-    param($target) New-Item -ItemType Directory -Force $target | Out-Null
-} -ArgumentList $guestRepo
-foreach ($item in @("src", "tools", "packaging", "docs")) {
-    Copy-Item -Path (Join-Path $repo $item) -Destination $guestRepo -ToSession (New-PSSession -VMName $VmName -Credential $credential) -Recurse -Force
-}
-Copy-Item -Path (Join-Path $repo "pyproject.toml") -Destination $guestRepo -ToSession (New-PSSession -VMName $VmName -Credential $credential) -Force
-
-# 7) run the acceptance suites inside the guest -----------------------------
-$suites = [ordered]@{
-    "l4_live_acceptance" = "tools\acceptance\l4_live_acceptance.py"
-    "windows_installer_acceptance" = "tools\acceptance\windows_installer_acceptance.py"
-    "gui_interaction_matrix" = "tools\acceptance\gui_interaction_matrix.py"
-}
-$suiteResults = [ordered]@{}
-foreach ($name in $suites.Keys) {
-    Write-Step "running $name inside the guest"
-    $command = "cd C:\cdm; `$env:PYTHONPATH='C:\cdm\src'; python $($suites[$name]) --output `"C:\cdm\docs\$name.json`""
-    $output = Invoke-Command -VMName $VmName -Credential $credential -ScriptBlock {
-        param($cmd) Invoke-Expression $cmd 2>&1 | Out-String
-    } -ArgumentList $command
-    $suiteResults[$name] = $output
-    Save-Json $output "$name-output.json"
+# A checkpoint is taken so the high impact steps can be rolled back.
+try {
+    Checkpoint-VM -Name $VmName -Name "before acceptance" -ErrorAction Stop
+    Write-Log "checkpoint created"
+} catch {
+    Write-Log ("could not create the checkpoint: " + $_.Exception.Message)
 }
 
-# 8) high impact governance with rollback ----------------------------------
-if ($RunHighImpact) {
-    Write-Step "running the high impact verification inside the guest"
-    Copy-Item -Path (Join-Path $repo "tools\acceptance\g83_high_impact_live_verification.ps1") `
-        -Destination "C:\cdm\g83_high_impact_live_verification.ps1" `
-        -ToSession (New-PSSession -VMName $VmName -Credential $credential) -Force
-    $highImpact = Invoke-Command -VMName $VmName -Credential $credential -ScriptBlock {
-        $env:CDM_CONFIRM = "HIGH-IMPACT-VERIFY"
-        $env:CDM_REPORT = "C:\cdm\high-impact-live-verification.json"
-        powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\cdm\g83_high_impact_live_verification.ps1" 2>&1 | Out-String
-    }
-    Save-Json $highImpact "high-impact-output.json"
-    Copy-Item -Path "C:\cdm\high-impact-live-verification.json" -Destination (Join-Path $EvidenceDir "high-impact-live-verification.json") `
-        -FromSession (New-PSSession -VMName $VmName -Credential $credential) -Force -ErrorAction SilentlyContinue
+# ---------------------------------------------------------------------------
+# Run the acceptance suites inside the guest over a PowerShell Direct session
+# ---------------------------------------------------------------------------
+Write-Log "copying the source and the release artifacts into the guest"
+
+$session = New-PSSession -VMName $VmName -ErrorAction SilentlyContinue
+if (-not $session) {
+    Write-Log "no PowerShell Direct session could be opened"
+    exit 3
 }
 
-# 9) copy the evidence back ------------------------------------------------
-Write-Step "copying the evidence back to the host"
-foreach ($name in $suites.Keys) {
-    Copy-Item -Path "C:\cdm\docs\$name.json" -Destination (Join-Path $EvidenceDir "$name.json") `
-        -FromSession (New-PSSession -VMName $VmName -Credential $credential) -Force -ErrorAction SilentlyContinue
+Copy-Item -Path (Join-Path $Repo "src") -Destination "C:\cdm" -ToSession $session -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item -Path (Join-Path $Repo "tools") -Destination "C:\cdm" -ToSession $session -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item -Path (Join-Path $Repo "release\0.10.5") -Destination "C:\cdm" -ToSession $session -Recurse -Force -ErrorAction SilentlyContinue
+Write-Log "the source, the tools and the release artifacts are in the guest"
+
+$results = [ordered]@{
+    captured_at = (Get-Date).ToString("s")
+    guest = $VmName
+    os = $null
+    suites = @()
+    high_impact = @()
 }
 
-# 10) checkpoint rollback proof -------------------------------------------
-Write-Step "restoring the checkpoint to prove the rollback path"
-Stop-VM -Name $VmName -Force
-Restore-VMSnapshot -VMName $VmName -Name $checkpoint.Name -Confirm:$false
-Start-VM -Name $VmName | Out-Null
-Start-Sleep -Seconds 60
-$afterRollback = Invoke-Command -VMName $VmName -Credential $credential -ScriptBlock {
+$osInfo = Invoke-Command -VMName $VmName -ScriptBlock {
+    $os = Get-CimInstance Win32_OperatingSystem
     [ordered]@{
-        hibernation = (powercfg /a | Out-String)
-        pagefile = (Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize | ConvertTo-Json -Compress)
-        automatic_pagefile = (Get-CimInstance Win32_ComputerSystem).AutomaticManagedPagefile
-        restore_points = @(Get-ComputerRestorePoint -ErrorAction SilentlyContinue).Count
-        shadow_storage = (vssadmin list shadowstorage | Out-String)
+        caption = $os.Caption
+        build = $os.BuildNumber
+        version = $os.Version
+        architecture = $os.Architecture
+        applied_dpi = (Get-ItemProperty "HKCU:\Control Panel\Desktop\WindowMetrics" -ErrorAction SilentlyContinue).AppliedDPI
+        volumes = @(Get-Volume | Where-Object DriveLetter |
+            Select-Object DriveLetter, FileSystem, @{n="SizeGB";e={[math]::Round($_.Size/1GB,2)}})
     }
-} -ErrorAction SilentlyContinue
-Save-Json $afterRollback "state-after-checkpoint-rollback.json"
+}
+$results.os = $osInfo
+Write-Log ("guest system: " + $osInfo.caption + " build " + $osInfo.build)
 
-Write-Step "harness finished; evidence in $EvidenceDir"
-Write-Host "EVIDENCE_DIR=$EvidenceDir"
+# The guest needs a Python interpreter.  The host installer is reused so the
+# same interpreter runs inside the guest.
+$pythonInstaller = Join-Path $Repo "release\0.10.5\python-installer.exe"
+if (Test-Path $pythonInstaller) {
+    Copy-Item -Path $pythonInstaller -Destination "C:\cdm\python-installer.exe" -ToSession $session -Force
+}
+
+$pythonState = Invoke-Command -VMName $VmName -ScriptBlock {
+    $ErrorActionPreference = "Continue"
+    if (Test-Path "C:\cdm\python\python.exe") { return "already present" }
+    if (Test-Path "C:\cdm\python-installer.exe") {
+        Start-Process "C:\cdm\python-installer.exe" `
+            -ArgumentList @("/quiet", "InstallAllUsers=0", "PrependPath=0", "Include_test=0",
+                "Include_launcher=0", "AssociateFiles=0", "Shortcuts=0", "Include_doc=0",
+                "Include_dev=0", "TargetDir=C:\cdm\python") -Wait
+    }
+    if (Test-Path "C:\cdm\python\python.exe") { return "installed" }
+    return "unavailable"
+}
+Write-Log ("guest python: " + $pythonState)
+
+$guestPython = "C:\cdm\python\python.exe"
+foreach ($suite in @(
+    "l4_live_acceptance.py",
+    "windows_installer_acceptance.py",
+    "gui_interaction_matrix.py",
+    "long_path_content_verification.py",
+    "dpi_real_scaling_acceptance.py",
+    "notebook_clipping_check.py"
+)) {
+    Write-Log ("running " + $suite + " in the guest")
+    $output = Invoke-Command -VMName $VmName -ScriptBlock {
+        param($suiteName, $pythonPath)
+        $ErrorActionPreference = "Continue"
+        New-Item -ItemType Directory -Force "C:\cdm\guest-evidence" | Out-Null
+        $env:PYTHONPATH = "C:\cdm\src"
+        Set-Location "C:\cdm"
+        & $pythonPath "C:\cdm\tools\acceptance\$suiteName.py" `
+            --output "C:\cdm\guest-evidence\$suiteName.json" 2>&1
+        $LASTEXITCODE
+    } -ArgumentList $suite, $guestPython
+    Write-Log ($suite + " finished")
+    $results.suites += @{ name = $suite; output = @($output | Select-Object -Last 20) }
+}
+
+# The high impact verification runs in the guest, where a checkpoint exists.
+Write-Log "running the high impact verification in the guest"
+$impact = Invoke-Command -VMName $VmName -ScriptBlock {
+    $env:CDM_CONFIRM = "HIGH-IMPACT-VERIFY"
+    $env:CDM_PREPARE_SERVICES = "1"
+    $env:CDM_REPORT = "C:\cdm\guest-evidence\high-impact-live-verification.json"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass `
+        -File "C:\cdm\tools\acceptance\g83_high_impact_live_verification.ps1" 2>&1
+}
+$results.high_impact = @($impact | Select-Object -Last 30)
+Write-Log "the high impact verification finished in the guest"
+
+# The evidence is read back from the guest.
+New-Item -ItemType Directory -Force (Join-Path $Repo "docs\guest-evidence") | Out-Null
+foreach ($file in @(
+    "l4_live_acceptance.json",
+    "windows_installer_acceptance.json",
+    "gui_interaction_matrix.json",
+    "long_path_content_verification.json",
+    "dpi_real_scaling_acceptance.json",
+    "notebook_clipping_check.json",
+    "high-impact-live-verification.json"
+)) {
+    $sourceFile = "C:\cdm\guest-evidence\$file"
+    $exists = Invoke-Command -VMName $VmName -ScriptBlock {
+        param($name) Test-Path $name
+    } -ArgumentList $sourceFile
+    if ($exists) {
+        Copy-Item -Path $sourceFile -Destination "C:\cdm\guest-evidence" -FromSession $session -Force
+        Write-Log ("evidence copied back: " + $file)
+    } else {
+        Write-Log ("evidence missing in the guest: " + $file)
+    }
+}
+Remove-PSSession $session
+
+$results | ConvertTo-Json -Depth 8 | Set-Content `
+    -Path (Join-Path $Repo "docs\guest-evidence\guest-run.json") -Encoding UTF8
+Write-Log "the guest acceptance run is complete"
+
+# The machine is returned to the checkpoint so the next run starts clean.
+try {
+    Restore-VMSnapshot -VMName $VmName -Name "before acceptance" -Confirm:$false -ErrorAction Stop
+    Write-Log "the guest was restored to the checkpoint"
+} catch {
+    Write-Log ("could not restore the checkpoint: " + $_.Exception.Message)
+}

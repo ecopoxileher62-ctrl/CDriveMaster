@@ -1,5 +1,5 @@
 ﻿{
-    "captured_at":  "2026-12-31T00:10:22",
+    "captured_at":  "2026-12-31T03:17:34",
     "os":  "Microsoft Windows 11 企业版",
     "os_build":  "26100",
     "high_impact_exit_code":  0,
@@ -23,6 +23,14 @@
                           {
                               "exit_code":  null,
                               "name":  "long_path_content_verification"
+                          },
+                          {
+                              "exit_code":  null,
+                              "name":  "dpi_real_scaling_acceptance"
+                          },
+                          {
+                              "exit_code":  null,
+                              "name":  "notebook_clipping_check"
                           }
                       ],
     "python_has_tkinter":  false

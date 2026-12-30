@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T16:12:50.719667+00:00",
+  "generated_at": "2026-12-30T19:20:02.293479+00:00",
   "evidence_level": "L4 live, real long path below MAX_PATH on this machine",
   "summary": {
     "total": 7,
@@ -28,16 +28,16 @@
       "name": "content read and hash match",
       "status": "PASS",
       "detail": {
-        "expected": "40a0cc2e76cb9fa7d6beb9b4e7ffec74701e055922b209235ad82c55d2100a3e",
-        "actual": "40a0cc2e76cb9fa7d6beb9b4e7ffec74701e055922b209235ad82c55d2100a3e"
+        "expected": "cd3ad2628e4f2a33602e28b9b05dfc8f55bced31c0e170c1024535e0011c4b6d",
+        "actual": "cd3ad2628e4f2a33602e28b9b05dfc8f55bced31c0e170c1024535e0011c4b6d"
       }
     },
     {
       "name": "copy out of the long path keeps the content",
       "status": "PASS",
       "detail": {
-        "expected": "40a0cc2e76cb9fa7d6beb9b4e7ffec74701e055922b209235ad82c55d2100a3e",
-        "actual": "40a0cc2e76cb9fa7d6beb9b4e7ffec74701e055922b209235ad82c55d2100a3e"
+        "expected": "cd3ad2628e4f2a33602e28b9b05dfc8f55bced31c0e170c1024535e0011c4b6d",
+        "actual": "cd3ad2628e4f2a33602e28b9b05dfc8f55bced31c0e170c1024535e0011c4b6d"
       }
     },
     {
