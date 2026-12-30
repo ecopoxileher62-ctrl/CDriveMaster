@@ -1,5 +1,5 @@
 ﻿{
-    "captured_at":  "2026-12-31T03:17:34",
+    "captured_at":  "2026-12-31T05:15:39",
     "os":  "Microsoft Windows 11 企业版",
     "os_build":  "26100",
     "applied_dpi":  96,
@@ -9,5 +9,5 @@
                  ],
     "automatic_pagefile":  true,
     "restore_points":  1,
-    "shadow_storage":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 2.39 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 3.99 GB (4%)\r\n\r\n"
+    "shadow_storage":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 2.44 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 3.99 GB (4%)\r\n\r\n"
 }

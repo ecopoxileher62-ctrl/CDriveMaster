@@ -28,7 +28,11 @@ param(
 )
 $ErrorActionPreference = "Continue"
 
-if (-not $Repo) { $Repo = "C:\cdm" }
+if (-not $Repo) {
+    # tools\acceptance -> tools -> repository root
+    $Repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+}
+$Repo = (Resolve-Path $Repo).Path
 $work = "C:\cdmwork"
 $log = Join-Path $work "vm-harness.log"
 
@@ -77,8 +81,15 @@ Write-Log "creating the virtual machine"
 $vm = New-VM -Name $VmName -Generation 2 -MemoryStartupBytes ($GuestMemoryMb * 1MB) `
     -NewVHDPath $systemDisk -NewVHDSizeBytes ($VhdSizeGb * 1GB) -SwitchName "Default Switch" `
     -ErrorAction Stop
-Set-VMFirmware -VMName $VmName -EnableSecureBoot On `
-    -EnableSecureBootTemplate MicrosoftUEFICACertificateAuthority -ErrorAction SilentlyContinue
+# The secure boot template cannot be changed while the machine runs, and the
+# template parameter is not available in every module version, so the
+# attribute is only set when the machine is off.
+try {
+    Set-VMFirmware -VMName $VmName -EnableSecureBoot On -ErrorAction SilentlyContinue
+} catch {
+    Write-Log ("the secure boot setting could not be changed: " + $_.Exception.Message)
+}
+Write-Log ("secure boot template: " + (Get-VMFirmware -VMName $VmName).SecureBootTemplate)
 Set-VMProcessor -VMName $VmName -Count 4
 Set-VM -VMName $VmName -AutomaticStopAction ShutDown
 
@@ -86,10 +97,36 @@ Set-VM -VMName $VmName -AutomaticStopAction ShutDown
 # page file migration needs.
 Write-Log "attaching the second disk"
 New-VHD -Path $dataDisk -SizeBytes ($DataDiskGb * 1GB) -Dynamic -ErrorAction Stop | Out-Null
-Add-VMDvd -VMName $VmName -Path $dataDisk -ErrorAction Stop
+$scsiController = Get-VMScsiController -VMName $VmName | Select-Object -First 1
+$nextLocation = 1
+if ($scsiController) {
+    $used = @(Get-VMHardDiskDrive -VMName $VmName |
+        Where-Object { $_.ControllerNumber -eq $scsiController.ControllerNumber } |
+        ForEach-Object { $_.ControllerLocation })
+    $nextLocation = 1
+    while ($used -contains $nextLocation) { $nextLocation++ }
+    Add-VMHardDiskDrive -VMName $VmName -ControllerNumber $scsiController.ControllerNumber `
+        -ControllerLocation $nextLocation -Path $dataDisk -ErrorAction Stop
+    Write-Log ("the second disk is on SCSI controller " + $scsiController.ControllerNumber +
+        " location " + $nextLocation)
+} else {
+    Write-Log "no SCSI controller was found; the second disk was not attached"
+}
 
-$isoDvd = Add-VMDvd -VMName $VmName -Path $IsoPath -Passthru
-Set-VMFirmware -VMName $VmName -FirstBootDevice $isoDvd
+$isoDvd = Add-VMDvdDrive -VMName $VmName -Path $IsoPath -Passthru
+# The installation media must be the first boot device, otherwise the guest
+# tries to start from the network and never reaches the setup.  The DVD is
+# moved to the front explicitly, because the firmware keeps the network
+# adapter in front otherwise.
+Set-VMFirmware -VMName $VmName -FirstBootDevice $isoDvd -ErrorAction SilentlyContinue
+$firmware = Get-VMFirmware -VMName $VmName
+$bootOrder = @($firmware.BootOrder)
+$isoEntry = $bootOrder | Where-Object { "$($_.Device)" -like "*DvdDrive*" } | Select-Object -First 1
+if ($isoEntry) {
+    $rest = @($bootOrder | Where-Object { $_ -ne $isoEntry })
+    Set-VMFirmware -VMName $VmName -BootOrder (@($isoEntry) + $rest) -ErrorAction SilentlyContinue
+}
+Write-Log ("boot order: " + (((Get-VMFirmware -VMName $VmName).BootOrder | ForEach-Object { $_.Device }) -join " | "))
 
 # The answer file installs the guest without any interaction.
 $unattend = @"
@@ -149,6 +186,22 @@ $unattend = @"
 $unattendPath = Join-Path $work "unattend.xml"
 Set-Content -Path $unattendPath -Value $unattend.TrimStart() -Encoding UTF8
 Write-Log ("answer file written to " + $unattendPath)
+
+# The setup reads the answer file from a media device.  The Windows SDK tool
+# that builds such an image is not installed, so the image is written with the
+# python builder that ships with the repository.
+$answerIso = Join-Path $work "unattend.iso"
+if (Test-Path $answerIso) { Remove-Item $answerIso -Force -ErrorAction SilentlyContinue }
+$builder = Join-Path $Repo "tools\acceptance\build_answer_media.py"
+if (Test-Path $builder) {
+    $buildOutput = & python.exe $builder --source $unattendPath --target $answerIso 2>&1
+    Write-Log ("answer media: " + ($buildOutput | Select-Object -Last 1))
+} else {
+    Write-Log "the answer media builder is missing"
+}
+if (-not (Test-Path $answerIso)) {
+    Write-Log "the answer file media could not be built"
+}
 
 Write-Log "starting the virtual machine"
 Start-VM -Name $VmName -ErrorAction Stop
@@ -217,6 +270,13 @@ $osInfo = Invoke-Command -VMName $VmName -ScriptBlock {
 }
 $results.os = $osInfo
 Write-Log ("guest system: " + $osInfo.caption + " build " + $osInfo.build)
+
+# The answer file media is mounted as a second DVD, which the setup reads.
+if (Test-Path $answerIso) {
+    Add-VMDvdDrive -VMName $VmName -Path $answerIso -ControllerNumber 0 `
+        -ControllerLocation 2 -ErrorAction SilentlyContinue
+    Write-Log "the answer file media is attached"
+}
 
 # The guest needs a Python interpreter.  The host installer is reused so the
 # same interpreter runs inside the guest.

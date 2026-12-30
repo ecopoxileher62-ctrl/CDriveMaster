@@ -1,5 +1,5 @@
 ﻿{
-    "generated_at":  "2026-12-31T03:17:18",
+    "generated_at":  "2026-12-31T05:15:25",
     "steps":  {
                   "service_preparation":  {
                                               "requested":  true,
@@ -162,7 +162,7 @@
                                                               "newest":  {
                                                                              "SequenceNumber":  1,
                                                                              "Description":  "C Drive Master G8.3.3 verification",
-                                                                             "CreationTime":  "20261230191729.237489-000"
+                                                                             "CreationTime":  "20261230211535.176659-000"
                                                                          },
                                                               "restore_service_status":  "Running",
                                                               "restore_service_start_type":  "Manual"
@@ -181,7 +181,7 @@
                                                                             "on":  "C:"
                                                                         }
                                                                     ],
-                                                        "raw":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 1.08 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 3.99 GB (5%)"
+                                                        "raw":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 1.16 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 3.99 GB (5%)"
                                                     },
                                          "after_change":  {
                                                               "used_bytes":  0,
@@ -192,7 +192,7 @@
                                                                                   "on":  "C:"
                                                                               }
                                                                           ],
-                                                              "raw":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 1.08 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 7.98 GB (9%)"
+                                                              "raw":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 1.16 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 7.98 GB (9%)"
                                                           },
                                          "after_rollback":  {
                                                                 "used_bytes":  0,
@@ -203,7 +203,7 @@
                                                                                     "on":  "C:"
                                                                                 }
                                                                             ],
-                                                                "raw":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 1.08 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 3.99 GB (4%)"
+                                                                "raw":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 1.16 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 3.99 GB (4%)"
                                                             },
                                          "actions":  [
                                                          {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.5 — G8.4 签名链路跑通、DPI 实测与 Windows 10 环境
+- **代码签名链路完整跑通**：安装包与两个 EXE 已签名并带 DigiCert 时间戳。把证书装入受信任根后三个产物状态均为 **Valid**。此前显示的 `UnknownError` 并不表示签名缺失——签名已嵌入文件，只是自签名发行者不在任何受信任根中；换成受信任机构签发的证书即可对外分发，构建与签名代码无需改动。新增 `tools/acceptance/selfsign_release.ps1` 与 `tools/acceptance/verify_signing_trust.ps1`，证据 `docs/evidence/signing/`。
+- **DPI 验收改为测量真实值**：每个缩放级别启动一个全新进程，读取系统实际给出的 DPI，报告同时写明请求值与实测值。宿主与沙箱内实测 DPI 恒为 96，因为 Windows 11 忽略注册表缩放值，真正的缩放由显示驱动决定，而本机 NVIDIA 驱动不通过标准 Win32 显示接口暴露该设置。新增 `tools/acceptance/display_capability_probe.py` 供任意机器自检该能力。
+- **新增嵌套标签页裁切检查**：四种窗口宽度下逐个切换内层标签页，比较所需高度与实际高度，4/4 PASS 无裁切。
+- **Windows 10 镜像已获取并校验**（21H2 x64 企业评估版，SHA-256 `69efac1df9ec8066341d8c9b62297ddece0e6b805533fdb6dd66bc8034fba27a`），下载脚本入库 `release/0.10.5/windows10-media/`。该镜像无 El Torito UEFI 引导记录，Gen2 客户机无法从它启动；已定位并修正 harness 的 7 个真实缺陷：不存在的 `Add-VMDvd` cmdlet（实际为 `Add-VMDvdDrive`）、第二块数据盘占用唯一 DVD 槽位、`Set-VMFirmware -EnableSecureBootTemplate` 参数不存在、`Get-VMController` 应为 `Get-VMScsiController`、仓库路径多退一层导致应答介质找不到、应答 ISO 缺 Joliet 路径致 Windows 挂载后看不到文件、引导顺序未把安装介质提到最前。应答文件介质改由 `tools/acceptance/build_answer_media.py` 生成。
+- 沙箱内（Windows 11 企业版 26100）完整验证：安装链路 17/17、GUI 尺寸矩阵 9/9、长路径 7/7、DPI 布局 8/8、标签页裁切 4/4、L4 5 PASS / 1 SKIPPED；高影响治理的分页文件、还原点、卷影配额三项真实变更并回退通过；签名信任链三个产物全部 Valid。
+- 回归 **570 passed / 4 skipped / 0 failed**。阶段报告 `docs/G8.4_STAGE_REPORT.md`。
+
 ## 0.10.5 — G8.3.7 高影响系统治理沙箱实机验收
 - **Windows Sandbox 已在宿主启用并完成一次完整隔离验收**：沙箱内真实执行休眠/分页文件/还原点/卷影配额的前后对照与回退，销毁沙箱即回滚，生产机全程未受影响。原始证据在 `docs/sandbox/`，报告 `docs/G8.3.3_SANDBOX_HIGH_IMPACT_REPORT.md`。
 - **分页文件**：系统托管 → 显式配置（`InitialSize=2048/MaximumSize=4096`）→ 回退系统托管，三项校验全部通过。

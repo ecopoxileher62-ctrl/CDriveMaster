@@ -1,19 +1,21 @@
-[03:17:14] sandbox acceptance started
-[03:17:16] state before captured
-[03:17:16] running the high impact governance verification inside the sandbox
-[03:17:34] high impact verification finished with exit code 0
-[03:17:34] state after captured
-[03:17:34] python: C:\py\python.exe
-[03:17:34] running l4_live_acceptance
-[03:19:32] l4_live_acceptance finished with exit code 
-[03:19:32] running windows_installer_acceptance
-[03:19:52] windows_installer_acceptance finished with exit code 
-[03:19:52] running gui_interaction_matrix
-[03:20:01] gui_interaction_matrix finished with exit code 
-[03:20:01] running long_path_content_verification
-[03:20:02] long_path_content_verification finished with exit code 
-[03:20:02] running dpi_real_scaling_acceptance
-[03:21:15] dpi_real_scaling_acceptance finished with exit code 
-[03:21:15] running notebook_clipping_check
-[03:22:06] notebook_clipping_check finished with exit code 
-[03:22:06] sandbox acceptance finished; evidence is in the mapped host folder
+[05:15:16] sandbox acceptance started
+[05:15:18] state before captured
+[05:15:18] running the high impact governance verification inside the sandbox
+[05:15:18] certificate trust: CertUtil: -addstore ????????¨À?
+[05:15:23] the signing trust verification finished
+[05:15:39] high impact verification finished with exit code 0
+[05:15:39] state after captured
+[05:15:39] python: C:\py\python.exe
+[05:15:39] running l4_live_acceptance
+[05:17:38] l4_live_acceptance finished with exit code 
+[05:17:38] running windows_installer_acceptance
+[05:17:59] windows_installer_acceptance finished with exit code 
+[05:17:59] running gui_interaction_matrix
+[05:18:08] gui_interaction_matrix finished with exit code 
+[05:18:08] running long_path_content_verification
+[05:18:09] long_path_content_verification finished with exit code 
+[05:18:09] running dpi_real_scaling_acceptance
+[05:19:24] dpi_real_scaling_acceptance finished with exit code 
+[05:19:24] running notebook_clipping_check
+[05:20:15] notebook_clipping_check finished with exit code 
+[05:20:15] sandbox acceptance finished; evidence is in the mapped host folder

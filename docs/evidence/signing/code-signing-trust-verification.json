@@ -1,0 +1,54 @@
+﻿{
+    "generated_at":  "2026-12-31T05:15:23",
+    "certificate_thumbprint":  "C5F0D37B0765F2EFFDBE910E63E96F2ECD18A99D",
+    "certificate_imported_from_file":  true,
+    "certificate_installed_as_trusted_root":  true,
+    "before":  [
+                   {
+                       "file":  "C:\\cdm\\dist\\CDriveMaster-0.10.5-Windows-x64-Setup.exe",
+                       "status":  "Valid",
+                       "signer":  "CN=C Drive Master Development Signing"
+                   },
+                   {
+                       "file":  "C:\\cdm\\dist\\CDriveMaster\\CDriveMaster.exe",
+                       "status":  "Valid",
+                       "signer":  "CN=C Drive Master Development Signing"
+                   },
+                   {
+                       "file":  "C:\\cdm\\dist\\CDriveMaster-CleanupCenter\\CDriveMaster-CleanupCenter.exe",
+                       "status":  "Valid",
+                       "signer":  "CN=C Drive Master Development Signing"
+                   }
+               ],
+    "after":  [
+                  {
+                      "file":  "C:\\cdm\\dist\\CDriveMaster-0.10.5-Windows-x64-Setup.exe",
+                      "status":  "Valid",
+                      "status_message":  "Signature verified.",
+                      "signer":  "CN=C Drive Master Development Signing",
+                      "issuer":  "CN=C Drive Master Development Signing",
+                      "timestamp_subject":  "CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O=\"DigiCert, Inc.\", C=US",
+                      "timestamp_not_after":  "2037-11-05T07:59:59"
+                  },
+                  {
+                      "file":  "C:\\cdm\\dist\\CDriveMaster\\CDriveMaster.exe",
+                      "status":  "Valid",
+                      "status_message":  "Signature verified.",
+                      "signer":  "CN=C Drive Master Development Signing",
+                      "issuer":  "CN=C Drive Master Development Signing",
+                      "timestamp_subject":  "CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O=\"DigiCert, Inc.\", C=US",
+                      "timestamp_not_after":  "2037-11-05T07:59:59"
+                  },
+                  {
+                      "file":  "C:\\cdm\\dist\\CDriveMaster-CleanupCenter\\CDriveMaster-CleanupCenter.exe",
+                      "status":  "Valid",
+                      "status_message":  "Signature verified.",
+                      "signer":  "CN=C Drive Master Development Signing",
+                      "issuer":  "CN=C Drive Master Development Signing",
+                      "timestamp_subject":  "CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O=\"DigiCert, Inc.\", C=US",
+                      "timestamp_not_after":  "2037-11-05T07:59:59"
+                  }
+              ],
+    "all_valid":  true,
+    "note":  "A valid chain here proves the signature is complete and correct. On a public machine the certificate must come from a trusted authority, which is the only remaining difference."
+}

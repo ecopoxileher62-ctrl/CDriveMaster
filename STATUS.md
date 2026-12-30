@@ -104,12 +104,20 @@
 - **修复 10 项真实缺陷**，其中影响产品的一项：`analysis/vss_storage.py` 的卷头正则只识别 `Volume:`/`卷:`，而英文 Windows 实际输出为 `For volume: (C:)` —— 英文系统上卷影占用与配额完全读不出来。已修复并新增 3 项中英文回归测试。
 - 回归 **570 passed / 4 skipped / 0 failed**。
 
+## G8.4 签名链路、DPI 实测与 Windows 10 环境（2026-12-31）
+- **代码签名链路完整跑通**：安装包与两个 EXE 已用代码签名证书签名并带 DigiCert 时间戳；把证书装入受信任根后三个产物状态均为 **Valid**（此前是 `UnknownError` 而非 `NotSigned`——签名已嵌入，只是自签名发行者不在受信任根）。缺的仅是受信任机构签发的证书本身，构建与签名代码无需改动。脚本 `tools/acceptance/selfsign_release.ps1` 与 `tools/acceptance/verify_signing_trust.ps1`，证据 `docs/evidence/signing/`。
+- **DPI 真实机制已定位**：验收改为每个缩放级别启动独立进程并读取系统实际给出的 DPI。宿主与沙箱内实测均为 **96 DPI 不变**——Windows 11 忽略注册表缩放值，真正的缩放由显示驱动控制，而本机 NVIDIA 驱动的缩放不通过标准 Win32 显示接口暴露。`tools/acceptance/display_capability_probe.py` 可在任意机器上判定该机器是否具备真实缩放能力。
+- **新增嵌套标签页裁切检查**：1920 / 1600 / 1366 / 1200 四种宽度下逐个切换内层标签页，**4/4 PASS 无裁切**。
+- **Windows 10 镜像已获取并校验**（21H2 x64 企业评估版，5 344 178 176 字节，SHA-256 `69efac1df9ec8066341d8c9b62297ddece0e6b805533fdb6dd66bc8034fba27a`），下载与校验脚本入库 `release/0.10.5/windows10-media/`。该镜像**无 El Torito UEFI 引导记录**，Gen2 客户机报 "boot loader failed"；已定位并修正 harness 的 7 个真实缺陷（不存在的 DVD cmdlet、数据盘占用 DVD 槽位、不存在的固件参数、控制器 cmdlet 名、仓库路径层级、ISO 缺 Joliet 路径、引导顺序）。
+- 沙箱内（Win11 企业版 26100）：安装链路 **17/17**、GUI 尺寸矩阵 **9/9**、长路径 **7/7**、DPI 布局 **8/8**、标签页裁切 **4/4**、L4 **5 PASS / 1 SKIPPED**；高影响治理的分页文件、还原点、卷影配额三项真实变更并回退通过；签名信任链三个产物全部 Valid。
+- 回归 **570 passed / 4 skipped / 0 failed**。阶段报告 `docs/G8.4_STAGE_REPORT.md`。
+
 ## 尚未完成/未验证
-- Windows 10 x64 构建与运行（本机只有 Windows 11，微软下载页为 JS 动态渲染，直链全部 404）。
-- 真实显示器 125/150/200% DPI 切换与多分辨率矩阵（单屏 1920×1080 @100%）。
-- 高影响治理中的**休眠关闭/释放**与**分页文件跨盘迁移**：沙箱固件不支持休眠且只有 C: 一个卷，需支持休眠与多卷的带快照 Hyper-V 客户机补做。
+- Windows 10 x64 实机运行：镜像无 UEFI 引导记录，Gen2 客户机无法从它启动；Gen1 需要固件层虚拟化（本机 `VirtualizationFirmwareEnabled=False`）；补 El Torito 需要 Windows SDK 的 `oscdimg.exe`，ADK 静默安装返回 ExitCode=1001 未完成。
+- 真实 125/150/200% DPI：显示驱动不暴露缩放接口，注册表方案被 Windows 11 忽略，需显示缩放可编程的机器。
+- 高影响治理中的**休眠关闭/释放**与**分页文件跨盘迁移**：沙箱固件不支持休眠且只有 C: 一个卷。
 - 普通用户下的系统级写入功能（需管理员权限，属产品定位待定项）。
-- 安装包未做代码签名（无 PFX 证书与 Windows SDK `signtool.exe`，产物如实为 `NotSigned`）。
+- 面向公众分发的正式签名：需受信任机构签发的 PFX 证书；自签名证书已证明链路正确。
 
 ## 下一步顺序
 1. P1：在带快照的多卷 Hyper-V 客户机补做休眠关闭/释放与分页文件跨盘迁移的真实变更与回退。

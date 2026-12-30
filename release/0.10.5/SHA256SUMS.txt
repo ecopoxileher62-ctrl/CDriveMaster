@@ -1,2 +1,2 @@
-0d6ed1a40016d1ce23dc78b245899fabf14ee56a7058d8188d761ad40bbd9246 *CDriveMaster-0.10.5-Windows-x64-Setup.exe
-100bb86e28a9622342a91babe6bb4aee981bc3f7338b630a5a520d61d4d78816 *CDriveMaster-0.10.5-Windows-x64-Portable.zip
+9b5b6bbfc0afb095f6f0f04ed98a97e74bf84233255a7dd9560fb305c6738eb5  CDriveMaster-0.10.5-Windows-x64-Setup.exe
+c80a8b470c473781fc31d43ed7a65437d2e24ff77fb4fa72d81468c569f06143  CDriveMaster-0.10.5-Windows-x64-Portable.zip

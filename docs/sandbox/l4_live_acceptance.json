@@ -1,7 +1,7 @@
 {
   "schema": "cdrivemaster.l4-live-acceptance.v1",
   "evidence_level": "L4 live Windows machine acceptance",
-  "started_at": "2026-12-30T19:17:35.775113+00:00",
+  "started_at": "2026-12-30T21:15:41.153586+00:00",
   "cases": {
     "live_readonly_diagnostics": {
       "status": "PASS",
@@ -55,7 +55,7 @@
         ],
         "returncode": 0,
         "seconds": 0.03,
-        "output": "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\n(C) Copyright 2001-2013 Microsoft Corp.\n\nShadow Copy Storage association\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\n   Used Shadow Copy Storage space: 20.8 MB (0%)\n   Allocated Shadow Copy Storage space: 320 MB (0%)\n   Maximum Shadow Copy Storage space: 3.99 GB (4%)\n\n"
+        "output": "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\n(C) Copyright 2001-2013 Microsoft Corp.\n\nShadow Copy Storage association\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\n   Used Shadow Copy Storage space: 21.8 MB (0%)\n   Allocated Shadow Copy Storage space: 320 MB (0%)\n   Maximum Shadow Copy Storage space: 3.99 GB (4%)\n\n"
       },
       "restore_points": {
         "cmd": [
@@ -66,8 +66,8 @@
           "Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Select-Object SequenceNumber,Description,CreationTime,RestorePointType | ConvertTo-Json -Compress"
         ],
         "returncode": 0,
-        "seconds": 1.95,
-        "output": "{\"SequenceNumber\":1,\"Description\":\"C Drive Master G8.3.3 verification\",\"CreationTime\":\"20261230191729.237489-000\",\"RestorePointType\":12}\n"
+        "seconds": 1.86,
+        "output": "{\"SequenceNumber\":1,\"Description\":\"C Drive Master G8.3.3 verification\",\"CreationTime\":\"20261230211535.176659-000\",\"RestorePointType\":12}\n"
       },
       "pagefile": {
         "cmd": [
@@ -78,7 +78,7 @@
           "Get-CimInstance Win32_PageFileUsage | Select-Object Name,AllocatedBaseSize,CurrentUsage,PeakUsage | ConvertTo-Json -Compress; (Get-CimInstance Win32_ComputerSystem).AutomaticManagedPagefile"
         ],
         "returncode": 0,
-        "seconds": 2.14,
+        "seconds": 2.17,
         "output": "{\"Name\":\"C:\\\\pagefile.sys\",\"AllocatedBaseSize\":2048,\"CurrentUsage\":0,\"PeakUsage\":0}\nTrue\n"
       },
       "display_and_longpaths": {
@@ -90,10 +90,10 @@
           "Get-CimInstance Win32_VideoController | Select-Object Name,CurrentHorizontalResolution,CurrentVerticalResolution | ConvertTo-Json -Compress; (Get-ItemProperty 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -ErrorAction SilentlyContinue).AppliedDPI; (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -ErrorAction SilentlyContinue).LongPathsEnabled"
         ],
         "returncode": 0,
-        "seconds": 1.98,
-        "output": "[{\"Name\":\"NVIDIA GeForce GTX 1660\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null},{\"Name\":\"Microsoft Remote Display Adapter\",\"CurrentHorizontalResolution\":1920,\"CurrentVerticalResolution\":1080}]\n96\n0\n"
+        "seconds": 1.97,
+        "output": "{\"Name\":\"Microsoft Remote Display Adapter\",\"CurrentHorizontalResolution\":1520,\"CurrentVerticalResolution\":786}\n96\n0\n"
       },
-      "elapsed_seconds": 100.35
+      "elapsed_seconds": 100.36
     },
     "live_cross_volume_cleanup": {
       "status": "SKIPPED",
@@ -128,38 +128,38 @@
         }
       },
       "note": "Plain Win32 paths above MAX_PATH fail; the engine reads them through the extended path helpers.",
-      "elapsed_seconds": 0.11
+      "elapsed_seconds": 0.09
     },
     "live_gui_window": {
       "status": "PASS",
       "exe": "C:\\cdm\\dist\\CDriveMaster\\CDriveMaster.exe",
       "window": {
-        "hwnd": 66666,
+        "hwnd": 66646,
         "title": "C Drive Master",
-        "left": 64,
-        "top": 101,
+        "left": 52,
+        "top": 52,
         "width": 1456,
-        "height": 722,
+        "height": 689,
         "dpi": 96
       },
       "alive_after_startup": true,
       "closed_cleanly": true,
       "exit_code": 0,
       "process_output_tail": "",
-      "screenshot": "C:\\cdm\\docs\\l4-evidence\\l4_gui_window.png",
+      "screenshot": "C:\\cdm\\docs\\sandbox\\l4-evidence\\l4_gui_window.png",
       "screenshot_result": {
         "cmd": [
           "powershell.exe",
           "-NoProfile",
           "-NonInteractive",
           "-Command",
-          "Add-Type -AssemblyName System.Drawing; $b = New-Object System.Drawing.Bitmap 1456, 722; $g = [System.Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(64, 101, 0, 0, $b.Size); $b.Save('C:\\cdm\\docs\\l4-evidence\\l4_gui_window.png', [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $b.Dispose(); (Get-Item 'C:\\cdm\\docs\\l4-evidence\\l4_gui_window.png').Length"
+          "Add-Type -AssemblyName System.Drawing; $b = New-Object System.Drawing.Bitmap 1456, 689; $g = [System.Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(52, 52, 0, 0, $b.Size); $b.Save('C:\\cdm\\docs\\sandbox\\l4-evidence\\l4_gui_window.png', [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $b.Dispose(); (Get-Item 'C:\\cdm\\docs\\sandbox\\l4-evidence\\l4_gui_window.png').Length"
         ],
         "returncode": 0,
-        "seconds": 2.0,
-        "output": "118736\n"
+        "seconds": 2.05,
+        "output": "70277\n"
       },
-      "elapsed_seconds": 5.23
+      "elapsed_seconds": 5.56
     },
     "live_dpi_geometry": {
       "status": "PASS",
@@ -168,7 +168,7 @@
         {
           "percent": 100,
           "tk_scaling": 1.3339,
-          "geometry": "1440x683+26+26",
+          "geometry": "1440x650+64+97",
           "minsize": [
             900,
             650
@@ -184,7 +184,7 @@
         {
           "percent": 125,
           "tk_scaling": 1.6653,
-          "geometry": "1440x683+26+26",
+          "geometry": "1440x650+64+97",
           "minsize": [
             900,
             650
@@ -200,7 +200,7 @@
         {
           "percent": 150,
           "tk_scaling": 2.0008,
-          "geometry": "1440x683+52+52",
+          "geometry": "1440x650+64+97",
           "minsize": [
             900,
             650
@@ -216,7 +216,7 @@
         {
           "percent": 200,
           "tk_scaling": 2.6678,
-          "geometry": "1440x683+64+78",
+          "geometry": "1440x650+26+26",
           "minsize": [
             900,
             650
@@ -232,7 +232,7 @@
       ],
       "unreachable_percentages": [],
       "note": "real Tk shell; content must stay reachable through the scroll container",
-      "elapsed_seconds": 6.47
+      "elapsed_seconds": 6.71
     },
     "live_high_impact_readiness": {
       "status": "PASS",
@@ -244,7 +244,7 @@
             "/a"
           ],
           "returncode": 0,
-          "seconds": 0.08,
+          "seconds": 0.02,
           "output": "此系统上没有以下睡眠状态:\n    待机 (S1)\n\t系统固件不支持此待机状态。\n\t当前 Device Guard 配置已禁用此待机状态。\n\n    待机 (S2)\n\t系统固件不支持此待机状态。\n\t当前 Device Guard 配置已禁用此待机状态。\n\n    待机 (S3)\n\t系统固件不支持此待机状态。\n\t当前 Device Guard 配置已禁用此待机状态。\n\n    休眠\n\t系统固件不支持休眠。\n\n    待机(S0 低电量待机)\n\t系统固件不支持此待机状态。\n\n    混合睡眠\n\t待机(S3)不可用。\n\t休眠不可用。\n\t当前 Device Guard 配置已禁用此待机状态。\n\n    快速启动\n\t休眠不可用。\n\n"
         },
         "pagefile": {
@@ -256,7 +256,7 @@
             "Get-CimInstance Win32_PageFileUsage | Select-Object Name,AllocatedBaseSize | ConvertTo-Json -Compress"
           ],
           "returncode": 0,
-          "seconds": 2.09,
+          "seconds": 2.11,
           "output": "{\"Name\":\"C:\\\\pagefile.sys\",\"AllocatedBaseSize\":2048}\n"
         },
         "vss": {
@@ -266,8 +266,8 @@
             "shadowstorage"
           ],
           "returncode": 0,
-          "seconds": 0.05,
-          "output": "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\n(C) Copyright 2001-2013 Microsoft Corp.\n\nShadow Copy Storage association\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\n   Used Shadow Copy Storage space: 21.6 MB (0%)\n   Allocated Shadow Copy Storage space: 320 MB (0%)\n   Maximum Shadow Copy Storage space: 3.99 GB (4%)\n\n"
+          "seconds": 0.03,
+          "output": "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\n(C) Copyright 2001-2013 Microsoft Corp.\n\nShadow Copy Storage association\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\n   Used Shadow Copy Storage space: 22.4 MB (0%)\n   Allocated Shadow Copy Storage space: 320 MB (0%)\n   Maximum Shadow Copy Storage space: 3.99 GB (4%)\n\n"
         },
         "restore_point_count": {
           "cmd": [
@@ -278,7 +278,7 @@
             "Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count"
           ],
           "returncode": 0,
-          "seconds": 1.92,
+          "seconds": 1.91,
           "output": "1\n"
         }
       },
@@ -309,7 +309,7 @@
         }
       ],
       "note": "high-impact changes are intentionally not executed on the user's production machine",
-      "elapsed_seconds": 4.16
+      "elapsed_seconds": 5.01
     }
   },
   "summary": {
@@ -322,5 +322,5 @@
       "live_cross_volume_cleanup"
     ]
   },
-  "finished_at": "2026-12-30T19:19:32.113304+00:00"
+  "finished_at": "2026-12-30T21:17:38.904550+00:00"
 }

@@ -1,0 +1,9 @@
+﻿imported the certificate C5F0D37B0765F2EFFDBE910E63E96F2ECD18A99D
+using the certificate C5F0D37B0765F2EFFDBE910E63E96F2ECD18A99D
+the state before the certificate is trusted
+the certificate subject is CN=C Drive Master Development Signing
+certutil exit 0
+the certificate is now a trusted root for the current user
+the state after the certificate is trusted
+report written to C:\cdm\docs\evidence\signing\code-signing-trust-verification.json
+every artifact is valid: True

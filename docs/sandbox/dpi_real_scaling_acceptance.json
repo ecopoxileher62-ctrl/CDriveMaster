@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T19:21:13.085470+00:00",
+  "generated_at": "2026-12-30T21:19:22.042477+00:00",
   "method": "one fresh process per scale factor; the registry scale is written before the child starts and the DPI the child received is measured",
   "results": [
     {
@@ -18,7 +18,7 @@
       "tk_scaling": 1.3339,
       "window_size": [
         1440,
-        683
+        650
       ],
       "requested_size": [
         395,
@@ -29,7 +29,7 @@
       "controls_outside_the_window": [],
       "scroll_reaches_the_end": true,
       "scroll_state": [
-        0.5345911949685535,
+        0.5576519916142557,
         1.0
       ]
     },
@@ -49,7 +49,7 @@
       "tk_scaling": 1.3339,
       "window_size": [
         1440,
-        683
+        650
       ],
       "requested_size": [
         395,
@@ -60,7 +60,7 @@
       "controls_outside_the_window": [],
       "scroll_reaches_the_end": true,
       "scroll_state": [
-        0.5345911949685535,
+        0.5576519916142557,
         1.0
       ]
     },
@@ -80,7 +80,7 @@
       "tk_scaling": 1.3339,
       "window_size": [
         1440,
-        683
+        650
       ],
       "requested_size": [
         395,
@@ -91,7 +91,7 @@
       "controls_outside_the_window": [],
       "scroll_reaches_the_end": true,
       "scroll_state": [
-        0.5345911949685535,
+        0.5576519916142557,
         1.0
       ]
     },
@@ -111,7 +111,7 @@
       "tk_scaling": 1.3339,
       "window_size": [
         1440,
-        683
+        650
       ],
       "requested_size": [
         395,
@@ -122,7 +122,7 @@
       "controls_outside_the_window": [],
       "scroll_reaches_the_end": true,
       "scroll_state": [
-        0.5345911949685535,
+        0.5576519916142557,
         1.0
       ]
     },
@@ -142,7 +142,7 @@
       "tk_scaling": 1.3339,
       "window_size": [
         1440,
-        683
+        650
       ],
       "requested_size": [
         395,
@@ -153,7 +153,7 @@
       "controls_outside_the_window": [],
       "scroll_reaches_the_end": true,
       "scroll_state": [
-        0.5345911949685535,
+        0.5576519916142557,
         1.0
       ]
     },
@@ -173,7 +173,7 @@
       "tk_scaling": 1.3339,
       "window_size": [
         1440,
-        683
+        650
       ],
       "requested_size": [
         395,
@@ -184,7 +184,7 @@
       "controls_outside_the_window": [],
       "scroll_reaches_the_end": true,
       "scroll_state": [
-        0.5345911949685535,
+        0.5576519916142557,
         1.0
       ]
     },
@@ -204,7 +204,7 @@
       "tk_scaling": 1.3339,
       "window_size": [
         1440,
-        683
+        650
       ],
       "requested_size": [
         395,
@@ -215,7 +215,7 @@
       "controls_outside_the_window": [],
       "scroll_reaches_the_end": true,
       "scroll_state": [
-        0.5345911949685535,
+        0.5576519916142557,
         1.0
       ]
     },
@@ -235,7 +235,7 @@
       "tk_scaling": 1.3339,
       "window_size": [
         1440,
-        683
+        650
       ],
       "requested_size": [
         395,
@@ -246,7 +246,7 @@
       "controls_outside_the_window": [],
       "scroll_reaches_the_end": true,
       "scroll_state": [
-        0.5345911949685535,
+        0.5576519916142557,
         1.0
       ]
     }

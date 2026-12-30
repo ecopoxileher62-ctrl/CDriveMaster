@@ -63,6 +63,19 @@ $env:CDM_REPORT = Join-Path $out "high-impact-live-verification.json"
 # The sandbox is disposable, so the services the verification needs may be
 # enabled here without touching the host.
 $env:CDM_PREPARE_SERVICES = "1"
+# The certificate is copied into the sandbox so the chain can be verified
+# there, which is what a real certificate replaces.
+$certificateFile = Join-Path $repo "release\0.10.5\signing-certificate.cer"
+if (Test-Path $certificateFile) {
+    $trustInstall = & certutil.exe -addstore -f Root $certificateFile 2>&1
+    Write-Log ("certificate trust: " + ($trustInstall | Select-Object -Last 1))
+}
+
+$trustOutput = powershell.exe -NoProfile -ExecutionPolicy Bypass `
+    -File (Join-Path $repo "tools\acceptance\verify_signing_trust.ps1") 2>&1
+$trustOutput | Out-File (Join-Path $out "signing-trust.log") -Encoding UTF8
+Write-Log "the signing trust verification finished"
+
 $impactOutput = powershell.exe -NoProfile -ExecutionPolicy Bypass `
     -File (Join-Path $repo "tools\acceptance\g83_high_impact_live_verification.ps1") 2>&1
 $impactOutput | Out-File (Join-Path $out "high-impact.log") -Encoding UTF8
