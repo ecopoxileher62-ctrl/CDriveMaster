@@ -1,0 +1,55 @@
+﻿<#
+    Starts the Windows Sandbox that runs the disposable acceptance session and
+    waits for the evidence to appear in the mapped host folder.
+
+    The sandbox is closed automatically once the evidence is collected, which
+    discards every change made inside it.
+
+    Usage:
+      powershell -ExecutionPolicy Bypass -File tools\acceptance\run_sandbox_acceptance.ps1
+#>
+[CmdletBinding()]
+param(
+    [string]$Repo = "",
+    [int]$TimeoutMinutes = 60,
+    [switch]$KeepOpen
+)
+$ErrorActionPreference = "Continue"
+if (-not $Repo) {
+    $Repo = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+}
+$Repo = (Resolve-Path $Repo).Path
+$wsb = Join-Path $Repo "tools\acceptance\cdm-acceptance.wsb"
+$out = Join-Path $Repo "docs\sandbox"
+New-Item -ItemType Directory -Force $out | Out-Null
+$marker = Join-Path $out "state-after.json"
+if (Test-Path $marker) { Remove-Item $marker -Force }
+
+$sandboxExe = "$env:SystemRoot\System32\WindowsSandbox.exe"
+if (-not (Test-Path $sandboxExe)) {
+    throw "Windows Sandbox is not installed. Enable it with: Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All"
+}
+
+Write-Host "starting the sandbox with $wsb"
+$process = Start-Process -FilePath $sandboxExe -ArgumentList "`"$wsb`"" -PassThru
+
+$deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+while ((Get-Date) -lt $deadline) {
+    Start-Sleep -Seconds 20
+    if (Test-Path $marker) {
+        Write-Host "evidence collected in $out"
+        if (-not $KeepOpen) {
+            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+            Write-Host "sandbox closed; every change inside it was discarded"
+        }
+        Get-ChildItem $out | Select-Object Name, Length | Format-Table -AutoSize
+        exit 0
+    }
+    if ($process.HasExited) {
+        Write-Host "the sandbox process exited before the evidence was written"
+        exit 1
+    }
+    Write-Host ("waiting for the sandbox evidence... {0}" -f (Get-Date -Format "HH:mm:ss"))
+}
+Write-Host "timeout reached; the sandbox is still running, close it manually if needed"
+exit 2

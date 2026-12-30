@@ -80,6 +80,15 @@
 - 新增 6 项回归测试；全量回归 **563 passed / 4 skipped / 0 failed**。
 - 新增阻断证据：Windows 10 ISO 无法自动获取（微软下载页为 JS 动态渲染，`fwlink` 在本网络被 bing 重定向，直链模式 404）；`Get-WindowsOptionalFeature` 仍为 `Disabled`、`HypervisorPresent=False`。
 
+## G8.3.5 隔离验收环境落地（2026-12-30 晚）
+- **Hyper-V 与 Windows Sandbox 已在宿主启用**（`Get-WindowsOptionalFeature` = Enabled，`RestartNeeded=True`，需重启一次生效）。Sandbox 提供可丢弃的隔离会话：沙箱内的高影响变更随沙箱销毁而回滚，等价于快照恢复。
+- 新增沙箱验收链路：`tools/acceptance/cdm-acceptance.wsb`（映射仓库 + 登录即执行）、`sandbox_runner.ps1`（沙箱内自动装 Python、跑四套验收、执行高影响验证并回写证据）、`run_sandbox_acceptance.ps1`（宿主启动沙箱并等待证据、自动关闭沙箱）。
+- 新增 `tools/acceptance/windows10_vm_harness.ps1`：Hyper-V Gen2 客户机无人值守安装 + 三套验收 + 检查点 + 高影响变更与回滚 + 证据回传（应答文件 XML 与脚本语法纳入回归）。
+- **修复真实缺陷**：`tools/acceptance/*.ps1` 全部改为 UTF-8 with BOM —— Windows PowerShell 5.1 会把无 BOM 文件按 ANSI 读取，含中文正则的脚本因此语法损坏（实测 `g83_high_impact_live_verification.ps1` 无法解析）；已加回归守卫禁止再犯。
+- **修复真实缺陷**：DISM 组件存储只读分析超时上限 1800 秒 → 120 秒，超时返回明确提示；此前在系统待重启状态下会把界面与测试挂住十余分钟。
+- 0.10.6 升级测试包入库 `release/0.10.5/upgrade/`（SHA-256 `09f6907b6b170aee0b9ba3adfa0f38f5d707ab48e5519fac822610a1d9f37ac28`）；安装链路套件在无 Inno Setup 编译器时自动复用该包（实测 17/17 PASS）。
+- 回归 **567 passed / 4 skipped / 0 failed**。
+
 ## 尚未完成/未验证
 - Windows 10 x64 构建与运行（本机只有 Windows 11，无第二套系统环境）。
 - 真实显示器 125/150/200% DPI 切换与多分辨率矩阵（单屏 1920×1080 @100%）。

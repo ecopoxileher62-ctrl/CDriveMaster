@@ -1,4 +1,4 @@
-<#
+﻿<#
     Hyper-V harness that builds a disposable Windows 10 x64 virtual machine,
     installs the product inside it, runs the full acceptance suite and then the
     high impact governance verification with a real checkpoint rollback.

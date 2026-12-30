@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.5 — G8.3.5 隔离验收环境落地与两处真实缺陷修复
+- 宿主已启用 **Hyper-V** 与 **Windows Sandbox**（均 `Enabled`，需重启一次生效）。新增沙箱验收链路：`cdm-acceptance.wsb`（映射仓库 + 登录自动执行）、`sandbox_runner.ps1`（沙箱内自动装 Python、跑四套验收、执行高影响验证并回写证据）、`run_sandbox_acceptance.ps1`（宿主启动沙箱、等证据、自动关闭以丢弃全部沙箱内变更）。
+- 新增 `tools/acceptance/windows10_vm_harness.ps1`：Hyper-V Gen2 客户机无人值守安装（自带 unattend 应答）→ 三套验收 → 创建检查点 → 高影响变更与回退 → 证据回传宿主。
+- **真实缺陷修复（脚本编码）**：`tools/acceptance/*.ps1` 全部改为 UTF-8 with BOM。Windows PowerShell 5.1 把无 BOM 文件按 ANSI 读取，导致含中文正则的高影响脚本语法损坏（实测无法解析）；现已有回归守卫。
+- **真实缺陷修复（长时间挂起）**：DISM 组件存储只读分析超时上限由 1800 秒收紧到 120 秒，超时返回明确说明；此前在系统待重启状态下会让界面与自动化测试挂住十余分钟。相关测试不再依赖真实系统状态。
+- 0.10.6 升级测试包入库 `release/0.10.5/upgrade/`（SHA-256 `09f6907b6b170aee0b9ba3adfa0f38f5d707ab48e5519fac822610a1d9f37ac28`），安装链路套件在没有 Inno Setup 编译器时自动复用（17/17 PASS）。
+- 回归 **567 passed / 4 skipped / 0 failed**。
+
 ## 0.10.5 — G8.3.4 长路径内容闭环与虚拟化验收准备
 - **真实缺陷修复**：重复文件检测在超过 260 字符的路径下直接抛 `FileNotFoundError`（`resolve(strict=True)`、`is_dir()`、`stat()` 三个调用都不支持长路径），深层目录中的重复文件因此既查不出也不会报错。改为长路径安全实现后，714 字符路径下正确检出重复组且 `hash_errors` 为空。
 - 新增 `tools/acceptance/long_path_content_verification.py`：**7/7 PASS**，在 `LongPathsEnabled=0` 的真实机器上验证 stat、内容读取、SHA-256、复制、目录遍历与重复检测，普通 Win32 路径按预期失败。

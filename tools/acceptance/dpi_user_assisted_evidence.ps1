@@ -1,4 +1,4 @@
-<#
+﻿<#
     Collect DPI acceptance evidence after the user changed the real display
     scaling of Windows.
 

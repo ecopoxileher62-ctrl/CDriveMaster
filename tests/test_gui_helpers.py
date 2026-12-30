@@ -27,6 +27,12 @@ class GuiIntegrationTests(unittest.TestCase):
         self.assertEqual(result["used"], "750 B")
         self.assertEqual(result["free"], "250 B")
 
+    @patch("cdrivemaster.gui.analyze_component_store", return_value={
+        "schema": "cdrivemaster.component-store-analysis.v1",
+        "status": "SUCCEEDED", "read_only": True,
+        "execution_performed": True, "cleanup_performed": False,
+        "analysis": {}, "raw_output": "", "command": [],
+    })
     @patch("cdrivemaster.gui.preview_cleanup_candidates", return_value={
         "candidate_count": 1, "candidate_bytes": 512, "candidates": [],
         "read_only": True
@@ -37,7 +43,7 @@ class GuiIntegrationTests(unittest.TestCase):
     @patch("cdrivemaster.gui.build_component_cleanup_plan", return_value={
         "estimated_reclaim_bytes": None
     })
-    def test_readonly_pipeline_integrates_sources(self, _winsxs, _hiber, _cleanup):
+    def test_readonly_pipeline_integrates_sources(self, _winsxs, _hiber, _cleanup, _dism):
         report = build_readonly_analysis("C:/", scanner_factory=FakeScanner)
         self.assertTrue(report["read_only"])
         self.assertFalse(report["execution_performed"])

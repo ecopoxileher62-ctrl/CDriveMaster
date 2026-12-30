@@ -46,9 +46,14 @@ def _parse_dism_analysis(output: str) -> dict:
     return result
 
 
-def analyze_component_store(*, runner=subprocess.run, timeout: int = 1800,
+def analyze_component_store(*, runner=subprocess.run, timeout: int = 120,
                             is_windows: bool | None = None) -> dict:
-    """Run DISM's documented read-only AnalyzeComponentStore operation."""
+    """Run DISM's documented read-only AnalyzeComponentStore operation.
+
+    The timeout is deliberately short: while Windows is waiting for a reboot
+    the component store can be re-evaluated for a very long time, and a read
+    only diagnostic must never block the interface for half an hour.
+    """
     windows = os.name == "nt" if is_windows is None else bool(is_windows)
     if not windows:
         return {
@@ -80,6 +85,7 @@ def analyze_component_store(*, runner=subprocess.run, timeout: int = 1800,
             "notice": (
                 "DISM /AnalyzeComponentStore 仅分析组件存储，不执行清理。"
                 "Explorer 显示大小可能包含硬链接重复统计；不得将其视为可释放空间。"
+                "若系统正等待重启，DISM 可能变慢，超时后本工具会如实报告超时而不是继续等待。"
             ),
         }
     except subprocess.TimeoutExpired as exc:
@@ -88,6 +94,10 @@ def analyze_component_store(*, runner=subprocess.run, timeout: int = 1800,
             "status": "TIMEOUT",
             "started_at": started, "error": repr(exc),
             "read_only": True, "cleanup_performed": False,
+            "notice": (
+                "DISM 分析超时，未能取得组件存储结果；未执行任何清理。"
+                "系统等待重启或被后台更新占用时 DISM 可能明显变慢，可重启后重新体检。"
+            ),
         }
     except OSError as exc:
         return {

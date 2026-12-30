@@ -58,6 +58,21 @@ class VmHarnessContractTests(unittest.TestCase):
         self.assertTrue(match.group(1).lstrip("\r\n").startswith("<?xml"))
 
 
+class PowerShellEncodingTests(unittest.TestCase):
+    def test_every_powershell_harness_is_utf8_with_bom(self):
+        """Windows PowerShell 5.1 reads BOM-less files as ANSI, which breaks
+        scripts that contain Chinese text.  Every harness must carry the BOM."""
+        scripts = sorted((ROOT / "tools/acceptance").glob("*.ps1"))
+        self.assertTrue(scripts)
+        for script in scripts:
+            raw = script.read_bytes()
+            self.assertTrue(
+                raw.startswith(b"\xef\xbb\xbf"),
+                f"{script.name} must be stored as UTF-8 with BOM",
+            )
+            raw.decode("utf-8-sig")
+
+
 class LongPathRegressionTests(unittest.TestCase):
     def test_duplicate_detection_keeps_working_below_max_path(self):
         sys.path.insert(0, str(ROOT / "src"))

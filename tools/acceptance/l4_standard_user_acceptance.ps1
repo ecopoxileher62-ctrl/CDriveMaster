@@ -1,4 +1,4 @@
-<#
+﻿<#
     G8.2 L4 acceptance: standard (non-administrator) account with a Chinese user
     name.  The script installs the release package, seeds user data, performs an
     overwrite upgrade, uninstalls and verifies that user data survives.

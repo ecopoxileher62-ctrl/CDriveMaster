@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,6 +33,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 APP_ID = "D9E5A4D7-7D4D-4B7A-93E7-1B6C0F0A9201"
 UNINSTALL_KEY = f"{{ {APP_ID} }}_is1".replace(" ", "")
+UPGRADE_VERSION = "0.10.6"
 EXPECTED_FILES = [
     "CDriveMaster.exe",
     "README.md",
@@ -161,41 +163,58 @@ def main() -> int:
             if candidate.is_file():
                 iscc = candidate
                 break
-    if iscc is None or not iscc.is_file():
-        print("ISCC.exe not found", file=sys.stderr)
-        return 2
 
     dist_setup = REPO / "dist" / "CDriveMaster-0.10.5-Windows-x64-Setup.exe"
+    published_setup = REPO / "release" / "0.10.5" / "CDriveMaster-0.10.5-Windows-x64-Setup.exe"
+    if not dist_setup.is_file() and published_setup.is_file():
+        dist_setup = published_setup
     if not dist_setup.is_file():
         print(f"Release installer missing: {dist_setup}", file=sys.stderr)
         return 2
 
     checks: list[dict] = []
-    evidence: dict = {"iscc": str(iscc), "release_setup": str(dist_setup), "release_setup_sha256": sha256(dist_setup)}
+    evidence: dict = {"iscc": str(iscc) if iscc else None, "release_setup": str(dist_setup), "release_setup_sha256": sha256(dist_setup)}
     with tempfile.TemporaryDirectory(prefix="CDM-G81-INSTALLER-", ignore_cleanup_errors=True) as temp_root:
         sandbox = Path(temp_root)
         env = isolated_env(sandbox)
         app_dir = sandbox / "app"
         install_log = sandbox / "install-0.10.5.log"
-        upgrade_log = sandbox / "upgrade-0.10.6.log"
+        upgrade_log = sandbox / f"upgrade-{UPGRADE_VERSION}.log"
         uninstall_log = sandbox / "uninstall.log"
 
-        # Stage 1: compile upgrade installer (same AppId, version 0.10.6)
+        # Stage 1: obtain the upgrade installer (same AppId, version 0.10.6).
+        # Prefer the published upgrade package so that machines without the
+        # Inno Setup compiler can still verify the overwrite upgrade.
         upgrade_dir = sandbox / "upgrade_out"
-        compile_cmd = [
-            str(iscc),
-            "/Q",
-            f"/O{upgrade_dir}",
-            "/DAppVersion=0.10.6",
-            str(REPO / "packaging" / "windows" / "CDriveMaster.iss"),
-        ]
-        compile_result = run(compile_cmd, env=env, timeout=300)
-        upgrade_setup = upgrade_dir / "CDriveMaster-0.10.6-Windows-x64-Setup.exe"
-        evidence["compile_upgrade"] = compile_result
-        checks.append(check("upgrade installer compiles (0.10.6)", compile_result["returncode"] == 0 and upgrade_setup.is_file(), {
-            "returncode": compile_result["returncode"],
-            "output": compile_result["output"][-1200:],
-        }))
+        upgrade_setup = upgrade_dir / f"CDriveMaster-{UPGRADE_VERSION}-Windows-x64-Setup.exe"
+        prebuilt = REPO / "release" / "0.10.5" / "upgrade" / f"CDriveMaster-{UPGRADE_VERSION}-Windows-x64-Setup.exe"
+        if iscc is not None and iscc.is_file():
+            compile_cmd = [
+                str(iscc),
+                "/Q",
+                f"/O{upgrade_dir}",
+                f"/DAppVersion={UPGRADE_VERSION}",
+                str(REPO / "packaging" / "windows" / "CDriveMaster.iss"),
+            ]
+            compile_result = run(compile_cmd, env=env, timeout=300)
+            evidence["compile_upgrade"] = compile_result
+            checks.append(check(f"upgrade installer compiles ({UPGRADE_VERSION})",
+                                compile_result["returncode"] == 0 and upgrade_setup.is_file(), {
+                                    "returncode": compile_result["returncode"],
+                                    "output": compile_result["output"][-1200:],
+                                }))
+        elif prebuilt.is_file():
+            upgrade_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(prebuilt, upgrade_setup)
+            checks.append(check(f"published upgrade installer reused ({UPGRADE_VERSION})", True, {
+                "source": str(prebuilt),
+                "sha256": sha256(upgrade_setup),
+            }))
+        else:
+            checks.append(check(f"upgrade installer available ({UPGRADE_VERSION})", False, {
+                "iscc": str(iscc) if iscc else None,
+                "published": str(prebuilt),
+            }))
         if not upgrade_setup.is_file():
             _write_report(args.output, checks, evidence)
             return 1
@@ -266,12 +285,12 @@ def main() -> int:
         ]
         upgrade_result = run(upgrade_cmd, env=env, timeout=300)
         evidence["upgrade_0_10_6"] = upgrade_result
-        checks.append(check("silent overwrite upgrade 0.10.6", upgrade_result["returncode"] == 0, {
+        checks.append(check(f"silent overwrite upgrade {UPGRADE_VERSION}", upgrade_result["returncode"] == 0, {
             "returncode": upgrade_result["returncode"],
             "output": upgrade_result["output"][-1200:],
         }))
         upgraded_version = read_uninstall_version()
-        checks.append(check("uninstall registry version 0.10.6", bool(upgraded_version and upgraded_version.endswith(":0.10.6")), upgraded_version))
+        checks.append(check(f"uninstall registry version {UPGRADE_VERSION}", bool(upgraded_version and upgraded_version.endswith(f":{UPGRADE_VERSION}")), upgraded_version))
         evidence["upgraded_version"] = upgraded_version
 
         after_upgrade_hashes = {

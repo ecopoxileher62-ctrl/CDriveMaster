@@ -1,4 +1,4 @@
-<#
+﻿<#
     G8.3.3 live verification for the high-impact Windows governance paths.
 
     Run this ONLY inside a disposable virtual machine that has a snapshot you
@@ -108,8 +108,8 @@ $results.steps["pagefile"] = [ordered]@{
 
 # 3) restore points: create one and verify it appears (never delete)
 $restoreBefore = Get-RestorePointState
-$createOutput = (& powershell.exe -NoProfile -NonInteractive -Command
-    "Checkpoint-Computer -Description 'C Drive Master G8.3.3 verification' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop; 'created'" 2>&1 | Out-String).Trim()
+$checkpointScript = "Checkpoint-Computer -Description 'C Drive Master G8.3.3 verification' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop; 'created'"
+$createOutput = (& powershell.exe -NoProfile -NonInteractive -Command $checkpointScript 2>&1 | Out-String).Trim()
 $restoreAfter = Get-RestorePointState
 $results.steps["restore_points"] = [ordered]@{
     before = $restoreBefore
