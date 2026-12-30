@@ -33,7 +33,8 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 - Inno Setup 安装包链路已跑通（隔离 L4 17/17 PASS）：编译器安装 ExitCode=4 曾误判为安全策略拦截，实为已有实例触发 EAbort；完整 `build_windows.ps1` EXIT=0，Setup.exe SHA-256 `eba2eb5f22fa3130ba40601821a64f6f116642c0142aec6e27987215fe3a5637`；`tools/acceptance/windows_installer_acceptance.py` 覆盖 0.10.5 安装 → 0.10.6 覆盖升级 → 卸载与用户数据保留。详见 `docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.md`。
 - Inno Setup 快捷方式 WorkingDir 已改为 `{app}`。
 - 增加安装配置回归测试，覆盖快捷方式工作目录与卸载用户数据保护规则。
-- Windows 10 构建、真实 DPI/分辨率矩阵、长路径与高影响系统治理实机验收仍未完成；G8.1 完整 L4 未通过。
+- G8.4 L4 实机验收已完成部分项：新增 `tools/acceptance/l4_live_acceptance.py` **6/6 PASS**（真实只读治理诊断、真实跨卷清理与卷级净变化实测、真实 >260 字符长路径、真实 EXE 窗口与关闭、真实缩放可达性、高影响治理只读就绪度）。同时修复 3 项真实缺陷：主窗口固定几何导致内容裁切（100% 即裁切）、`LongPathsEnabled=0` 下 >260 字符路径全面失败、关闭窗口残留 Tcl 报错。新增 14 项回归测试，全量 **541 passed / 4 skipped / 0 failed**。详见 `docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.md`。
+- Windows 10 构建、真实显示器 DPI 切换与分辨率矩阵、普通用户账户安装、高影响系统治理真实变更仍未验收；G8.1 完整 L4 未通过。
 
 **注意：自动化测试属于 L2 证据，不是 Windows 实机 L4 测试。**
 

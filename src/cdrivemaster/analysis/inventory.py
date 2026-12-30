@@ -7,6 +7,7 @@ from dataclasses import dataclass, asdict
 from typing import Iterable
 
 from ..platform_stat import entry_stat
+from ..windows_paths import scandir_entries
 
 REPARSE = 0x0400
 MAX_ITEMS = 200_000
@@ -120,8 +121,7 @@ def analyze_directories(
         while stack:
             current = stack.pop()
             try:
-                with os.scandir(current) as entries:
-                    batch = list(entries)
+                batch = scandir_entries(current, scanner=os.scandir)
             except OSError as exc:
                 issues.append(AnalysisIssue(str(current), repr(exc)))
                 continue

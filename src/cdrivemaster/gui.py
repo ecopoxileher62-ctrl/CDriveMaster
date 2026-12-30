@@ -211,6 +211,9 @@ class CDriveMasterApp:
         self.last_report: dict | None = None
         self.scanning = False
         self.opportunity_rows: list[dict] = []
+        self._closed = False
+        self._after_ids: list[str] = []
+        self._poll_after_id = None
 
         self.root.configure(bg="#f3f5f8")
         style = ttk.Style(self.root)
@@ -227,8 +230,35 @@ class CDriveMasterApp:
         style.configure("Treeview", rowheight=27, font=("Microsoft YaHei UI", 9))
         style.configure("Treeview.Heading", font=("Microsoft YaHei UI", 9, "bold"))
 
-        outer = ttk.Frame(self.root, padding=20)
-        outer.pack(fill="both", expand=True)
+        # The dashboard is far taller than the default window, and high-DPI
+        # scaling makes it taller still.  A fixed window silently cut the
+        # bottom of the interface, so the content lives in a scrollable
+        # canvas and the window size adapts to the real content.
+        self.scroll_container = ttk.Frame(self.root)
+        self.scroll_container.pack(fill="both", expand=True)
+        self.scroll_canvas = tk.Canvas(
+            self.scroll_container, highlightthickness=0, bd=0, bg="#f3f5f8"
+        )
+        self.vertical_scroll = ttk.Scrollbar(
+            self.scroll_container, orient="vertical", command=self.scroll_canvas.yview
+        )
+        self.horizontal_scroll = ttk.Scrollbar(
+            self.scroll_container, orient="horizontal", command=self.scroll_canvas.xview
+        )
+        self.scroll_canvas.configure(
+            yscrollcommand=self.vertical_scroll.set, xscrollcommand=self.horizontal_scroll.set
+        )
+        self.scroll_canvas.grid(row=0, column=0, sticky="nsew")
+        self.vertical_scroll.grid(row=0, column=1, sticky="ns")
+        self.horizontal_scroll.grid(row=1, column=0, sticky="ew")
+        self.scroll_container.rowconfigure(0, weight=1)
+        self.scroll_container.columnconfigure(0, weight=1)
+        outer = ttk.Frame(self.scroll_canvas, padding=20)
+        self.content_frame = outer
+        self._content_window = self.scroll_canvas.create_window((0, 0), window=outer, anchor="nw")
+        outer.bind("<Configure>", self._sync_scroll_region)
+        self.scroll_canvas.bind("<Configure>", self._sync_content_width)
+        self.scroll_canvas.bind_all("<MouseWheel>", self._scroll_with_wheel, add="+")
         header = ttk.Frame(outer)
         header.pack(fill="x")
         ttk.Label(header, text="C Drive Master", style="Title.TLabel").pack(anchor="w")
@@ -992,9 +1022,64 @@ class CDriveMasterApp:
             "• 微信、QQ聊天资料、个人文件及未知目录默认保护。\n"
             "• 候选逻辑大小不等于保证可释放空间。\n"
         )
-        self.root.after(150, self._poll_events)
-        self.root.after(220, self.refresh_cleanup_history)
-        self.root.after(250, self.refresh_system_change_history)
+        self._poll_after_id = self.root.after(150, self._poll_events)
+        self._after_ids.append(self.root.after(220, self.refresh_cleanup_history))
+        self._after_ids.append(self.root.after(250, self.refresh_system_change_history))
+        self.root.after_idle(self._apply_responsive_geometry)
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+
+    def _sync_scroll_region(self, _event=None):
+        bbox = self.scroll_canvas.bbox("all")
+        if bbox:
+            self.scroll_canvas.configure(scrollregion=bbox)
+
+    def _sync_content_width(self, event=None):
+        width = max(int(event.width), 1) if event is not None else max(self.scroll_canvas.winfo_width(), 1)
+        self.scroll_canvas.itemconfigure(self._content_window, width=width)
+        self._sync_scroll_region()
+        self._sync_wrap_lengths(width)
+
+    def _sync_wrap_lengths(self, width: int):
+        """Keep wrapped labels readable when the window is resized."""
+        usable = max(360, int(width) - 80)
+        stack = [self.content_frame]
+        while stack:
+            widget = stack.pop()
+            stack.extend(widget.winfo_children())
+            try:
+                if widget.winfo_class() in ("Label", "Text"):
+                    current = widget.cget("wraplength")
+                    if current and int(current) > 0:
+                        widget.configure(wraplength=usable)
+            except Exception:
+                continue
+
+    def _scroll_with_wheel(self, event):
+        try:
+            if event.widget.winfo_toplevel() is not self.root:
+                return
+        except Exception:
+            return
+        delta = int(getattr(event, "delta", 0))
+        if not delta:
+            return
+        self.scroll_canvas.yview_scroll(-1 if delta > 0 else 1, "units")
+
+    def _apply_responsive_geometry(self):
+        """Size the window to the real content, bounded by the screen."""
+        try:
+            self.root.update_idletasks()
+            required_width = self.content_frame.winfo_reqwidth() + 48
+            required_height = self.content_frame.winfo_reqheight() + 48
+            screen_width = self.root.winfo_screenwidth()
+            screen_height = self.root.winfo_screenheight()
+            width = min(max(1120, required_width), max(900, screen_width - 80))
+            height = min(max(760, required_height), max(650, screen_height - 140))
+            self.root.geometry(f"{width}x{height}")
+            self.root.minsize(min(900, width), min(650, height))
+        except Exception:
+            self.root.geometry("1120x760")
+            self.root.minsize(900, 650)
 
     def _set_details(self, text: str):
         self.details.configure(state="normal")
@@ -1321,7 +1406,8 @@ class CDriveMasterApp:
                     self.messagebox.showerror("分析失败", str(payload))
         except queue.Empty:
             pass
-        self.root.after(150, self._poll_events)
+        if not self._closed:
+            self._poll_after_id = self.root.after(150, self._poll_events)
 
     def create_prechange_restore_point(self):
         plan = build_restore_point_plan()
@@ -3092,7 +3178,39 @@ class CDriveMasterApp:
             self.status.set(f"报告已导出：{path}")
 
     def run(self):
-        self.root.mainloop()
+        try:
+            self.root.mainloop()
+        finally:
+            self.shutdown()
+
+    def _on_close(self):
+        """Cancel timers before the window disappears, so Tcl stays silent."""
+        self.shutdown()
+        try:
+            self.root.destroy()
+        except Exception:
+            pass
+
+    def shutdown(self):
+        """Cancel pending timers so closing the window stays silent."""
+        self._closed = True
+        if self._poll_after_id:
+            try:
+                self.root.after_cancel(self._poll_after_id)
+            except Exception:
+                pass
+            self._poll_after_id = None
+        for after_id in list(self._after_ids):
+            try:
+                self.root.after_cancel(after_id)
+            except Exception:
+                continue
+        self._after_ids.clear()
+        try:
+            for after_id in self.root.tk.call("after", "info"):
+                self.root.after_cancel(after_id)
+        except Exception:
+            pass
 
 
 def launch():

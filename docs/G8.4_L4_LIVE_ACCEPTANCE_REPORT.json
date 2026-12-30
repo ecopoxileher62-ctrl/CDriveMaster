@@ -1,0 +1,325 @@
+{
+  "schema": "cdrivemaster.l4-live-acceptance.v1",
+  "evidence_level": "L4 live Windows machine acceptance",
+  "started_at": "2026-12-30T03:53:50.841543+00:00",
+  "cases": {
+    "live_readonly_diagnostics": {
+      "status": "PASS",
+      "read_only": true,
+      "diagnostics": [
+        {
+          "name": "Windows 组件存储分析",
+          "status": "OK",
+          "exit_code": 0
+        },
+        {
+          "name": "电源与休眠能力查询",
+          "status": "OK",
+          "exit_code": 0
+        },
+        {
+          "name": "卷影副本空间使用",
+          "status": "OK",
+          "exit_code": 0
+        },
+        {
+          "name": "系统还原点查询",
+          "status": "OK",
+          "exit_code": 0
+        },
+        {
+          "name": "Windows更新下载缓存目录",
+          "status": "OK",
+          "exit_code": 0
+        }
+      ],
+      "hibernation_file": {
+        "exists": false,
+        "size_bytes": 0,
+        "read_only": true
+      },
+      "powercfg_a": {
+        "cmd": [
+          "powercfg",
+          "/a"
+        ],
+        "returncode": 0,
+        "seconds": 0.03,
+        "output": "��ϵͳ��������˯��״̬:\n    ���� (S3)\n\n��ϵͳ��û������˯��״̬:\n    ���� (S1)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ���� (S2)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ����\n\t��δ�������ߡ�\n\n    ����(S0 �͵�������)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ���˯��\n\t���߲����á�\n\n    ��������\n\t���߲����á�\n\n"
+      },
+      "vssadmin_shadowstorage": {
+        "cmd": [
+          "vssadmin",
+          "list",
+          "shadowstorage"
+        ],
+        "returncode": 0,
+        "seconds": 0.03,
+        "output": "vssadmin 1.1 - ��Ӱ���Ʒ�����������й���\n(C) ��Ȩ���� 2001-2013 Microsoft Corp.\n\n��Ӱ�����洢����\n   ��: (D:)\\\\?\\Volume{6149d45f-1a1c-4b72-a6d0-b827628525d7}\\\n   ��Ӱ�����洢��: (D:)\\\\?\\Volume{6149d45f-1a1c-4b72-a6d0-b827628525d7}\\\n   ���þ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����ľ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����Ӱ�����洢�ռ�: 150 GB (10%)\n\n��Ӱ�����洢����\n   ��: (E:)\\\\?\\Volume{66d3ed51-bad1-4451-b4b1-adcb32a02bf6}\\\n   ��Ӱ�����洢��: (E:)\\\\?\\Volume{66d3ed51-bad1-4451-b4b1-adcb32a02bf6}\\\n   ���þ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����ľ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����Ӱ�����洢�ռ�: 129 GB (10%)\n\n"
+      },
+      "restore_points": {
+        "cmd": [
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Select-Object SequenceNumber,Description,CreationTime,RestorePointType | ConvertTo-Json -Compress"
+        ],
+        "returncode": 0,
+        "seconds": 0.31,
+        "output": ""
+      },
+      "pagefile": {
+        "cmd": [
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Get-CimInstance Win32_PageFileUsage | Select-Object Name,AllocatedBaseSize,CurrentUsage,PeakUsage | ConvertTo-Json -Compress; (Get-CimInstance Win32_ComputerSystem).AutomaticManagedPagefile"
+        ],
+        "returncode": 0,
+        "seconds": 0.41,
+        "output": "{\"Name\":\"C:\\\\pagefile.sys\",\"AllocatedBaseSize\":23552,\"CurrentUsage\":1308,\"PeakUsage\":2457}\nTrue\n"
+      },
+      "display_and_longpaths": {
+        "cmd": [
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Get-CimInstance Win32_VideoController | Select-Object Name,CurrentHorizontalResolution,CurrentVerticalResolution | ConvertTo-Json -Compress; (Get-ItemProperty 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -ErrorAction SilentlyContinue).AppliedDPI; (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -ErrorAction SilentlyContinue).LongPathsEnabled"
+        ],
+        "returncode": 0,
+        "seconds": 0.44,
+        "output": "[{\"Name\":\"Todesk Virtual Display Adapter\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null},{\"Name\":\"GameViewer Virtual Display Adapter\",\"CurrentHorizontalResolution\":1920,\"CurrentVerticalResolution\":1080},{\"Name\":\"MuMu Virtual Display Adapter\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null},{\"Name\":\"NVIDIA GeForce GTX 1660\",\"CurrentHorizontalResolution\":1920,\"CurrentVerticalResolution\":1080}]\n96\n0\n"
+      }
+    },
+    "live_cross_volume_cleanup": {
+      "status": "PASS",
+      "source_volume": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具",
+      "backup_volume": "C:\\",
+      "files": 6,
+      "logical_deleted_bytes": 3145728,
+      "measured_free_space_delta_bytes": 3145728,
+      "engine_measured_volume_free_delta_bytes": 3145728,
+      "measurement_status": "MEASURED",
+      "restore_verified_files": 6,
+      "journal": "C:\\CDM-L4-CACHE-BACKUP-dfe3e053\\CDM-Cache-Backup-981c7ddd5ecb4ffc9a6d836b58d2a915\\cache-cleanup-journal.json",
+      "restore_status": "RESTORED"
+    },
+    "live_long_path": {
+      "status": "PASS",
+      "path_length": 703,
+      "observations": {
+        "plain_stat": {
+          "ok": false,
+          "error": "FileNotFoundError(2, '系统找不到指定的路径。')"
+        },
+        "extended_stat": {
+          "ok": true,
+          "size": 704
+        },
+        "scandir_entries": {
+          "ok": true,
+          "entries": 1
+        },
+        "entry_stat": {
+          "ok": true,
+          "size": 704
+        },
+        "engine_measurement": {
+          "ok": true,
+          "file_count": 1,
+          "logical_bytes": 704,
+          "errors": 0
+        }
+      },
+      "note": "Plain Win32 paths above MAX_PATH fail; the engine reads them through the extended path helpers."
+    },
+    "live_gui_window": {
+      "status": "PASS",
+      "exe": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\dist\\CDriveMaster\\CDriveMaster.exe",
+      "window": {
+        "hwnd": 13504872,
+        "title": "C Drive Master",
+        "left": 182,
+        "top": 101,
+        "width": 1471,
+        "height": 979,
+        "dpi": 96
+      },
+      "alive_after_startup": true,
+      "closed_cleanly": true,
+      "exit_code": 0,
+      "process_output_tail": "",
+      "screenshot": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\docs\\l4-evidence\\l4_gui_window.png",
+      "screenshot_result": {
+        "cmd": [
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Add-Type -AssemblyName System.Drawing; $b = New-Object System.Drawing.Bitmap 1471, 979; $g = [System.Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(182, 101, 0, 0, $b.Size); $b.Save('D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\docs\\l4-evidence\\l4_gui_window.png', [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $b.Dispose(); (Get-Item 'D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\docs\\l4-evidence\\l4_gui_window.png').Length"
+        ],
+        "returncode": 0,
+        "seconds": 0.38,
+        "output": "123514\n"
+      }
+    },
+    "live_dpi_geometry": {
+      "status": "PASS",
+      "base_tk_scaling": 1.3333333333333333,
+      "rows": [
+        {
+          "percent": 100,
+          "tk_scaling": 1.3333,
+          "geometry": "1455x940+234+101",
+          "minsize": [
+            900,
+            650
+          ],
+          "content_requested_size": [
+            1407,
+            1325
+          ],
+          "scrollregion_height": 1325.0,
+          "scrollable": true,
+          "content_reachable": true
+        },
+        {
+          "percent": 125,
+          "tk_scaling": 1.6683,
+          "geometry": "1729x940+26+26",
+          "minsize": [
+            900,
+            650
+          ],
+          "content_requested_size": [
+            1681,
+            1402
+          ],
+          "scrollregion_height": 1402.0,
+          "scrollable": true,
+          "content_reachable": true
+        },
+        {
+          "percent": 150,
+          "tk_scaling": 1.998,
+          "geometry": "1710x940+26+26",
+          "minsize": [
+            900,
+            650
+          ],
+          "content_requested_size": [
+            1662,
+            1445
+          ],
+          "scrollregion_height": 1445.0,
+          "scrollable": true,
+          "content_reachable": true
+        },
+        {
+          "percent": 200,
+          "tk_scaling": 2.6667,
+          "geometry": "1840x940+52+52",
+          "minsize": [
+            900,
+            650
+          ],
+          "content_requested_size": [
+            1917,
+            1616
+          ],
+          "scrollregion_height": 1616.0,
+          "scrollable": true,
+          "content_reachable": true
+        }
+      ],
+      "unreachable_percentages": [],
+      "note": "real Tk shell; content must stay reachable through the scroll container"
+    },
+    "live_high_impact_readiness": {
+      "status": "PASS",
+      "executed_changes": [],
+      "before_state": {
+        "powercfg_a": {
+          "cmd": [
+            "powercfg",
+            "/a"
+          ],
+          "returncode": 0,
+          "seconds": 0.02,
+          "output": "��ϵͳ��������˯��״̬:\n    ���� (S3)\n\n��ϵͳ��û������˯��״̬:\n    ���� (S1)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ���� (S2)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ����\n\t��δ�������ߡ�\n\n    ����(S0 �͵�������)\n\tϵͳ�̼���֧�ִ˴���״̬��\n\n    ���˯��\n\t���߲����á�\n\n    ��������\n\t���߲����á�\n\n"
+        },
+        "pagefile": {
+          "cmd": [
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "Get-CimInstance Win32_PageFileUsage | Select-Object Name,AllocatedBaseSize | ConvertTo-Json -Compress"
+          ],
+          "returncode": 0,
+          "seconds": 0.41,
+          "output": "{\"Name\":\"C:\\\\pagefile.sys\",\"AllocatedBaseSize\":23552}\n"
+        },
+        "vss": {
+          "cmd": [
+            "vssadmin",
+            "list",
+            "shadowstorage"
+          ],
+          "returncode": 0,
+          "seconds": 0.05,
+          "output": "vssadmin 1.1 - ��Ӱ���Ʒ�����������й���\n(C) ��Ȩ���� 2001-2013 Microsoft Corp.\n\n��Ӱ�����洢����\n   ��: (D:)\\\\?\\Volume{6149d45f-1a1c-4b72-a6d0-b827628525d7}\\\n   ��Ӱ�����洢��: (D:)\\\\?\\Volume{6149d45f-1a1c-4b72-a6d0-b827628525d7}\\\n   ���þ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����ľ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����Ӱ�����洢�ռ�: 150 GB (10%)\n\n��Ӱ�����洢����\n   ��: (E:)\\\\?\\Volume{66d3ed51-bad1-4451-b4b1-adcb32a02bf6}\\\n   ��Ӱ�����洢��: (E:)\\\\?\\Volume{66d3ed51-bad1-4451-b4b1-adcb32a02bf6}\\\n   ���þ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����ľ�Ӱ�����洢�ռ�: 0 �ֽ� (0%)\n   ����Ӱ�����洢�ռ�: 129 GB (10%)\n\n"
+        },
+        "restore_point_count": {
+          "cmd": [
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count"
+          ],
+          "returncode": 0,
+          "seconds": 0.38,
+          "output": "0\n"
+        }
+      },
+      "planned_actions": [
+        {
+          "action": "disable_hibernation",
+          "command": "powercfg /hibernate off",
+          "restore_command": "powercfg /hibernate on",
+          "reversible": true,
+          "impact": "deletes hiberfil.sys; disables Fast Startup; requires restart",
+          "executed": false
+        },
+        {
+          "action": "migrate_pagefile",
+          "command": "wmic computersystem set AutomaticManagedPagefile=False (run elevated)",
+          "restore_command": "wmic computersystem set AutomaticManagedPagefile=True (run elevated)",
+          "reversible": true,
+          "impact": "changes paging configuration; requires restart",
+          "executed": false
+        },
+        {
+          "action": "adjust_vss_quota",
+          "command": "vssadmin resize shadowstorage /for=D: /on=D: /maxsize=<MB>",
+          "restore_command": "vssadmin resize shadowstorage /for=D: /on=D: /maxsize=<pct>%",
+          "reversible": "not guaranteed",
+          "impact": "Microsoft warns existing shadow copies can be deleted",
+          "executed": false
+        }
+      ],
+      "note": "high-impact changes are intentionally not executed on the user's production machine"
+    }
+  },
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "failed_cases": []
+  },
+  "finished_at": "2026-12-30T03:54:37.236620+00:00"
+}

@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .cleanup_measurement import capture_free_space, compare_free_space
+from ..windows_paths import is_reparse_point, scandir_entries, strip_extended
 
 CONFIRM_TOKEN = "CLEAN-STALE-TEMP-FILES"
 DEFAULT_MIN_AGE_DAYS = 7
@@ -19,7 +20,8 @@ def _is_reparse(path: Path) -> bool:
         st = path.lstat()
         return path.is_symlink() or bool(int(getattr(st, "st_file_attributes", 0)) & 0x400)
     except OSError:
-        return True
+        # Long paths fail for the plain lstat call; the extended form decides.
+        return is_reparse_point(path)
 
 
 def discover_temp_roots(env: dict | None = None, home: str | Path | None = None) -> list[dict]:
@@ -62,37 +64,38 @@ def _measure_old_files(root: Path, cutoff: float, max_entries: int = MAX_SCAN_EN
     while stack:
         current = stack.pop()
         try:
-            with os.scandir(current) as entries:
-                for entry in entries:
-                    scanned += 1
-                    if scanned > max_entries:
-                        return {"file_count": files, "logical_bytes": total,
-                                "directory_count": directories, "errors": errors + 1,
-                                "skipped_recent": skipped_recent, "truncated": True,
-                                "candidates": candidates}
-                    path = Path(entry.path)
-                    try:
-                        if entry.is_symlink() or _is_reparse(path):
-                            errors += 1
-                            continue
-                        if entry.is_dir(follow_symlinks=False):
-                            directories += 1
-                            stack.append(path)
-                        elif entry.is_file(follow_symlinks=False):
-                            st = entry.stat(follow_symlinks=False)
-                            if st.st_mtime <= cutoff:
-                                files += 1
-                                total += int(st.st_size)
-                                candidates.append({"path": str(path), "size_bytes": int(st.st_size),
-                                                   "mtime": float(st.st_mtime)})
-                            else:
-                                skipped_recent += 1
-                        else:
-                            errors += 1
-                    except OSError:
-                        errors += 1
+            entries = scandir_entries(current, scanner=os.scandir)
         except OSError:
             errors += 1
+            continue
+        for entry in entries:
+            scanned += 1
+            if scanned > max_entries:
+                return {"file_count": files, "logical_bytes": total,
+                        "directory_count": directories, "errors": errors + 1,
+                        "skipped_recent": skipped_recent, "truncated": True,
+                        "candidates": candidates}
+            path = Path(strip_extended(entry.path))
+            try:
+                if entry.is_symlink() or _is_reparse(path):
+                    errors += 1
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    directories += 1
+                    stack.append(path)
+                elif entry.is_file(follow_symlinks=False):
+                    st = entry.stat(follow_symlinks=False)
+                    if st.st_mtime <= cutoff:
+                        files += 1
+                        total += int(st.st_size)
+                        candidates.append({"path": str(path), "size_bytes": int(st.st_size),
+                                           "mtime": float(st.st_mtime)})
+                    else:
+                        skipped_recent += 1
+                else:
+                    errors += 1
+            except OSError:
+                errors += 1
     return {"file_count": files, "logical_bytes": total, "directory_count": directories,
             "errors": errors, "skipped_recent": skipped_recent, "truncated": False,
             "candidates": candidates}

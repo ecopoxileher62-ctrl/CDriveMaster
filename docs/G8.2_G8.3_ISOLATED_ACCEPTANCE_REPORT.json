@@ -1,0 +1,179 @@
+{
+  "generated_at": "2026-12-30T03:55:37.126945+00:00",
+  "stage": "G8.2/G8.3 isolated acceptance",
+  "safety": "all writes confined to temporary directories; high-impact commands mocked",
+  "cases": {
+    "g82_measurement_and_ledger": {
+      "status": "PASS",
+      "logical_deleted_bytes": 409600,
+      "theoretical_reclaim_bytes": 409600,
+      "measured_volume_delta_bytes": 409600,
+      "measurement_status": "MEASURED",
+      "ledger_events": 2,
+      "duplicate_suppressed": true,
+      "unmeasured_delta_is_null": true,
+      "backup_verified_files": 4
+    },
+    "g82_preview_and_occupancy_gate": {
+      "status": "PASS",
+      "occupancy_blocked": true,
+      "confirmation_blocked": true,
+      "source_files_untouched": 2
+    },
+    "g82_partial_failure_rollback": {
+      "status": "PASS",
+      "returned_status": "CACHE_CLEANUP_ABORTED_BACKUP_RETAINED",
+      "restored_files": 4
+    },
+    "g82_interruption_recovery": {
+      "status": "PASS",
+      "conflict_blocked": true,
+      "restored_count": 5,
+      "overwritten_files": 0,
+      "backup_retained": true
+    },
+    "g82_quarantine_restore": {
+      "status": "PASS",
+      "quarantined_files": 3,
+      "space_reclaimed_bytes": 0,
+      "conflict_preserved": true,
+      "restored_files": 2
+    },
+    "g83_hibernation_gate": {
+      "status": "PASS",
+      "token_gate": true,
+      "admin_gate": true,
+      "journals_verified": 3
+    },
+    "g83_hibernation_mode_gate": {
+      "status": "PASS",
+      "mode": "reduced",
+      "hibernation_stays_enabled": true
+    },
+    "g83_pagefile_gate": {
+      "status": "PASS",
+      "unsafe_plans_rejected": 5,
+      "prechange_snapshot_persisted": true,
+      "post_reboot_verified": true,
+      "mismatch_detected": true
+    },
+    "g83_restore_point_gate": {
+      "status": "PASS",
+      "unverified_not_reported_as_success": true
+    },
+    "g83_vss_quota_gate": {
+      "status": "PASS",
+      "reductions_rejected": 2,
+      "risk_disclosed": true,
+      "journals_verified": 2
+    },
+    "g83_dism_gate": {
+      "status": "PASS",
+      "reset_base_excluded": true,
+      "journals_verified": 2
+    },
+    "readonly_system_diagnostics": {
+      "status": "PASS",
+      "read_only": true,
+      "diagnostics": [
+        {
+          "name": "Windows 组件存储分析",
+          "status": "OK",
+          "exit_code": 0
+        },
+        {
+          "name": "电源与休眠能力查询",
+          "status": "OK",
+          "exit_code": 0
+        },
+        {
+          "name": "卷影副本空间使用",
+          "status": "OK",
+          "exit_code": 0
+        },
+        {
+          "name": "系统还原点查询",
+          "status": "OK",
+          "exit_code": 0
+        },
+        {
+          "name": "Windows更新下载缓存目录",
+          "status": "OK",
+          "exit_code": 0
+        }
+      ],
+      "hibernation_file": {
+        "exists": false,
+        "size_bytes": 0,
+        "read_only": true
+      }
+    },
+    "gui_scaling_layout": {
+      "status": "PASS",
+      "evidence_level": "simulated Tk scaling layout construction; NOT real monitor DPI switch",
+      "rows": [
+        {
+          "simulated_percent": 100,
+          "tk_scaling": 1.0421,
+          "geometry": "1245x940+104+101",
+          "minsize": [
+            900,
+            650
+          ],
+          "requested_size": [
+            312,
+            224
+          ],
+          "constructed": true
+        },
+        {
+          "simulated_percent": 125,
+          "tk_scaling": 1.3026,
+          "geometry": "1667x940+130+101",
+          "minsize": [
+            900,
+            650
+          ],
+          "requested_size": [
+            386,
+            275
+          ],
+          "constructed": true
+        },
+        {
+          "simulated_percent": 150,
+          "tk_scaling": 1.5643,
+          "geometry": "1637x940+156+101",
+          "minsize": [
+            900,
+            650
+          ],
+          "requested_size": [
+            460,
+            327
+          ],
+          "constructed": true
+        },
+        {
+          "simulated_percent": 200,
+          "tk_scaling": 2.0841,
+          "geometry": "1840x940+64+101",
+          "minsize": [
+            900,
+            650
+          ],
+          "requested_size": [
+            608,
+            431
+          ],
+          "constructed": true
+        }
+      ]
+    }
+  },
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0
+  }
+}

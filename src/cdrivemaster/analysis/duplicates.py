@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..platform_stat import entry_stat
+from ..windows_paths import extended_path, scandir_context, strip_extended
 
 SCHEMA = "cdrivemaster.duplicate-report.v1"
 DEFAULT_EXTENSIONS = {
@@ -24,7 +25,7 @@ def _is_reparse(entry, st) -> bool:
 
 def _hash_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as stream:
+    with open(extended_path(path), "rb") as stream:
         while True:
             chunk = stream.read(chunk_size)
             if not chunk:
@@ -70,7 +71,7 @@ def find_exact_duplicates(
     while stack:
         current = stack.pop()
         try:
-            with os.scandir(current) as entries:
+            with scandir_context(current, scanner=os.scandir) as entries:
                 for entry in entries:
                     try:
                         st = entry_stat(entry, follow_symlinks=False)

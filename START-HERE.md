@@ -21,7 +21,8 @@
 - G8.1 进行中：Windows 11 x64 便携版重建成功（ZIP SHA-256 `218e21f67d22bc6e33bdc3fe7f3558f3f1d6c01e675057aa1f3a687cd70873ac`），修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷；隔离可恢复环境端到端清理/回滚/恢复/隔离区验收 4/4 PASS；Inno Setup 编译器门禁已解除，完整构建与安装/升级/卸载链路 17/17 PASS。详见 `docs/G8.1_WINDOWS_ACCEPTANCE_PROGRESS.md` 与 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
 - G8.2 / G8.3 隔离环境 PASS：新增 `tools/acceptance/g82_g83_isolated_acceptance.py`（13/13 PASS），修复 5 项高影响系统变更审计日志与 VSS 风险披露缺陷；pytest 527 passed / 4 skipped / 0 failed。详见 `docs/G8.2_G8.3_ISOLATED_ACCEPTANCE_REPORT.md` 与 `docs/G8.2_G8.3_DEFECT_LIST.md`。
 - 已完成（Windows 11 x64 隔离 L4）：Inno Setup 安装包生成、安装 0.10.5、覆盖升级 0.10.6、卸载与用户数据保留 17/17 PASS。详见 `docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.md`。
-- 未完成：Windows 10、真实 DPI/分辨率矩阵、长路径、普通用户权限安装与高影响系统治理实机验收。
+- 已完成（G8.4 L4 实机）：`tools/acceptance/l4_live_acceptance.py` 6/6 PASS；修复主窗口裁切、>260 字符长路径全面失败、关闭 Tcl 报错三项真实缺陷；回归 541 passed / 4 skipped。详见 `docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.md`。
+- 未完成：Windows 10、真实显示器 DPI 切换与分辨率矩阵、普通用户权限安装、高影响系统治理实机验收。
 - GitHub main 现在是完整可构建源码镜像，其他开发端可直接 clone 接续。
 
 ## 当前最高优先级

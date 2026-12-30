@@ -583,9 +583,10 @@ def case_gui_scaling_layout():
     rows = []
     for pct in (100, 125, 150, 200):
         root = tk.Tk()
+        app = None
         try:
             root.tk.call("tk", "scaling", pct / 96.0)
-            CDriveMasterApp(root)
+            app = CDriveMasterApp(root)
             root.update_idletasks()
             rows.append({
                 "simulated_percent": pct,
@@ -596,6 +597,8 @@ def case_gui_scaling_layout():
                 "constructed": True,
             })
         finally:
+            if app is not None:
+                app.shutdown()
             root.destroy()
     return {
         "status": "PASS",

@@ -42,15 +42,21 @@
 - 完整执行 `build_windows.ps1` EXIT=0：`unittest discover` **531 tests OK (skipped=4)**；便携 ZIP SHA-256 `f0f590be0252ec606d6d3b5f620a9717163789ead762d87e0d09ee616d79c302`；安装包 `CDriveMaster-0.10.5-Windows-x64-Setup.exe` SHA-256 `eba2eb5f22fa3130ba40601821a64f6f116642c0142aec6e27987215fe3a5637`。
 - 新增 `tools/acceptance/windows_installer_acceptance.py`：隔离沙箱真实 Setup.exe 安装 0.10.5 → 同 AppId 覆盖升级 0.10.6 → 静默卸载，**17/17 PASS**；程序文件、快捷方式、注册表版本与用户数据 SHA-256 逐项核验。详见 `docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.md`。
 
+## G8.4 L4 实机验收与真实缺陷修复（2026-12-30）
+- 新增 L4 实机验收套件 `tools/acceptance/l4_live_acceptance.py`：**6/6 PASS**（真实只读治理诊断、真实跨卷清理+卷级净变化实测+真实恢复、真实 >260 字符长路径、真实 EXE 窗口枚举/截图/关闭、真实缩放几何可达性、高影响治理只读就绪度）。证据：`docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.md` / `.json`。
+- **修复 3 项真实缺陷**：①主窗口固定 1120×760 在 100% 缩放下即裁切内容（实测内容需 1407×1325）→ 改为滚动容器 + 自适应几何；②`LongPathsEnabled=0` 时 >260 字符路径的 mkdir/stat/scandir 全部失败 → 新增 `windows_paths.py` 扩展路径支持并接入 6 个扫描模块；③关闭窗口后残留 after 回调产生 Tcl 报错 → 增加 WM_DELETE_WINDOW 定时器清理。
+- 重建产物：便携 ZIP SHA-256 `401e4882f4ce48b9ee064c22132fd2e58cb6c3d75037dfaf3f3ecdc26bf1d101`；安装包 SHA-256 `1ba30dc6e7e80b20736cd9824747bbb099121b2de1bbd04838f09721ad6c7452`。
+- 新增 14 项回归测试；全量回归 **541 passed / 4 skipped / 0 failed**；隔离套件 `g82_g83_isolated_acceptance.py` 13/13 PASS。
+
 ## 尚未完成/未验证
-- Windows 10 x64 构建与运行；真实 100/125/150/200% DPI 与分辨率矩阵（本轮仅验证 manifest 声明）。
-- `LongPathsEnabled=0` 下 >260 字符 Win32 长路径实测。
-- 生产环境真实清理收益、占用文件与卷级净变化测量（G8.2，隔离环境已通过）。
-- 休眠、虚拟内存、系统还原/卷影副本专项高影响实机验收（G8.3，须在可恢复测试环境）。
+- Windows 10 x64 构建与运行；真实显示器 100/125/150/200% DPI 切换与多分辨率矩阵（本轮为真实 Tk 缩放模拟 + 100% 真实显示器）。
+- 普通用户（非管理员）独立账户的安装与运行验证（当前为 per-user 语义，注册表写入 HKCU）。
+- 生产环境真实清理收益、占用文件与卷级净变化测量（G8.2，本轮已在真实卷上完成跨卷清理与净变化实测）。
+- 休眠、虚拟内存、系统还原/卷影副本专项高影响实机变更（G8.3）：本轮仅做只读快照与可逆命令清单，生产机未执行。
 
 ## 下一步顺序
-1. P1：在独立 Windows 10/11 测试机完成 docs/G8.0.5_WINDOWS_ACCEPTANCE.md 剩余项（Windows 10 构建、真实 DPI 与分辨率矩阵、长路径、普通用户权限安装、高影响系统治理）。
-2. P1：在可恢复测试机完成 G8.2/G8.3 的真实 L4 验收（按 `tools/acceptance/g82_g83_isolated_acceptance.py` 对应场景执行真实系统操作并留存证据）。
-3. P2：修复实机缺陷（G8.4），准备正式发布候选（G9）。
+1. P1：在独立 Windows 10/11 测试机完成 docs/G8.0.5_WINDOWS_ACCEPTANCE.md 剩余项（Windows 10 构建、真实 DPI 切换与分辨率矩阵、普通用户权限安装、高影响系统治理变更）。
+2. P1：在可恢复测试机完成 G8.2/G8.3 高影响系统变更的真实 L4 验收（命令清单见 `docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.json` 的 `planned_actions`）。
+3. P2：准备正式发布候选（G9）。
 
 L1/L2 证据不得代替 L3 Windows 构建与 L4 Windows 实机验收；当前未通过 G8.1 完整验收，不得宣布正式交付。

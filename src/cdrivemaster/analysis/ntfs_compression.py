@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..platform_stat import entry_stat
+from ..windows_paths import scandir_context
 
 CONFIRM_TOKEN = "COMPRESS-APPROVED-FILES"
 SCHEMA = "cdrivemaster.ntfs-compression-plan.v1"
@@ -69,7 +70,7 @@ def build_ntfs_compression_plan(
     while stack:
         current = stack.pop()
         try:
-            with os.scandir(current) as entries:
+            with scandir_context(current, scanner=os.scandir) as entries:
                 for entry in entries:
                     try:
                         if entry.is_symlink():

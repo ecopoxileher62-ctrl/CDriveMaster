@@ -12,6 +12,7 @@ from dataclasses import dataclass, asdict
 from typing import Any, Callable
 
 from .platform_stat import entry_stat
+from .windows_paths import scandir_entries
 
 FILE_ATTRIBUTE_REPARSE_POINT = 0x0400
 
@@ -155,8 +156,7 @@ class DriveScanner:
         while stack:
             current = stack.pop()
             try:
-                with os.scandir(current) as it:
-                    entries = list(it)
+                entries = scandir_entries(current, scanner=os.scandir)
             except OSError as exc:
                 self.errors.append(ScanError(str(current), repr(exc)))
                 continue

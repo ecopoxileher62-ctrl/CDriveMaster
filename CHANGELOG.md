@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.5 — G8.4 L4 实机验收与三项真实缺陷修复
+- **界面真实缺陷修复**：主窗口固定 `1120x760`，而内容自然请求尺寸在 100% 缩放下已达 `1407x1325`，用户看不到底部内容。改为内容区滚动容器（垂直+水平滚动条）+ 窗口尺寸按内容与屏幕工作区自适应（实测 100% → `1455x940`，200% → `1840x940`，内容全部可达），并随窗口宽度重排文本换行。
+- **长路径真实缺陷修复**：`LongPathsEnabled=0` 时 >260 字符路径的 `mkdir/stat/scandir` 全部抛 `FileNotFoundError`（实测 703 字符），深层用户目录会被整片跳过。新增 `src/cdrivemaster/windows_paths.py`（扩展路径、stat/lstat、scandir、目录创建、重解析点判定），接入 `platform_stat` 与 `scanner`、`analysis/inventory`、`analysis/temp_cleaner`、`analysis/duplicates`、`analysis/ntfs_compression`；普通路径优先，Win32 拒绝时才回退扩展路径。
+- **关闭噪声修复**：窗口销毁后残留 `after` 回调导致 `invalid command name`；新增 `WM_DELETE_WINDOW` 处理与幂等 `shutdown()`，真实 EXE 经 WM_CLOSE 退出码 0 且无错误输出。
+- 新增 L4 实机验收套件 `tools/acceptance/l4_live_acceptance.py`：**6/6 PASS**，真实命令、真实卷级净变化（3,145,728 字节实测）、真实恢复与 SHA-256 校验、真实长路径、真实窗口枚举/截图/关闭、真实缩放可达性。
+- 新增 14 项回归测试（`tests/test_windows_paths.py`、`tests/test_gui_responsive_layout.py`、`tests/test_l4_acceptance_harness.py`）；全量回归 **541 passed / 4 skipped / 0 failed**；隔离套件 13/13 PASS。
+- 重建产物：便携 ZIP SHA-256 `401e4882f4ce48b9ee064c22132fd2e58cb6c3d75037dfaf3f3ecdc26bf1d101`；安装包 SHA-256 `1ba30dc6e7e80b20736cd9824747bbb099121b2de1bbd04838f09721ad6c7452`。
+- 证据：`docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.md`、`docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.json`、`docs/l4-evidence/l4_gui_window.png`。
+- 仍未验收：Windows 10、真实显示器 DPI 切换与分辨率矩阵、普通用户账户安装、高影响系统治理真实变更；不得宣称完整 L4 通过或正式发布。
+
 ## 0.10.5 — G8.1 Inno Setup 完整构建与安装/升级/卸载链路
 - 纠正前次误判：Inno Setup 7.1.1 安装 ExitCode=4 系已有实例触发 EAbort，非安全策略拦截；静默安装 `ISCC.exe` EXIT=0。
 - 完整执行 `packaging/windows/build_windows.ps1` EXIT=0：`unittest discover` **531 passed / 4 skipped**；便携 ZIP SHA-256 `f0f590be0252ec606d6d3b5f620a9717163789ead762d87e0d09ee616d79c302`；安装包 `CDriveMaster-0.10.5-Windows-x64-Setup.exe` SHA-256 `eba2eb5f22fa3130ba40601821a64f6f116642c0142aec6e27987215fe3a5637`（sidecar 一致）。
