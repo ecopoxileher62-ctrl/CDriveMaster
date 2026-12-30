@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-12-30T10:49:13.808040+00:00",
+  "evidence_level": "L4 live, real long path below MAX_PATH on this machine",
+  "summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "path exceeds MAX_PATH",
+      "status": "PASS",
+      "detail": 714
+    },
+    {
+      "name": "extended path stat reads the file",
+      "status": "PASS",
+      "detail": {
+        "size": 262144
+      }
+    },
+    {
+      "name": "plain Win32 path fails without the extended prefix",
+      "status": "PASS",
+      "detail": "FileNotFoundError(2, '系统找不到指定的路径。')"
+    },
+    {
+      "name": "content read and hash match",
+      "status": "PASS",
+      "detail": {
+        "expected": "65c6ad337b49147453e23b9b8cbd68812170895eb85a8179c17c55eff2dfa8f9",
+        "actual": "65c6ad337b49147453e23b9b8cbd68812170895eb85a8179c17c55eff2dfa8f9"
+      }
+    },
+    {
+      "name": "copy out of the long path keeps the content",
+      "status": "PASS",
+      "detail": {
+        "expected": "65c6ad337b49147453e23b9b8cbd68812170895eb85a8179c17c55eff2dfa8f9",
+        "actual": "65c6ad337b49147453e23b9b8cbd68812170895eb85a8179c17c55eff2dfa8f9"
+      }
+    },
+    {
+      "name": "directory walk reports every long path file",
+      "status": "PASS",
+      "detail": {
+        "blob0.bin": 262144,
+        "blob1.bin": 262144,
+        "blob2.bin": 262144
+      }
+    },
+    {
+      "name": "duplicate detection works on long paths",
+      "status": "PASS",
+      "detail": {
+        "groups": 1,
+        "hash_errors": []
+      }
+    }
+  ],
+  "evidence": {
+    "long_paths_enabled": false,
+    "path_length": 714
+  }
+}

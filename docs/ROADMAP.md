@@ -52,6 +52,7 @@
 - G8.3 最终验收完成：干净 clone 恢复与可运行（发布包冒烟 13/13、接续自检 7/7）；真实窗口尺寸矩阵 9/9（1366×768 / 1920×1080 / 2560×1440）；代码签名流程自动化就绪（真实状态 NotSigned，缺证书与 signtool）。
 - 证据：`docs/G8.3_STAGE_REPORT.md`、`docs/G8.3_ACCEPTANCE_REPORT.md`、`docs/G8.3_TEST_ENVIRONMENT_REQUIREMENTS.md`、`docs/G8.3_DELIVERY_PACKAGE_VERIFICATION.json`、`docs/G8.3_GUI_SIZE_MATRIX.json`、`docs/G8.3_CODE_SIGNING_STATUS.json`、`docs/l4-evidence/system-governance.png`。
 - 待完成：带快照虚拟机执行 `tools/acceptance/g83_high_impact_live_verification.ps1`；Windows 10 x64 与真实 DPI 切换矩阵；安装包代码签名与 G9 发布候选。
+- G8.3.4 已就绪：`windows10_vm_harness.ps1`（Hyper-V 全自动：无人值守安装 → 三套验收 → 检查点 → 高影响变更与回退 → 证据回传）、`long_path_content_verification.py`（7/7）、`dpi_user_assisted_evidence.ps1`（用户改真实缩放后一条命令取证）。剩余仅需外部条件：Win10 ISO（需用户下载）、启用 Hyper-V（需重启）、签名证书。
 
 ## G8.4 — 修复实机缺陷（P2，进行中，负责人：应用开发端）
 - 已完成：L4 实机验收套件 `tools/acceptance/l4_live_acceptance.py` 6/6 PASS，并据此修复三项真实缺陷——主窗口固定几何导致内容裁切、`LongPathsEnabled=0` 下 >260 字符路径全面失败、关闭窗口残留 Tcl 报错；新增 14 项回归测试，全量 541 passed / 4 skipped。

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.5 — G8.3.4 长路径内容闭环与虚拟化验收准备
+- **真实缺陷修复**：重复文件检测在超过 260 字符的路径下直接抛 `FileNotFoundError`（`resolve(strict=True)`、`is_dir()`、`stat()` 三个调用都不支持长路径），深层目录中的重复文件因此既查不出也不会报错。改为长路径安全实现后，714 字符路径下正确检出重复组且 `hash_errors` 为空。
+- 新增 `tools/acceptance/long_path_content_verification.py`：**7/7 PASS**，在 `LongPathsEnabled=0` 的真实机器上验证 stat、内容读取、SHA-256、复制、目录遍历与重复检测，普通 Win32 路径按预期失败。
+- 新增 `tools/acceptance/windows10_vm_harness.ps1`：Hyper-V 全自动 Windows 10 x64 验收 harness（无人值守应答 → Gen2 VM → 装 Python → 传源码 → 三套验收 → 检查点 → 高影响变更与回退 → 证据回传），应答文件 XML 与脚本语法均纳入回归。
+- 新增 `tools/acceptance/dpi_user_assisted_evidence.ps1`：用户在系统设置改真实显示缩放并重新登录后跑一条命令即产出真实 DPI 证据。
+- 回归 **563 passed / 4 skipped / 0 failed**（新增 6 项）。
+- 阻断：Windows 10 ISO 无法自动获取（微软页面为 JS 动态渲染，fwlink 在本网络被 bing 重定向）；Hyper-V 仍为 `Disabled`，启用需重启。
+
 ## 0.10.5 — G8.3 最终实机验收与交付可恢复性验证
 - **远端可恢复性实测**：干净 clone 后 `sha256sum -c SHA256SUMS.txt` 两项 OK；新增 `tools/acceptance/release_package_smoke.py`（解压便携包并真实启动主程序与清理中心）**13/13 PASS** 与 `tools/acceptance/bootstrap_check.py`（接续自检：文档、脚本、树一致、源码导入、发布包）**7/7 PASS**，证明其他开发端仅凭 GitHub 即可恢复全部成果。
 - **真实窗口尺寸矩阵**：新增 `tools/acceptance/gui_interaction_matrix.py`，在 1366×768 / 1920×1080 / 2560×1440 真实窗口下验证内容可达、按钮在窗口内、命令链路可触发，**9/9 PASS**；证据类型明确区分（窗口尺寸与系统 DPI 真实；按钮为程序内事件派发，因本会话无交互输入队列）。

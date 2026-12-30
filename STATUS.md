@@ -72,6 +72,14 @@
 - **环境阻断实测证据**：Hyper-V 功能 `Disabled`（启用需重启）、`HypervisorPresent=False`、VMware/VirtualBox/QEMU 未安装、`VirtualizationFirmwareEnabled=True`；单显示器 1920×1080 @100%。
 - 最终报告 `docs/G8.3_ACCEPTANCE_REPORT.md`；环境需求与一键命令 `docs/G8.3_TEST_ENVIRONMENT_REQUIREMENTS.md`。
 
+## G8.3.4 长路径内容闭环与虚拟化验收准备（2026-12-30 晚）
+- **修复真实缺陷**：重复文件检测在 >260 字符路径下抛 `FileNotFoundError`（`Path.resolve(strict=True)`、`Path.is_dir()`、`Path.stat()` 三处对长路径均失败）→ 改用长路径安全实现，重复检测在 714 字符路径下正常检出 1 组重复（`hash_errors` 为空）。
+- 新增 `tools/acceptance/long_path_content_verification.py`：**7/7 PASS**（`LongPathsEnabled=0` 下 stat、内容读取、SHA-256 校验、复制、目录遍历、重复检测全部通过，普通 Win32 路径按预期失败）。
+- 新增 `tools/acceptance/windows10_vm_harness.ps1`：Hyper-V 全自动 Windows 10 x64 验收 harness（无人值守应答文件 → 创建 Gen2 VM → 安装 Python → 复制源码 → 跑三套验收 → 检查点 → 高影响变更与回退 → 证据回传宿主），脚本语法与应答文件 XML 均已自动校验。
+- 新增 `tools/acceptance/dpi_user_assisted_evidence.ps1`：用户在系统设置改真实缩放并重新登录后运行一次即产出真实 DPI 证据。
+- 新增 6 项回归测试；全量回归 **563 passed / 4 skipped / 0 failed**。
+- 新增阻断证据：Windows 10 ISO 无法自动获取（微软下载页为 JS 动态渲染，`fwlink` 在本网络被 bing 重定向，直链模式 404）；`Get-WindowsOptionalFeature` 仍为 `Disabled`、`HypervisorPresent=False`。
+
 ## 尚未完成/未验证
 - Windows 10 x64 构建与运行（本机只有 Windows 11，无第二套系统环境）。
 - 真实显示器 125/150/200% DPI 切换与多分辨率矩阵（单屏 1920×1080 @100%）。

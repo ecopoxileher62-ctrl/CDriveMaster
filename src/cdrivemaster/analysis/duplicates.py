@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..platform_stat import entry_stat
-from ..windows_paths import extended_path, scandir_context, strip_extended
+from ..windows_paths import extended_path, is_dir as path_is_dir, scandir_context, stat_path, strip_extended
 
 SCHEMA = "cdrivemaster.duplicate-report.v1"
 DEFAULT_EXTENSIONS = {
@@ -55,8 +55,12 @@ def find_exact_duplicates(
                for x in (extensions or DEFAULT_EXTENSIONS)}
     normalized_roots = []
     for raw in roots:
-        p = Path(raw).resolve(strict=True)
-        if not p.is_dir():
+        try:
+            p = Path(raw).resolve(strict=True)
+        except OSError:
+            # Paths beyond MAX_PATH cannot be resolved by the plain API.
+            p = Path(raw)
+        if not path_is_dir(p):
             raise ValueError(f"扫描路径不是目录：{raw}")
         normalized_roots.append(p)
 
@@ -83,7 +87,12 @@ def find_exact_duplicates(
                             continue
                         if not entry.is_file(follow_symlinks=False):
                             continue
-                        path = Path(entry.path).resolve(strict=True)
+                        try:
+                            path = Path(entry.path).resolve(strict=True)
+                        except OSError:
+                            # Paths beyond MAX_PATH cannot be resolved by the
+                            # plain API; keep the readable path instead.
+                            path = Path(entry.path)
                         key = str(path).casefold()
                         if key in seen_paths:
                             continue
@@ -142,12 +151,12 @@ def find_exact_duplicates(
         for row in unique_physical:
             path = Path(row["path"])
             try:
-                current = path.stat(follow_symlinks=False)
+                current = stat_path(path, follow_symlinks=False)
                 if (int(current.st_size) != row["size_bytes"]
                     or int(current.st_mtime_ns) != row["mtime_ns"]):
                     raise RuntimeError("文件在扫描后发生变化")
                 digest = _hash_file(path, chunk_size=chunk_size)
-                after = path.stat(follow_symlinks=False)
+                after = stat_path(path, follow_symlinks=False)
                 if (int(after.st_size) != row["size_bytes"]
                     or int(after.st_mtime_ns) != row["mtime_ns"]):
                     raise RuntimeError("哈希期间文件发生变化")

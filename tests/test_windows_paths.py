@@ -68,5 +68,29 @@ class WindowsPathHelperTests(unittest.TestCase):
             shutil.rmtree(windows_paths.extended_path(base), ignore_errors=True)
 
 
+    @unittest.skipUnless(os.name == "nt", "Windows only")
+    def test_duplicate_detection_works_below_max_path(self):
+        from cdrivemaster.analysis.duplicates import find_exact_duplicates
+
+        base = Path(tempfile.gettempdir()) / ("cdm-long-dup-" + os.urandom(4).hex())
+        deep = base
+        for index in range(14):
+            deep = deep / f"segment{index:02d}_padding_padding_padding_padding"
+        target = deep / "leaf_padding_padding_padding_padding_padding_padding"
+        try:
+            windows_paths.ensure_directory(target)
+            payload = b"D" * (256 * 1024)
+            for name in ("one.bin", "two.bin"):
+                with open(windows_paths.extended_path(target / name), "wb") as handle:
+                    handle.write(payload)
+            report = find_exact_duplicates([str(target)], extensions=[".bin"], min_size_bytes=1024)
+            self.assertEqual(len(report.get("duplicate_groups") or []), 1, report)
+            self.assertEqual(report.get("hash_errors"), [])
+        finally:
+            import shutil
+
+            shutil.rmtree(windows_paths.extended_path(base), ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()
