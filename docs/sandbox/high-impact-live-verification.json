@@ -1,0 +1,238 @@
+﻿{
+    "generated_at":  "2026-12-31T00:10:06",
+    "steps":  {
+                  "service_preparation":  {
+                                              "requested":  true,
+                                              "vss_before":  {
+                                                                 "present":  true,
+                                                                 "status":  "Running",
+                                                                 "start_type":  "Manual"
+                                                             },
+                                              "swprv_before":  {
+                                                                   "present":  true,
+                                                                   "status":  "Running",
+                                                                   "start_type":  "Manual"
+                                                               },
+                                              "actions":  [
+                                                              {
+                                                                  "result":  "start type already Manual",
+                                                                  "service":  "VSS"
+                                                              },
+                                                              {
+                                                                  "result":  "already running",
+                                                                  "service":  "VSS"
+                                                              },
+                                                              {
+                                                                  "result":  "start type already Manual",
+                                                                  "service":  "swprv"
+                                                              },
+                                                              {
+                                                                  "result":  "already running",
+                                                                  "service":  "swprv"
+                                                              },
+                                                              {
+                                                                  "result":  "enabled on C:",
+                                                                  "service":  "SystemRestore"
+                                                              }
+                                                          ],
+                                              "vss_after":  {
+                                                                "present":  true,
+                                                                "status":  "Running",
+                                                                "start_type":  "Manual"
+                                                            },
+                                              "swprv_after":  {
+                                                                  "present":  true,
+                                                                  "status":  "Running",
+                                                                  "start_type":  "Manual"
+                                                              }
+                                          },
+                  "hibernation":  {
+                                      "before":  {
+                                                     "hiberfil_exists":  false,
+                                                     "hiberfil_size":  0,
+                                                     "hibernate_supported":  false,
+                                                     "raw":  "此系统上没有以下睡眠状态:\r\n    待机 (S1)\r\n\t系统固件不支持此待机状态。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    待机 (S2)\r\n\t系统固件不支持此待机状态。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    待机 (S3)\r\n\t系统固件不支持此待机状态。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    休眠\r\n\t系统固件不支持休眠。\r\n\r\n    待机(S0 低电量待机)\r\n\t系统固件不支持此待机状态。\r\n\r\n    混合睡眠\r\n\t待机(S3)不可用。\r\n\t休眠不可用。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    快速启动\r\n\t休眠不可用。"
+                                                 },
+                                      "after_change":  {
+                                                           "hiberfil_exists":  false,
+                                                           "hiberfil_size":  0,
+                                                           "hibernate_supported":  false,
+                                                           "raw":  "此系统上没有以下睡眠状态:\r\n    待机 (S1)\r\n\t系统固件不支持此待机状态。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    待机 (S2)\r\n\t系统固件不支持此待机状态。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    待机 (S3)\r\n\t系统固件不支持此待机状态。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    休眠\r\n\t系统固件不支持休眠。\r\n\r\n    待机(S0 低电量待机)\r\n\t系统固件不支持此待机状态。\r\n\r\n    混合睡眠\r\n\t待机(S3)不可用。\r\n\t休眠不可用。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    快速启动\r\n\t休眠不可用。"
+                                                       },
+                                      "after_rollback":  {
+                                                             "hiberfil_exists":  false,
+                                                             "hiberfil_size":  0,
+                                                             "hibernate_supported":  false,
+                                                             "raw":  "此系统上没有以下睡眠状态:\r\n    待机 (S1)\r\n\t系统固件不支持此待机状态。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    待机 (S2)\r\n\t系统固件不支持此待机状态。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    待机 (S3)\r\n\t系统固件不支持此待机状态。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    休眠\r\n\t系统固件不支持休眠。\r\n\r\n    待机(S0 低电量待机)\r\n\t系统固件不支持此待机状态。\r\n\r\n    混合睡眠\r\n\t待机(S3)不可用。\r\n\t休眠不可用。\r\n\t当前 Device Guard 配置已禁用此待机状态。\r\n\r\n    快速启动\r\n\t休眠不可用。"
+                                                         },
+                                      "disable_output":  {
+                                                             "exit_code":  0,
+                                                             "output":  ""
+                                                         },
+                                      "enable_output":  {
+                                                            "exit_code":  1,
+                                                            "output":  "powercfg.exe : 休眠失败，错误如下: 不支持该请求。\r\nAt C:\\cdm\\tools\\acceptance\\g83_high_impact_live_verification.ps1:32 char:16\r\n+     $output = (\u0026 $file @arguments 2\u003e\u00261 | Out-String).Trim()\r\n+                ~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (休眠失败，错误如下: 不支持该请求。:String) [], Re \r\n   moteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\n\r\n\r\n下列项目使此系统的休眠操作无法执行。\r\n\t系统固件不支持休眠。"
+                                                        },
+                                      "verified_removed":  "not applicable: the firmware does not support hibernation",
+                                      "verified_restored":  true,
+                                      "note":  "The sandbox firmware may not implement hibernation at all; that is reported instead of being counted as a pass."
+                                  },
+                  "pagefile":  {
+                                   "before":  {
+                                                  "automatic_managed":  true,
+                                                  "pagefiles":  [
+                                                                    {
+                                                                        "Name":  "C:\\pagefile.sys",
+                                                                        "AllocatedBaseSize":  1728,
+                                                                        "CurrentUsage":  0
+                                                                    }
+                                                                ],
+                                                  "settings":  [
+
+                                                               ]
+                                              },
+                                   "after_change":  {
+                                                        "automatic_managed":  false,
+                                                        "pagefiles":  [
+                                                                          {
+                                                                              "Name":  "C:\\pagefile.sys",
+                                                                              "AllocatedBaseSize":  1728,
+                                                                              "CurrentUsage":  0
+                                                                          }
+                                                                      ],
+                                                        "settings":  [
+                                                                         {
+                                                                             "Name":  "C:\\pagefile.sys",
+                                                                             "InitialSize":  2048,
+                                                                             "MaximumSize":  4096
+                                                                         }
+                                                                     ]
+                                                    },
+                                   "after_rollback":  {
+                                                          "automatic_managed":  true,
+                                                          "pagefiles":  [
+                                                                            {
+                                                                                "Name":  "C:\\pagefile.sys",
+                                                                                "AllocatedBaseSize":  2048,
+                                                                                "CurrentUsage":  0
+                                                                            }
+                                                                        ],
+                                                          "settings":  [
+
+                                                                       ]
+                                                      },
+                                   "actions":  [
+                                                   {
+                                                       "result":  {
+                                                                      "exit_code":  0,
+                                                                      "output":  "automatic management disabled"
+                                                                  },
+                                                       "step":  "disable automatic management"
+                                                   },
+                                                   {
+                                                       "result":  {
+                                                                      "exit_code":  0,
+                                                                      "output":  "custom page file created"
+                                                                  },
+                                                       "step":  "create an explicit page file"
+                                                   },
+                                                   {
+                                                       "result":  {
+                                                                      "exit_code":  0,
+                                                                      "output":  "system management restored"
+                                                                  },
+                                                       "step":  "restore system management"
+                                                   }
+                                               ],
+                                   "requires_reboot":  true,
+                                   "verified_switched_off":  true,
+                                   "verified_explicit_configuration":  true,
+                                   "verified_restored":  true,
+                                   "note":  "The page file size itself is applied by Windows at the next boot, so the configuration change is what this step verifies."
+                               },
+                  "restore_points":  {
+                                         "before":  {
+                                                        "count":  0,
+                                                        "newest":  null,
+                                                        "restore_service_status":  "Running",
+                                                        "restore_service_start_type":  "Manual"
+                                                    },
+                                         "after_change":  {
+                                                              "count":  1,
+                                                              "newest":  {
+                                                                             "SequenceNumber":  1,
+                                                                             "Description":  "C Drive Master G8.3.3 verification",
+                                                                             "CreationTime":  "20261230161017.575494-000"
+                                                                         },
+                                                              "restore_service_status":  "Running",
+                                                              "restore_service_start_type":  "Manual"
+                                                          },
+                                         "create_output":  "created",
+                                         "verified_created":  true,
+                                         "note":  "Restore points are never deleted by the product; cleanup happens in the Windows System Protection dialog."
+                                     },
+                  "shadow_storage":  {
+                                         "before":  {
+                                                        "used_bytes":  0,
+                                                        "maximum_bytes":  4284229878,
+                                                        "volumes":  [
+                                                                        {
+                                                                            "volume":  "C:",
+                                                                            "on":  "C:"
+                                                                        }
+                                                                    ],
+                                                        "raw":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 1.59 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 3.99 GB (5%)"
+                                                    },
+                                         "after_change":  {
+                                                              "used_bytes":  0,
+                                                              "maximum_bytes":  8568459756,
+                                                              "volumes":  [
+                                                                              {
+                                                                                  "volume":  "C:",
+                                                                                  "on":  "C:"
+                                                                              }
+                                                                          ],
+                                                              "raw":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 1.59 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 7.98 GB (9%)"
+                                                          },
+                                         "after_rollback":  {
+                                                                "used_bytes":  0,
+                                                                "maximum_bytes":  4284229878,
+                                                                "volumes":  [
+                                                                                {
+                                                                                    "volume":  "C:",
+                                                                                    "on":  "C:"
+                                                                                }
+                                                                            ],
+                                                                "raw":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nShadow Copy Storage association\r\n   For volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{53ebea8c-a069-4a67-b3e0-ad94e7e433ee}\\\r\n   Used Shadow Copy Storage space: 1.59 MB (0%)\r\n   Allocated Shadow Copy Storage space: 320 MB (0%)\r\n   Maximum Shadow Copy Storage space: 3.99 GB (4%)"
+                                                            },
+                                         "actions":  [
+                                                         {
+                                                             "result":  {
+                                                                            "exit_code":  0,
+                                                                            "output":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nSuccessfully resized the shadow copy storage association"
+                                                                        },
+                                                             "step":  "raise the quota"
+                                                         },
+                                                         {
+                                                             "result":  {
+                                                                            "exit_code":  0,
+                                                                            "output":  "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\r\n(C) Copyright 2001-2013 Microsoft Corp.\r\n\r\nSuccessfully resized the shadow copy storage association"
+                                                                        },
+                                                             "step":  "restore the previous quota"
+                                                         }
+                                                     ],
+                                         "verified_raised":  true,
+                                         "verified_restored":  true,
+                                         "command_succeeded":  true,
+                                         "rollback_command_succeeded":  true,
+                                         "note":  "Microsoft warns that resizing shadow storage can delete existing shadow copies irreversibly."
+                                     },
+                  "recovery_partitions":  {
+                                              "partitions":  [
+
+                                                             ],
+                                              "protected_by_product":  true,
+                                              "note":  "The product only reports these partitions; it offers no delete or resize operation for them."
+                                          }
+              }
+}

@@ -1,0 +1,7 @@
+PASS live_readonly_diagnostics
+SKIPPED live_cross_volume_cleanup
+PASS live_long_path
+PASS live_gui_window
+PASS live_dpi_geometry
+PASS live_high_impact_readiness
+{"total": 6, "passed": 5, "skipped": 1, "failed": 0, "failed_cases": [], "skipped_cases": ["live_cross_volume_cleanup"]}

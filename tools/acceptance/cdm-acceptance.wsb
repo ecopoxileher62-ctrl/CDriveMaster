@@ -8,6 +8,11 @@
       <SandboxFolder>C:\cdm</SandboxFolder>
       <ReadOnly>false</ReadOnly>
     </MappedFolder>
+    <MappedFolder>
+      <HostFolder>D:\02Working software\CHATGPT\C 盘系统瘦身工具\_tools\python-portable</HostFolder>
+      <SandboxFolder>C:\py</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
   </MappedFolders>
   <LogonCommand>
     <Command>powershell.exe -ExecutionPolicy Bypass -File C:\cdm\tools\acceptance\sandbox_runner.ps1</Command>

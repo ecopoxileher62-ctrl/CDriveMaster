@@ -21,7 +21,10 @@ SCHEMA = "cdrivemaster.vss-storage-inspection.v1"
 _SIZE_PATTERN = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*(字节|bytes|B|KB|MB|GB|TB)")
 _PERCENT_PATTERN = re.compile(r"\(([0-9]+(?:\.[0-9]+)?)%\)")
 _DRIVE_PATTERN = re.compile(r"\(([A-Za-z]):\)")
-_VOLUME_HEADER = re.compile(r"^\s*(卷|Volume)\s*:", re.IGNORECASE)
+# The English output starts the block with "For volume: (C:)" while the Chinese
+# output uses "卷: (C:)", so both wordings must be recognised or the volume
+# list stays empty on an English Windows installation.
+_VOLUME_HEADER = re.compile(r"^\s*(?:For\s+)?(卷|Volume)\s*:", re.IGNORECASE)
 _USED = re.compile(r"(已用卷影副本存储空间|Used\s+Shadow\s+Copy\s+Storage\s+space)", re.IGNORECASE)
 _ALLOCATED = re.compile(r"(分配\s*的?卷影副本存储空间|Allocated\s+Shadow\s+Copy\s+Storage\s+space)", re.IGNORECASE)
 _MAXIMUM = re.compile(r"(最大卷影副本存储空间|Maximum\s+Shadow\s+Copy\s+Storage\s+space)", re.IGNORECASE)

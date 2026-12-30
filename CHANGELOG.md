@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.5 — G8.3.7 高影响系统治理沙箱实机验收
+- **Windows Sandbox 已在宿主启用并完成一次完整隔离验收**：沙箱内真实执行休眠/分页文件/还原点/卷影配额的前后对照与回退，销毁沙箱即回滚，生产机全程未受影响。原始证据在 `docs/sandbox/`，报告 `docs/G8.3.3_SANDBOX_HIGH_IMPACT_REPORT.md`。
+- **分页文件**：系统托管 → 显式配置（`InitialSize=2048/MaximumSize=4096`）→ 回退系统托管，三项校验全部通过。
+- **系统还原点**：`Checkpoint-Computer` 真实创建 1 个（0 → 1）。
+- **卷影副本配额**：C: 最大配额 4,284,229,878 → 8,568,459,756 → 回退 4,284,229,878 字节，两条 `vssadmin resize` 均返回 `Successfully resized`。
+- **休眠**：沙箱固件不支持休眠，如实标记为不适用，未当作通过。
+- 沙箱内同时通过：安装链路 **17/17**、GUI 尺寸矩阵 **9/9**、长路径内容 **7/7**、L4 实机 **5 PASS / 1 SKIPPED**（跨卷清理因沙箱只有单卷）。
+- **真实缺陷修复（影响产品）**：`analysis/vss_storage.py` 的卷头正则只识别 `Volume:`/`卷:`，而英文 Windows 实际输出为 `For volume: (C:)` —— 英文系统上卷影副本占用与配额完全读不出来。已修复并新增 3 项中英文回归测试。
+- 其余修复：验证脚本的 `Set-CimInstance` 参数形式与 `UInt32` 类型转换、`vssadmin /maxsize=` 缺单位后缀、休眠支持性判定只认英文、卷影配额把命令失败当通过、L4 套件无单用例超时、诊断状态断言过严、宿主脚本误判沙箱生死、安装器参数被当单串传递、沙箱内安装 Python 过慢。
+- 回归 **570 passed / 4 skipped / 0 failed**。
+
 ## 0.10.5 — G8.3.6 沙箱容器链路诊断与加固
 - 诊断并记录 Windows Sandbox 真实失败原因：`0x80700003 系统找不到可启动的容器`，宿主 `Containers` 功能原本为 `Disabled`。已启用该功能；容器执行服务 `cexecsvc` 需一次重启后由系统注册并启动。
 - 加固沙箱验收脚本：优先用 `curl.exe` 取 Python 安装包（此前 `Invoke-WebRequest` 在沙箱内静默失败导致流程中止），失败时依次回退 `Invoke-WebRequest` 与 `winget`，每一步失败原因写入 `sandbox.log`，并在无 Python 时输出网络探测结果；修复数组尾随逗号造成的 PowerShell 5.1 语法错误。

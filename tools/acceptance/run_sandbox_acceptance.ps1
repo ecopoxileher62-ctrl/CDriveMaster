@@ -16,13 +16,17 @@ param(
 )
 $ErrorActionPreference = "Continue"
 if (-not $Repo) {
-    $Repo = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+    # tools\acceptance -> tools -> repository root
+    $Repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 }
 $Repo = (Resolve-Path $Repo).Path
 $wsb = Join-Path $Repo "tools\acceptance\cdm-acceptance.wsb"
+if (-not (Test-Path $wsb)) {
+    throw "Sandbox configuration not found: $wsb"
+}
 $out = Join-Path $Repo "docs\sandbox"
 New-Item -ItemType Directory -Force $out | Out-Null
-$marker = Join-Path $out "state-after.json"
+$marker = Join-Path $out "summary.json"
 if (Test-Path $marker) { Remove-Item $marker -Force }
 
 $sandboxExe = "$env:SystemRoot\System32\WindowsSandbox.exe"
@@ -33,20 +37,30 @@ if (-not (Test-Path $sandboxExe)) {
 Write-Host "starting the sandbox with $wsb"
 $process = Start-Process -FilePath $sandboxExe -ArgumentList "`"$wsb`"" -PassThru
 
+function Test-SandboxRunning {
+    # The WindowsSandbox.exe launcher hands the session over to
+    # WindowsSandboxServer.exe and exits straight away, so the launcher handle
+    # alone says nothing about the session state.
+    if (Get-Process -Name "WindowsSandboxServer" -ErrorAction SilentlyContinue) { return $true }
+    if (Get-Process -Name "vmmemWindowsSandbox" -ErrorAction SilentlyContinue) { return $true }
+    return $false
+}
+
 $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
 while ((Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 20
     if (Test-Path $marker) {
         Write-Host "evidence collected in $out"
         if (-not $KeepOpen) {
-            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+            Get-Process -Name "WindowsSandbox", "WindowsSandboxServer", "vmmemWindowsSandbox" `
+                -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Write-Host "sandbox closed; every change inside it was discarded"
         }
         Get-ChildItem $out | Select-Object Name, Length | Format-Table -AutoSize
         exit 0
     }
-    if ($process.HasExited) {
-        Write-Host "the sandbox process exited before the evidence was written"
+    if (-not (Test-SandboxRunning)) {
+        Write-Host "the sandbox session ended before the evidence was written"
         exit 1
     }
     Write-Host ("waiting for the sandbox evidence... {0}" -f (Get-Date -Format "HH:mm:ss"))

@@ -1,0 +1,13 @@
+﻿{
+    "captured_at":  "2026-12-31T00:10:22",
+    "os":  "Microsoft Windows 11 企业版",
+    "os_build":  "26100",
+    "high_impact_exit_code":  0,
+    "high_impact_report":  "high-impact-live-verification.json",
+    "state_before":  "state-before.json",
+    "state_after":  "state-after.json",
+    "python_available":  false,
+    "python_suites":  [
+
+                      ]
+}

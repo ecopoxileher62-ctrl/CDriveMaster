@@ -1,0 +1,29 @@
+﻿{
+    "captured_at":  "2026-12-31T00:10:22",
+    "os":  "Microsoft Windows 11 企业版",
+    "os_build":  "26100",
+    "high_impact_exit_code":  0,
+    "high_impact_report":  "high-impact-live-verification.json",
+    "state_before":  "state-before.json",
+    "state_after":  "state-after.json",
+    "python_available":  true,
+    "python_suites":  [
+                          {
+                              "exit_code":  null,
+                              "name":  "l4_live_acceptance"
+                          },
+                          {
+                              "exit_code":  null,
+                              "name":  "windows_installer_acceptance"
+                          },
+                          {
+                              "exit_code":  null,
+                              "name":  "gui_interaction_matrix"
+                          },
+                          {
+                              "exit_code":  null,
+                              "name":  "long_path_content_verification"
+                          }
+                      ],
+    "python_has_tkinter":  false
+}

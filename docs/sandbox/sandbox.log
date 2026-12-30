@@ -1,0 +1,15 @@
+[00:10:02] sandbox acceptance started
+[00:10:03] state before captured
+[00:10:03] running the high impact governance verification inside the sandbox
+[00:10:22] high impact verification finished with exit code 0
+[00:10:22] state after captured
+[00:10:22] python: C:\py\python.exe
+[00:10:22] running l4_live_acceptance
+[00:12:20] l4_live_acceptance finished with exit code 
+[00:12:20] running windows_installer_acceptance
+[00:12:40] windows_installer_acceptance finished with exit code 
+[00:12:40] running gui_interaction_matrix
+[00:12:49] gui_interaction_matrix finished with exit code 
+[00:12:49] running long_path_content_verification
+[00:12:50] long_path_content_verification finished with exit code 
+[00:12:50] sandbox acceptance finished; evidence is in the mapped host folder

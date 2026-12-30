@@ -37,8 +37,9 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 - G8.2 已完成本机可执行的全部验收：系统级只读能力补齐（`analysis/restore_points.py`、`analysis/vss_storage.py`）并接入界面「恢复能力现状」；普通用户 + 中文用户名安装/升级/卸载全链路通过（`docs/evidence/standard-user-acceptance-2026-12-30.json`）；L4 实机 6/6、安装链路 17/17、隔离 13/13、回归 554 passed / 4 skipped。交付索引见 `docs/G8.2_DELIVERY_INDEX.md`，三份报告见 `docs/G8.2_*_REPORT.md`。
 - G8.3 最终实机验收完成：干净 clone 恢复发布包（`sha256sum -c` OK + 启动两个 EXE 13/13 + 接续自检 7/7）；真实窗口尺寸矩阵 9/9；代码签名流程自动化就绪但产物真实为 `NotSigned`（无证书、signtool 未装）。报告 `docs/G8.3_ACCEPTANCE_REPORT.md`，环境需求与一键命令 `docs/G8.3_TEST_ENVIRONMENT_REQUIREMENTS.md`。
 - G8.3.4：修复重复文件检测在超长路径下抛错的真实缺陷；长路径内容验证 7/7 PASS；新增 Hyper-V 版 Windows 10 全自动验收 harness（`tools/acceptance/windows10_vm_harness.ps1`）与 DPI 用户协助脚本。回归 563 passed / 4 skipped。
-- 未验收项需要的外部条件：Windows 10 x64 环境（ISO 需用户下载，自动化获取被微软页面 JS 与网络重定向阻断）、可创建快照的虚拟机（本机 Hyper-V Disabled，启用需重启）、代码签名证书与 Windows SDK、可切换 DPI 的实机（改缩放并重新登录后跑一条命令即可取证）。
-- G8.3 交付包已入库：安装包与便携包在 `release/0.10.5/`，附完整 SHA-256 清单，干净 clone 校验通过；`tools/acceptance/delivery_package_verification.py` 15/15 PASS。两个 EXE 已补齐 Windows 版本资源（0.10.5），构建脚本会拒绝版本不一致的打包。阶段报告 `docs/G8.3_STAGE_REPORT.md`；高影响真实变更验证脚本 `tools/acceptance/g83_high_impact_live_verification.ps1` 待带快照环境执行。
+- G8.3.7：**高影响系统治理已在 Windows Sandbox 隔离环境内真实执行并验证回退**（分页文件切换+回退、还原点创建、卷影配额 4 GB→8 GB→4 GB 全部通过；休眠因沙箱固件不支持而如实标记不适用）。沙箱销毁即回滚，生产机未受影响。证据 `docs/sandbox/`，报告 `docs/G8.3.3_SANDBOX_HIGH_IMPACT_REPORT.md`。同轮修复 10 项真实缺陷，其中 `analysis/vss_storage.py` 的英文卷头解析缺陷会影响英文系统上的卷影占用显示。回归 570 passed / 4 skipped。
+- 未验收项需要的外部条件：Windows 10 x64 环境（ISO 需用户下载，自动化获取被微软页面 JS 与网络重定向阻断）、**支持休眠与多卷的带快照 Hyper-V 客户机**（用于休眠关闭/释放与分页文件跨盘迁移）、代码签名证书与 Windows SDK、可切换 DPI 的实机（改缩放并重新登录后跑一条命令即可取证）。
+- G8.3 交付包已入库：安装包与便携包在 `release/0.10.5/`，附完整 SHA-256 清单，干净 clone 校验通过；`tools/acceptance/delivery_package_verification.py` 15/15 PASS。两个 EXE 已补齐 Windows 版本资源（0.10.5），构建脚本会拒绝版本不一致的打包。阶段报告 `docs/G8.3_STAGE_REPORT.md`；高影响真实变更验证脚本 `tools/acceptance/g83_high_impact_live_verification.ps1` 已在 Sandbox 中跑通。
 
 **注意：自动化测试属于 L2 证据，不是 Windows 实机 L4 测试。**
 
