@@ -1,0 +1,110 @@
+﻿<#
+    A short test that shows whether an installation medium can boot at all.
+
+    The full harness waits for the guest operating system, which takes far
+    longer than it takes to find out that the media never boots.  This script
+    creates the machine, starts it and then watches two things: the heartbeat
+    of the integration services, which reports that the setup environment is
+    running, and the size of the target disk, which grows once the
+    installation writes to it.
+
+    Parameters:
+      IsoPath         the installation medium, attached as a data device
+      BootVhdPath     the disk that carries the firmware programs
+      InstallVhdPath  the disk that the installation is meant for
+      VmName          the name of the virtual machine
+      Generation      1 or 2
+      WatchMinutes    how long the machine is watched
+#>
+[CmdletBinding()]
+param(
+    [string]$IsoPath = "",
+    [string]$BootVhdPath = "",
+    [string]$InstallVhdPath = "",
+    [string]$VmName = "CDM-BootProbe",
+    [ValidateSet(1, 2)][int]$Generation = 2,
+    [switch]$DisableSecureBoot,
+    [int]$WatchMinutes = 10
+)
+$ErrorActionPreference = "Continue"
+
+$work = "C:\cdmwork"
+New-Item -ItemType Directory -Force $work | Out-Null
+
+if (Get-VM -Name $VmName -ErrorAction SilentlyContinue) {
+    Stop-VM -Name $VmName -Force -ErrorAction SilentlyContinue
+    Remove-VM -Name $VmName -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 3
+}
+
+Write-Output ("creating generation " + $Generation)
+if ($Generation -eq 1) {
+    New-VM -Name $VmName -Generation 1 -MemoryStartupBytes (4096MB) -SwitchName "Default Switch" | Out-Null
+} else {
+    New-VM -Name $VmName -Generation 2 -MemoryStartupBytes (4096MB) -SwitchName "Default Switch" | Out-Null
+}
+Set-VMProcessor -VMName $VmName -Count 4
+if ($Generation -eq 2 -and $DisableSecureBoot) {
+    Set-VMFirmware -VMName $VmName -EnableSecureBoot Off -ErrorAction SilentlyContinue
+    Write-Output "secure boot is off"
+}
+
+# The target disk takes the first slot so that it is the first disk the
+# setup environment sees, and the boot disk takes the second.
+if ($InstallVhdPath) {
+    Add-VMHardDiskDrive -VMName $VmName -ControllerType SCSI -ControllerNumber 0 `
+        -ControllerLocation 0 -Path $InstallVhdPath -ErrorAction Stop | Out-Null
+    Write-Output ("target disk attached: " + $InstallVhdPath)
+}
+if ($BootVhdPath) {
+    Add-VMHardDiskDrive -VMName $VmName -ControllerType SCSI -ControllerNumber 0 `
+        -ControllerLocation 1 -Path $BootVhdPath -ErrorAction Stop | Out-Null
+    Write-Output ("boot disk attached: " + $BootVhdPath)
+}
+if ($IsoPath) {
+    Add-VMDvdDrive -VMName $VmName -ControllerNumber 0 -ControllerLocation 2 -Path $IsoPath | Out-Null
+    Write-Output "the medium is attached as a data device"
+}
+
+if ($Generation -eq 2) {
+    # The firmware has to start from the disk that carries the programs, not
+    # from the empty disk that the installation is meant for.
+    if ($BootVhdPath) {
+        $bootDrive = Get-VMHardDiskDrive -VMName $VmName | Where-Object { $_.Path -eq $BootVhdPath }
+        if ($bootDrive) {
+            Set-VMFirmware -VMName $VmName -FirstBootDevice $bootDrive -ErrorAction SilentlyContinue
+        }
+    }
+    $names = @((Get-VMFirmware -VMName $VmName).BootOrder | ForEach-Object { $_.Device })
+    Write-Output ("boot order: " + ($names -join " | "))
+}
+
+Start-VM -Name $VmName | Out-Null
+Write-Output "the machine is running"
+
+$previous = 0
+$beat = $false
+for ($i = 1; $i -le ($WatchMinutes * 2); $i++) {
+    Start-Sleep -Seconds 30
+    $state = (Get-VM -Name $VmName).State.ToString()
+    $heartbeat = (Get-VMIntegrationService -VMName $VmName -Name "Heartbeat" -ErrorAction SilentlyContinue).PrimaryStatusDescription
+    $size = 0
+    if ($InstallVhdPath -and (Test-Path $InstallVhdPath)) {
+        $size = (Get-Item $InstallVhdPath).Length
+    }
+    $delta = if ($previous -eq 0) { 0 } else { [math]::Round(($size - $previous) / 1MB, 1) }
+    Write-Output ("[{0}] state={1} heartbeat={2} target disk={3} MB (+{4} MB)" -f `
+        $i, $state, $heartbeat, [math]::Round($size / 1MB, 1), $delta)
+    $previous = $size
+    if ($heartbeat -eq "OK") {
+        Write-Output "the setup environment is running"
+        $beat = $true
+        break
+    }
+}
+
+if ($beat) {
+    Write-Output "the medium boots"
+} else {
+    Write-Output "the media did not boot"
+}
