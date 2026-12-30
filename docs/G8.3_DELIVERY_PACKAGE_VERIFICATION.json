@@ -1,0 +1,119 @@
+{
+  "generated_at": "2026-12-30T07:45:47.265069+00:00",
+  "summary": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "project version is readable",
+      "status": "PASS",
+      "detail": "0.10.5"
+    },
+    {
+      "name": "installer version matches project",
+      "status": "PASS",
+      "detail": {
+        "installer": "0.10.5",
+        "project": "0.10.5"
+      }
+    },
+    {
+      "name": "release directory exists for the current version",
+      "status": "PASS",
+      "detail": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\release\\0.10.5"
+    },
+    {
+      "name": "SHA-256 manifest exists",
+      "status": "PASS",
+      "detail": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\release\\0.10.5\\SHA256SUMS.txt"
+    },
+    {
+      "name": "manifest holds full length digests",
+      "status": "PASS",
+      "detail": {
+        "CDriveMaster-0.10.5-Windows-x64-Setup.exe": "0d6ed1a40016d1ce23dc78b245899fabf14ee56a7058d8188d761ad40bbd9246",
+        "CDriveMaster-0.10.5-Windows-x64-Portable.zip": "100bb86e28a9622342a91babe6bb4aee981bc3f7338b630a5a520d61d4d78816"
+      }
+    },
+    {
+      "name": "release contains an installer and a portable archive",
+      "status": "PASS",
+      "detail": [
+        "CDriveMaster-0.10.5-Windows-x64-Portable.zip",
+        "CDriveMaster-0.10.5-Windows-x64-Setup.exe"
+      ]
+    },
+    {
+      "name": "artifact matches manifest: CDriveMaster-0.10.5-Windows-x64-Portable.zip",
+      "status": "PASS",
+      "detail": {
+        "expected": "100bb86e28a9622342a91babe6bb4aee981bc3f7338b630a5a520d61d4d78816",
+        "actual": "100bb86e28a9622342a91babe6bb4aee981bc3f7338b630a5a520d61d4d78816",
+        "size_bytes": 23257939
+      }
+    },
+    {
+      "name": "artifact name carries the current version: CDriveMaster-0.10.5-Windows-x64-Portable.zip",
+      "status": "PASS",
+      "detail": {
+        "expected_version": "0.10.5"
+      }
+    },
+    {
+      "name": "artifact matches manifest: CDriveMaster-0.10.5-Windows-x64-Setup.exe",
+      "status": "PASS",
+      "detail": {
+        "expected": "0d6ed1a40016d1ce23dc78b245899fabf14ee56a7058d8188d761ad40bbd9246",
+        "actual": "0d6ed1a40016d1ce23dc78b245899fabf14ee56a7058d8188d761ad40bbd9246",
+        "size_bytes": 18871314
+      }
+    },
+    {
+      "name": "artifact name carries the current version: CDriveMaster-0.10.5-Windows-x64-Setup.exe",
+      "status": "PASS",
+      "detail": {
+        "expected_version": "0.10.5"
+      }
+    },
+    {
+      "name": "portable archive integrity",
+      "status": "PASS",
+      "detail": {
+        "first_bad_entry": null
+      }
+    },
+    {
+      "name": "portable archive contains both executables",
+      "status": "PASS",
+      "detail": {
+        "entries": 1909
+      }
+    },
+    {
+      "name": "executable version resource matches the project version",
+      "status": "PASS",
+      "detail": {
+        "resource": "0.10.5.0",
+        "project": "0.10.5"
+      }
+    },
+    {
+      "name": "installer is a Windows executable",
+      "status": "PASS",
+      "detail": {
+        "header": "MZ"
+      }
+    },
+    {
+      "name": "source tree imports from this clone",
+      "status": "PASS",
+      "detail": {
+        "stderr": ""
+      }
+    }
+  ],
+  "version": "0.10.5",
+  "release_dir": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\release\\0.10.5"
+}

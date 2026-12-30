@@ -40,6 +40,17 @@ if (-not $PythonExe) { throw "Python 3.11+ x64 is required, with working Tkinter
 $Version = (& $PythonExe -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])").Trim()
 if (-not $Version) { throw "Unable to read project version from pyproject.toml." }
 
+# The Windows version resource must agree with the project version, otherwise the
+# shipped executables would advertise a different version than the installer.
+foreach ($VersionFile in @("version_info.txt", "version_info_cleanupcenter.txt")) {
+    $ResourcePath = Join-Path $ProjectRoot "packaging\windows\$VersionFile"
+    if (-not (Test-Path $ResourcePath)) { throw "Missing Windows version resource: $ResourcePath" }
+    $ResourceText = Get-Content -Raw $ResourcePath
+    if ($ResourceText -notmatch "StringStruct\('FileVersion', '$Version'\)") {
+        throw "Windows version resource $VersionFile does not declare FileVersion $Version. Update it before packaging."
+    }
+}
+
 $Venv = Join-Path $ProjectRoot ".venv-build"
 $VenvPython = Join-Path $Venv "Scripts\python.exe"
 if (-not (Test-Path $VenvPython)) {

@@ -47,6 +47,34 @@ class WindowsReleasePackagingTests(unittest.TestCase):
             spec = (ROOT / "packaging/windows" / spec_name).read_text(encoding="utf-8")
             self.assertIn("cdm_windows.manifest", spec)
 
+    def test_executables_carry_a_version_resource(self):
+        project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        version = re.search(r'^version = "([^"]+)"$', project, re.M).group(1)
+        for spec_name, resource_name in (
+            ("CDriveMaster.spec", "version_info.txt"),
+            ("CDriveMaster-CleanupCenter.spec", "version_info_cleanupcenter.txt"),
+        ):
+            spec = (ROOT / "packaging/windows" / spec_name).read_text(encoding="utf-8")
+            self.assertIn(resource_name, spec)
+            resource = (ROOT / "packaging/windows" / resource_name).read_text(encoding="utf-8")
+            self.assertIn(f"StringStruct('FileVersion', '{version}')", resource)
+            self.assertIn(f"StringStruct('ProductVersion', '{version}')", resource)
+
+    def test_release_artifacts_are_published_with_full_digests(self):
+        project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        version = re.search(r'^version = "([^"]+)"$', project, re.M).group(1)
+        release_dir = ROOT / "release" / version
+        self.assertTrue(release_dir.is_dir(), "release artifacts must be published in the repository")
+        manifest = (release_dir / "SHA256SUMS.txt").read_text(encoding="utf-8")
+        digests = re.findall(r"([0-9a-f]{64})\s+\*?(\S+)", manifest)
+        self.assertTrue(digests)
+        names = {Path(name).name for _, name in digests}
+        self.assertIn(f"CDriveMaster-{version}-Windows-x64-Setup.exe", names)
+        self.assertIn(f"CDriveMaster-{version}-Windows-x64-Portable.zip", names)
+        for digest, name in digests:
+            self.assertEqual(len(digest), 64)
+            self.assertTrue((release_dir / Path(name).name).is_file(), name)
+
     def test_manual_acceptance_checklist_exists(self):
         checklist = ROOT / "docs/G8.0.5_WINDOWS_ACCEPTANCE.md"
         self.assertTrue(checklist.is_file())

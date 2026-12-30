@@ -364,6 +364,7 @@ class CDriveMasterApp:
 
         # Four task-oriented work areas replace the previous flat wall of tabs.
         notebook = ttk.Notebook(outer)
+        self.notebook = notebook
         notebook.pack(fill="both", expand=True)
         health_area = ttk.Frame(notebook, padding=6)
         slimming_area = ttk.Frame(notebook, padding=6)
