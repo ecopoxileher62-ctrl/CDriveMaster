@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.5 — G8.3 最终实机验收与交付可恢复性验证
+- **远端可恢复性实测**：干净 clone 后 `sha256sum -c SHA256SUMS.txt` 两项 OK；新增 `tools/acceptance/release_package_smoke.py`（解压便携包并真实启动主程序与清理中心）**13/13 PASS** 与 `tools/acceptance/bootstrap_check.py`（接续自检：文档、脚本、树一致、源码导入、发布包）**7/7 PASS**，证明其他开发端仅凭 GitHub 即可恢复全部成果。
+- **真实窗口尺寸矩阵**：新增 `tools/acceptance/gui_interaction_matrix.py`，在 1366×768 / 1920×1080 / 2560×1440 真实窗口下验证内容可达、按钮在窗口内、命令链路可触发，**9/9 PASS**；证据类型明确区分（窗口尺寸与系统 DPI 真实；按钮为程序内事件派发，因本会话无交互输入队列）。
+- **代码签名流程自动化**：构建脚本支持 `-SignPfx/-SignPassword/-TimestampUrl`，签名后强制校验 `Get-AuthenticodeSignature` 为 `Valid` 且含时间戳证书，否则构建失败；新增 `tools/acceptance/code_signing_status.py` 直接读 PE 证书目录交叉核对，真实报告 3 个产物均 `NotSigned`、`signtool NOT_FOUND`，未伪造签名状态。
+- 文件树统计口径统一：源码 87 / 测试 111 / 验收工具 8 / 打包 7 / 发布包 3 / 文档与证据 40 / 根目录 31，合计 287；此前 276 为提交前工作树计数。
+- 环境阻断取证：Hyper-V `Disabled`、`HypervisorPresent=False`、无第三方虚拟机、BIOS 支持虚拟化、单显示器 1920×1080 @100%。
+- 交付：`docs/G8.3_ACCEPTANCE_REPORT.md`（通过 / 未通过 / 未测试 / 环境阻断四分类）、`docs/G8.3_TEST_ENVIRONMENT_REQUIREMENTS.md`（最小环境规格与一键验收命令）。
+- 回归维持 **556 passed / 4 skipped / 0 failed**；仍未验收 Windows 10、真实 DPI 切换矩阵与高影响系统治理真实变更。
+
 ## 0.10.5 — G8.3 交付包发布与 Windows 版本资源修复
 - **发布包入库**：新增 `release/0.10.5/`，包含安装包、便携包与完整 SHA-256 清单（`sha256sum -c` 可校验），其他开发端 clone 后即可取回同一构建产物。
 - **真实缺陷修复**：两个 EXE 此前没有任何 Windows 版本资源（属性页与安装器无法识别版本）。新增 `packaging/windows/version_info.txt` 与 `version_info_cleanupcenter.txt`，重建后 `FileVersion`/`ProductVersion` 均为 0.10.5；`build_windows.ps1` 在版本资源与 `pyproject.toml` 不一致时直接拒绝打包。

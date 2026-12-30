@@ -1,0 +1,629 @@
+{
+  "generated_at": "2026-12-30T08:14:34.665153+00:00",
+  "evidence_type": "real window sizes on the live machine with the real system DPI; button presses are dispatched inside Tk because this session has no interactive input queue",
+  "system_dpi": {
+    "applied_dpi": 96,
+    "scale_percent": 100
+  },
+  "summary": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "1366x768: content stays reachable through the scroll container",
+      "status": "PASS",
+      "detail": {
+        "window": {
+          "width": 1455,
+          "height": 940
+        },
+        "content_requested": {
+          "width": 1407,
+          "height": 1431
+        },
+        "scrollregion": {
+          "width": 1438.0,
+          "height": 1431.0
+        },
+        "vertical_scroll_needed": true,
+        "horizontal_scroll_needed": false,
+        "content_fully_reachable": true,
+        "buttons_visible": 7,
+        "buttons_inside_window": 7,
+        "buttons": [
+          {
+            "text": "导出一键瘦身计划",
+            "x": 1290,
+            "y": 444,
+            "width": 106,
+            "height": 27,
+            "inside_window": true
+          },
+          {
+            "text": "对比空间变化",
+            "x": 688,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "记录空间基线",
+            "x": 556,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "导出分析报告",
+            "x": 424,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "打开分析报告",
+            "x": 292,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "安全瘦身中心",
+            "x": 152,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "一键全面分析",
+            "x": 20,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          }
+        ],
+        "click_results": [
+          {
+            "button": "安全瘦身中心",
+            "clicked": true,
+            "command_executed": true,
+            "windows_opened": 1,
+            "focus_after_click": "TButton",
+            "status_text": "就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1366x768: every visible button sits inside the window",
+      "status": "PASS",
+      "detail": {
+        "visible": 7,
+        "inside": 7
+      }
+    },
+    {
+      "name": "1366x768: a dispatched button press runs the command",
+      "status": "PASS",
+      "detail": [
+        {
+          "button": "安全瘦身中心",
+          "clicked": true,
+          "command_executed": true,
+          "windows_opened": 1,
+          "focus_after_click": "TButton",
+          "status_text": "就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+        }
+      ]
+    },
+    {
+      "name": "1920x1080: content stays reachable through the scroll container",
+      "status": "PASS",
+      "detail": {
+        "window": {
+          "width": 1455,
+          "height": 940
+        },
+        "content_requested": {
+          "width": 1407,
+          "height": 1431
+        },
+        "scrollregion": {
+          "width": 1438.0,
+          "height": 1431.0
+        },
+        "vertical_scroll_needed": true,
+        "horizontal_scroll_needed": false,
+        "content_fully_reachable": true,
+        "buttons_visible": 7,
+        "buttons_inside_window": 7,
+        "buttons": [
+          {
+            "text": "导出一键瘦身计划",
+            "x": 1290,
+            "y": 444,
+            "width": 106,
+            "height": 27,
+            "inside_window": true
+          },
+          {
+            "text": "对比空间变化",
+            "x": 688,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "记录空间基线",
+            "x": 556,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "导出分析报告",
+            "x": 424,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "打开分析报告",
+            "x": 292,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "安全瘦身中心",
+            "x": 152,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "一键全面分析",
+            "x": 20,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          }
+        ],
+        "click_results": [
+          {
+            "button": "安全瘦身中心",
+            "clicked": true,
+            "command_executed": true,
+            "windows_opened": 1,
+            "focus_after_click": null,
+            "status_text": "就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920x1080: every visible button sits inside the window",
+      "status": "PASS",
+      "detail": {
+        "visible": 7,
+        "inside": 7
+      }
+    },
+    {
+      "name": "1920x1080: a dispatched button press runs the command",
+      "status": "PASS",
+      "detail": [
+        {
+          "button": "安全瘦身中心",
+          "clicked": true,
+          "command_executed": true,
+          "windows_opened": 1,
+          "focus_after_click": null,
+          "status_text": "就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+        }
+      ]
+    },
+    {
+      "name": "2560x1440: content stays reachable through the scroll container",
+      "status": "PASS",
+      "detail": {
+        "window": {
+          "width": 1455,
+          "height": 940
+        },
+        "content_requested": {
+          "width": 1407,
+          "height": 1431
+        },
+        "scrollregion": {
+          "width": 1438.0,
+          "height": 1431.0
+        },
+        "vertical_scroll_needed": true,
+        "horizontal_scroll_needed": false,
+        "content_fully_reachable": true,
+        "buttons_visible": 7,
+        "buttons_inside_window": 7,
+        "buttons": [
+          {
+            "text": "导出一键瘦身计划",
+            "x": 1290,
+            "y": 444,
+            "width": 106,
+            "height": 27,
+            "inside_window": true
+          },
+          {
+            "text": "对比空间变化",
+            "x": 688,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "记录空间基线",
+            "x": 556,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "导出分析报告",
+            "x": 424,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "打开分析报告",
+            "x": 292,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "安全瘦身中心",
+            "x": 152,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          },
+          {
+            "text": "一键全面分析",
+            "x": 20,
+            "y": 128,
+            "width": 124,
+            "height": 45,
+            "inside_window": true
+          }
+        ],
+        "click_results": [
+          {
+            "button": "安全瘦身中心",
+            "clicked": true,
+            "command_executed": true,
+            "windows_opened": 1,
+            "focus_after_click": null,
+            "status_text": "就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2560x1440: every visible button sits inside the window",
+      "status": "PASS",
+      "detail": {
+        "visible": 7,
+        "inside": 7
+      }
+    },
+    {
+      "name": "2560x1440: a dispatched button press runs the command",
+      "status": "PASS",
+      "detail": [
+        {
+          "button": "安全瘦身中心",
+          "clicked": true,
+          "command_executed": true,
+          "windows_opened": 1,
+          "focus_after_click": null,
+          "status_text": "就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "requested_size": [
+        1366,
+        768
+      ],
+      "window": {
+        "width": 1455,
+        "height": 940
+      },
+      "content_requested": {
+        "width": 1407,
+        "height": 1431
+      },
+      "scrollregion": {
+        "width": 1438.0,
+        "height": 1431.0
+      },
+      "vertical_scroll_needed": true,
+      "horizontal_scroll_needed": false,
+      "content_fully_reachable": true,
+      "buttons_visible": 7,
+      "buttons_inside_window": 7,
+      "buttons": [
+        {
+          "text": "导出一键瘦身计划",
+          "x": 1290,
+          "y": 444,
+          "width": 106,
+          "height": 27,
+          "inside_window": true
+        },
+        {
+          "text": "对比空间变化",
+          "x": 688,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "记录空间基线",
+          "x": 556,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "导出分析报告",
+          "x": 424,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "打开分析报告",
+          "x": 292,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "安全瘦身中心",
+          "x": 152,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "一键全面分析",
+          "x": 20,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        }
+      ],
+      "click_results": [
+        {
+          "button": "安全瘦身中心",
+          "clicked": true,
+          "command_executed": true,
+          "windows_opened": 1,
+          "focus_after_click": "TButton",
+          "status_text": "就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+        }
+      ]
+    },
+    {
+      "requested_size": [
+        1920,
+        1080
+      ],
+      "window": {
+        "width": 1455,
+        "height": 940
+      },
+      "content_requested": {
+        "width": 1407,
+        "height": 1431
+      },
+      "scrollregion": {
+        "width": 1438.0,
+        "height": 1431.0
+      },
+      "vertical_scroll_needed": true,
+      "horizontal_scroll_needed": false,
+      "content_fully_reachable": true,
+      "buttons_visible": 7,
+      "buttons_inside_window": 7,
+      "buttons": [
+        {
+          "text": "导出一键瘦身计划",
+          "x": 1290,
+          "y": 444,
+          "width": 106,
+          "height": 27,
+          "inside_window": true
+        },
+        {
+          "text": "对比空间变化",
+          "x": 688,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "记录空间基线",
+          "x": 556,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "导出分析报告",
+          "x": 424,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "打开分析报告",
+          "x": 292,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "安全瘦身中心",
+          "x": 152,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "一键全面分析",
+          "x": 20,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        }
+      ],
+      "click_results": [
+        {
+          "button": "安全瘦身中心",
+          "clicked": true,
+          "command_executed": true,
+          "windows_opened": 1,
+          "focus_after_click": null,
+          "status_text": "就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+        }
+      ]
+    },
+    {
+      "requested_size": [
+        2560,
+        1440
+      ],
+      "window": {
+        "width": 1455,
+        "height": 940
+      },
+      "content_requested": {
+        "width": 1407,
+        "height": 1431
+      },
+      "scrollregion": {
+        "width": 1438.0,
+        "height": 1431.0
+      },
+      "vertical_scroll_needed": true,
+      "horizontal_scroll_needed": false,
+      "content_fully_reachable": true,
+      "buttons_visible": 7,
+      "buttons_inside_window": 7,
+      "buttons": [
+        {
+          "text": "导出一键瘦身计划",
+          "x": 1290,
+          "y": 444,
+          "width": 106,
+          "height": 27,
+          "inside_window": true
+        },
+        {
+          "text": "对比空间变化",
+          "x": 688,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "记录空间基线",
+          "x": 556,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "导出分析报告",
+          "x": 424,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "打开分析报告",
+          "x": 292,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "安全瘦身中心",
+          "x": 152,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        },
+        {
+          "text": "一键全面分析",
+          "x": 20,
+          "y": 128,
+          "width": 124,
+          "height": 45,
+          "inside_window": true
+        }
+      ],
+      "click_results": [
+        {
+          "button": "安全瘦身中心",
+          "clicked": true,
+          "command_executed": true,
+          "windows_opened": 1,
+          "focus_after_click": null,
+          "status_text": "就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+        }
+      ]
+    }
+  ]
+}

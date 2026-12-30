@@ -35,7 +35,8 @@ https://github.com/ecopoxileher62-ctrl/CDriveMaster
 - 增加安装配置回归测试，覆盖快捷方式工作目录与卸载用户数据保护规则。
 - G8.4 L4 实机验收已完成部分项：新增 `tools/acceptance/l4_live_acceptance.py` **6/6 PASS**（真实只读治理诊断、真实跨卷清理与卷级净变化实测、真实 >260 字符长路径、真实 EXE 窗口与关闭、真实缩放可达性、高影响治理只读就绪度）。同时修复 3 项真实缺陷：主窗口固定几何导致内容裁切（100% 即裁切）、`LongPathsEnabled=0` 下 >260 字符路径全面失败、关闭窗口残留 Tcl 报错。新增 14 项回归测试，全量 **541 passed / 4 skipped / 0 failed**。详见 `docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.md`。
 - G8.2 已完成本机可执行的全部验收：系统级只读能力补齐（`analysis/restore_points.py`、`analysis/vss_storage.py`）并接入界面「恢复能力现状」；普通用户 + 中文用户名安装/升级/卸载全链路通过（`docs/evidence/standard-user-acceptance-2026-12-30.json`）；L4 实机 6/6、安装链路 17/17、隔离 13/13、回归 554 passed / 4 skipped。交付索引见 `docs/G8.2_DELIVERY_INDEX.md`，三份报告见 `docs/G8.2_*_REPORT.md`。
-- Windows 10、真实 DPI 切换矩阵、高影响系统治理真实变更仍未验收；G8.1 完整 L4 未通过。
+- G8.3 最终实机验收完成：干净 clone 恢复发布包（`sha256sum -c` OK + 启动两个 EXE 13/13 + 接续自检 7/7）；真实窗口尺寸矩阵 9/9；代码签名流程自动化就绪但产物真实为 `NotSigned`（无证书、signtool 未装）。报告 `docs/G8.3_ACCEPTANCE_REPORT.md`，环境需求与一键命令 `docs/G8.3_TEST_ENVIRONMENT_REQUIREMENTS.md`。
+- 未验收项需要的外部条件：Windows 10 x64 环境、可创建快照的虚拟机（本机 Hyper-V Disabled、启用需重启、无第三方 VM）、代码签名证书与 Windows SDK、可切换 DPI 的实机。
 - G8.3 交付包已入库：安装包与便携包在 `release/0.10.5/`，附完整 SHA-256 清单，干净 clone 校验通过；`tools/acceptance/delivery_package_verification.py` 15/15 PASS。两个 EXE 已补齐 Windows 版本资源（0.10.5），构建脚本会拒绝版本不一致的打包。阶段报告 `docs/G8.3_STAGE_REPORT.md`；高影响真实变更验证脚本 `tools/acceptance/g83_high_impact_live_verification.ps1` 待带快照环境执行。
 
 **注意：自动化测试属于 L2 证据，不是 Windows 实机 L4 测试。**

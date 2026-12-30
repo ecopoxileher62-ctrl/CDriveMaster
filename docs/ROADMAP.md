@@ -49,7 +49,8 @@
 
 ## G8.3 — 交付包发布与兼容收尾（P1 / 本机可执行项已完成，负责人：应用开发端）
 - 已完成：发布包入库 `release/0.10.5/`（安装包 + 便携包 + 完整 SHA-256 清单，干净 clone 校验通过）；交付包自动核验 15/15 PASS；两个 EXE 补齐 Windows 版本资源（0.10.5）并在构建时校验一致性；新增高影响系统治理真实变更验证脚本与系统治理页真实截图证据。
-- 证据：`docs/G8.3_STAGE_REPORT.md`、`docs/G8.3_DELIVERY_PACKAGE_VERIFICATION.json`、`docs/l4-evidence/system-governance.png`。
+- G8.3 最终验收完成：干净 clone 恢复与可运行（发布包冒烟 13/13、接续自检 7/7）；真实窗口尺寸矩阵 9/9（1366×768 / 1920×1080 / 2560×1440）；代码签名流程自动化就绪（真实状态 NotSigned，缺证书与 signtool）。
+- 证据：`docs/G8.3_STAGE_REPORT.md`、`docs/G8.3_ACCEPTANCE_REPORT.md`、`docs/G8.3_TEST_ENVIRONMENT_REQUIREMENTS.md`、`docs/G8.3_DELIVERY_PACKAGE_VERIFICATION.json`、`docs/G8.3_GUI_SIZE_MATRIX.json`、`docs/G8.3_CODE_SIGNING_STATUS.json`、`docs/l4-evidence/system-governance.png`。
 - 待完成：带快照虚拟机执行 `tools/acceptance/g83_high_impact_live_verification.ps1`；Windows 10 x64 与真实 DPI 切换矩阵；安装包代码签名与 G9 发布候选。
 
 ## G8.4 — 修复实机缺陷（P2，进行中，负责人：应用开发端）

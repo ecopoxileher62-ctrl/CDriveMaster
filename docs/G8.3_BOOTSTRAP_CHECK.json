@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-12-30T08:19:41.026331+00:00",
+  "summary": {
+    "total": 7,
+    "passed": 6,
+    "failed": 1
+  },
+  "checks": [
+    {
+      "name": "project version readable",
+      "status": "PASS",
+      "detail": "0.10.5"
+    },
+    {
+      "name": "handoff documents present",
+      "status": "PASS",
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "acceptance harnesses present",
+      "status": "PASS",
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "local tree matches origin/main",
+      "status": "FAIL",
+      "detail": "FileNotFoundError(2, '系统找不到指定的文件。', None, 2, None)"
+    },
+    {
+      "name": "release artifacts present",
+      "status": "PASS",
+      "detail": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\release\\0.10.5"
+    },
+    {
+      "name": "release contains installer, archive and manifest",
+      "status": "PASS",
+      "detail": [
+        "CDriveMaster-0.10.5-Windows-x64-Portable.zip",
+        "CDriveMaster-0.10.5-Windows-x64-Setup.exe",
+        "SHA256SUMS.txt"
+      ]
+    },
+    {
+      "name": "core modules import from this clone",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

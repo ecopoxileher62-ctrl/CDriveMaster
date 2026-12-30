@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-30T08:16:10.158992+00:00",
+  "version": "0.10.5",
+  "toolchain": {
+    "signtool": "NOT_FOUND",
+    "ready": false,
+    "note": "A signed build needs a code signing certificate (PFX) with a public trust chain."
+  },
+  "artifacts": [
+    {
+      "status": "NotSigned",
+      "status_message": "No Authenticode certificate table",
+      "certificate_size": 0,
+      "authenticode_status": "NotSigned",
+      "subject": null,
+      "not_after": null,
+      "timestamp_subject": null,
+      "path": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\release\\0.10.5\\CDriveMaster-0.10.5-Windows-x64-Setup.exe",
+      "size_bytes": 18871314,
+      "sha256": "0d6ed1a40016d1ce23dc78b245899fabf14ee56a7058d8188d761ad40bbd9246"
+    },
+    {
+      "status": "NotSigned",
+      "status_message": "No Authenticode certificate table",
+      "certificate_size": 0,
+      "authenticode_status": "NotSigned",
+      "subject": null,
+      "not_after": null,
+      "timestamp_subject": null,
+      "path": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\dist\\CDriveMaster\\CDriveMaster.exe",
+      "size_bytes": 2523827,
+      "sha256": "94824542339725483259a05bc545b495468031fcd0093de18a3afffd78c43830"
+    },
+    {
+      "status": "NotSigned",
+      "status_message": "No Authenticode certificate table",
+      "certificate_size": 0,
+      "authenticode_status": "NotSigned",
+      "subject": null,
+      "not_after": null,
+      "timestamp_subject": null,
+      "path": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\dist\\CDriveMaster-CleanupCenter\\CDriveMaster-CleanupCenter.exe",
+      "size_bytes": 2524344,
+      "sha256": "d26b7b8ef0cc662cdd7987c6027c0bcd7562ffdf21d862152a43f36ceeaca4e4"
+    }
+  ],
+  "signed_count": 0,
+  "all_signed": false,
+  "release_ready": false,
+  "notice": "Artifacts are unsigned. The build script supports -SignPfx to sign and verify them, but a certificate must be supplied; unsigned status is reported as is."
+}

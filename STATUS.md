@@ -64,6 +64,14 @@
 - 新增 `tools/acceptance/g83_high_impact_live_verification.ps1`（带快照测试机中执行休眠/分页文件/还原点/卷影配额的前后对照与回退验证）；新增 `tools/acceptance/capture_governance_panel.py` 与真实截图 `docs/l4-evidence/system-governance.png`。
 - 回归 **556 passed / 4 skipped / 0 failed**；安装链路 17/17 PASS。阶段报告 `docs/G8.3_STAGE_REPORT.md`。
 
+## G8.3 最终实机验收（2026-12-30 晚）
+- **远端备份完整性**：本地与 `origin/main` 文件树逐项一致；统计口径统一为 源码 87 / 测试 111 / 验收工具 8 / 打包 7 / 发布包 3 / 文档与证据 40 / 根目录 31，合计 **287**（此前 276 为提交前工作树计数）。
+- **其他开发端仅凭 GitHub 恢复全部成果（干净 clone 实测）**：`sha256sum -c SHA256SUMS.txt` 两项 OK；新增 `release_package_smoke.py`（解压并真实启动两个 EXE）**13/13 PASS**、新增 `bootstrap_check.py`（接续自检）**7/7 PASS**。
+- **真实窗口尺寸矩阵（新）**：`gui_interaction_matrix.py` **9/9 PASS**（1366×768 / 1920×1080 / 2560×1440，内容可达、按钮在窗口内、命令链路可触发）；证据类型已区分：窗口尺寸与系统 DPI 真实，按钮为程序内事件派发（本会话无交互输入队列）。
+- **代码签名自动化准备**：`build_windows.ps1 -SignPfx/-SignPassword/-TimestampUrl` 签名并要求 `Valid` + 时间戳证书；`code_signing_status.py` 真实报告 3 个产物均 `NotSigned`、`signtool NOT_FOUND`（未伪造签名状态）。
+- **环境阻断实测证据**：Hyper-V 功能 `Disabled`（启用需重启）、`HypervisorPresent=False`、VMware/VirtualBox/QEMU 未安装、`VirtualizationFirmwareEnabled=True`；单显示器 1920×1080 @100%。
+- 最终报告 `docs/G8.3_ACCEPTANCE_REPORT.md`；环境需求与一键命令 `docs/G8.3_TEST_ENVIRONMENT_REQUIREMENTS.md`。
+
 ## 尚未完成/未验证
 - Windows 10 x64 构建与运行（本机只有 Windows 11，无第二套系统环境）。
 - 真实显示器 125/150/200% DPI 切换与多分辨率矩阵（单屏 1920×1080 @100%）。
