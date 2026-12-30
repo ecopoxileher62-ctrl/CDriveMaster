@@ -112,8 +112,16 @@
 - 沙箱内（Win11 企业版 26100）：安装链路 **17/17**、GUI 尺寸矩阵 **9/9**、长路径 **7/7**、DPI 布局 **8/8**、标签页裁切 **4/4**、L4 **5 PASS / 1 SKIPPED**；高影响治理的分页文件、还原点、卷影配额三项真实变更并回退通过；签名信任链三个产物全部 Valid。
 - 回归 **570 passed / 4 skipped / 0 failed**。阶段报告 `docs/G8.4_STAGE_REPORT.md`。
 
+## G8.5 Windows 10 介质引导诊断与 guest harness 修复（2026-12-31）
+- **Win10 介质引导的根因已定位并逐层排除**：镜像带完整 EFI 程序，但**没有任何可供固件使用的引导记录**（ISO 9660 的 Boot Record 的 catalog 指针为 0，UDF 无 El Torito Boot Record，全盘无 `BOOT2` 标识）。Gen1 与 Gen2 实测均不引导，磁盘无写入、心跳不出现。
+- **虚拟磁盘引导路线被证明原理上不成立**：微软的 `\EFI\BOOT\BOOTX64.EFI` 实为 `cdboot.efi`（"cd boot"）的封装，只把介质当作光盘处理。相关脚本已删除，不留误导。
+- **自建 UEFI 引导介质**：`tools/acceptance/build_uefi_media.py` 用微软自己的 `efisys.bin` 引导镜像，配合 ISO 9660 + Joliet + UDF 三棵树，并按 ISO 9660 / El Torito / UEFI 三份规范补齐两处库不写的内容（boot catalog 指针与 `0x55AA` 签名；EFI 媒体类型 239 与平台 id 239）。检测器读出 `UEFI: media type 239, 2880 sectors, load rba 338`（2880 × 512 = 1.44 MB，正是 `efisys.bin` 大小）。
+- **harness 的 8 处真实缺陷全部修复**：答案文件名为 `unattend.xml`（Setup 只认 `autounattend.xml`）、应答介质在启动之后才挂载、分区写成 64 MB（Size 单位是 MB）、编造的 ProductKey、依赖仓库中不存在的解释器导致六个套件静默跳过、并发运行互抢磁盘、用集成服务心跳判定"安装完成"、安装目标分区靠猜。新增 `package_guest_python.ps1`（含 tkinter）、`harness.lock` 互斥锁，并把安装目标改为独立单分区磁盘（`DiskID 0 / PartitionID 1`）。
+- **Win10 实机验收仍未完成**：结构合规的自建介质在 Hyper-V UEFI 下仍不引导，五次尝试（Gen1、Gen2、VHD 引导、DVD 引导、带 UDF 的 DVD 引导）全部失败，已排除 EFI 程序缺失、引导顺序错误、Secure Boot 拦截、路径多一层目录、El Torito 记录缺失等原因。阻断点收敛为 **Hyper-V UEFI 与微软 El Torito 引导件的兼容性**，需一份本身带完整 UEFI 引导记录的官方介质或可安装宿主的实体机。诊断链与实测记录见 `docs/G8.5_WIN10_MEDIA_AND_HARNESS_REPORT.md`。
+- 回归 **593 passed / 4 skipped / 0 failed**（新增 23 项契约测试）。
+
 ## 尚未完成/未验证
-- Windows 10 x64 实机运行：镜像无 UEFI 引导记录，Gen2 客户机无法从它启动；Gen1 需要固件层虚拟化（本机 `VirtualizationFirmwareEnabled=False`）；补 El Torito 需要 Windows SDK 的 `oscdimg.exe`，ADK 静默安装返回 ExitCode=1001 未完成。
+- Windows 10 x64 实机运行：镜像无 UEFI 引导记录；已按 ISO 9660 / El Torito / UEFI 规范自建合规介质，Hyper-V UEFI 仍不引导，阻断点为 Hyper-V UEFI 与微软引导件的兼容性，需官方可引导介质或实体机。详见 `docs/G8.5_WIN10_MEDIA_AND_HARNESS_REPORT.md`。
 - 真实 125/150/200% DPI：显示驱动不暴露缩放接口，注册表方案被 Windows 11 忽略，需显示缩放可编程的机器。
 - 高影响治理中的**休眠关闭/释放**与**分页文件跨盘迁移**：沙箱固件不支持休眠且只有 C: 一个卷。
 - 普通用户下的系统级写入功能（需管理员权限，属产品定位待定项）。

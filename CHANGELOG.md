@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.5 — G8.5 Win10 介质引导诊断与 guest harness 修复
+- **Win10 介质无法引导的根因已定位**：镜像带完整 EFI 程序，但没有任何可供固件使用的引导记录（ISO 9660 Boot Record 的 catalog 指针为 0，UDF 无 El Torito Boot Record，全盘无 `BOOT2` 标识）。Gen1/Gen2 实测均不引导。新增 `tools/acceptance/inspect_iso_boot.py` 读出介质的 El Torito 与 UDF 引导结构并给出判定。
+- **虚拟磁盘引导路线被证明原理上不成立**：微软的 `\EFI\BOOT\BOOTX64.EFI` 是 `cdboot.efi`（"cd boot"）的封装，只把介质当作光盘；相关脚本已删除。
+- **自建 UEFI 引导介质**：新增 `tools/acceptance/build_uefi_media.py`，用微软自己的 `efisys.bin` 引导镜像，写 ISO 9660 + Joliet + UDF 三棵树，并补齐库不写的两处规范内容（boot catalog 指针与 `0x55AA` 签名；EFI 媒体类型与平台 id 均为 239）。
+- **harness 的 8 处真实缺陷全部修复**：应答文件名（Setup 只认 `autounattend.xml`）、应答介质挂载时机、分区 Size 单位、编造的 ProductKey、不存在的 guest 解释器导致套件静默跳过、并发互抢磁盘、心跳误当"安装完成"、安装目标分区靠猜。新增 `package_guest_python.ps1` 与 `harness.lock` 互斥锁，安装目标改为独立单分区磁盘。
+- **Win10 实机验收仍未完成**：合规的自建介质在 Hyper-V UEFI 下仍不引导，五种尝试全部失败并逐项排除了 EFI 程序缺失、引导顺序、Secure Boot、路径层级、El Torito 记录等原因；阻断点为 Hyper-V UEFI 与微软 El Torito 引导件的兼容性，需官方可引导介质或可安装宿主的实体机。诊断链见 `docs/G8.5_WIN10_MEDIA_AND_HARNESS_REPORT.md`。
+- 回归 **593 passed / 4 skipped / 0 failed**，新增 23 项契约测试。
+
 ## 0.10.5 — G8.4 签名链路跑通、DPI 实测与 Windows 10 环境
 - **代码签名链路完整跑通**：安装包与两个 EXE 已签名并带 DigiCert 时间戳。把证书装入受信任根后三个产物状态均为 **Valid**。此前显示的 `UnknownError` 并不表示签名缺失——签名已嵌入文件，只是自签名发行者不在任何受信任根中；换成受信任机构签发的证书即可对外分发，构建与签名代码无需改动。新增 `tools/acceptance/selfsign_release.ps1` 与 `tools/acceptance/verify_signing_trust.ps1`，证据 `docs/evidence/signing/`。
 - **DPI 验收改为测量真实值**：每个缩放级别启动一个全新进程，读取系统实际给出的 DPI，报告同时写明请求值与实测值。宿主与沙箱内实测 DPI 恒为 96，因为 Windows 11 忽略注册表缩放值，真正的缩放由显示驱动决定，而本机 NVIDIA 驱动不通过标准 Win32 显示接口暴露该设置。新增 `tools/acceptance/display_capability_probe.py` 供任意机器自检该能力。

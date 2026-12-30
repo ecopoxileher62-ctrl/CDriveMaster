@@ -9,8 +9,10 @@
     installation writes to it.
 
     Parameters:
-      IsoPath         the installation medium, attached as a data device
-      BootVhdPath     the disk that carries the firmware programs
+      IsoPath         the installation medium, attached as the source of the
+                      images
+      BootIsoPath     a medium that the firmware can boot, which holds the
+                      setup environment
       InstallVhdPath  the disk that the installation is meant for
       VmName          the name of the virtual machine
       Generation      1 or 2
@@ -19,7 +21,7 @@
 [CmdletBinding()]
 param(
     [string]$IsoPath = "",
-    [string]$BootVhdPath = "",
+    [string]$BootIsoPath = "",
     [string]$InstallVhdPath = "",
     [string]$VmName = "CDM-BootProbe",
     [ValidateSet(1, 2)][int]$Generation = 2,
@@ -50,30 +52,25 @@ if ($Generation -eq 2 -and $DisableSecureBoot) {
 }
 
 # The target disk takes the first slot so that it is the first disk the
-# setup environment sees, and the boot disk takes the second.
+# setup environment sees.
 if ($InstallVhdPath) {
     Add-VMHardDiskDrive -VMName $VmName -ControllerType SCSI -ControllerNumber 0 `
         -ControllerLocation 0 -Path $InstallVhdPath -ErrorAction Stop | Out-Null
     Write-Output ("target disk attached: " + $InstallVhdPath)
 }
-if ($BootVhdPath) {
-    Add-VMHardDiskDrive -VMName $VmName -ControllerType SCSI -ControllerNumber 0 `
-        -ControllerLocation 1 -Path $BootVhdPath -ErrorAction Stop | Out-Null
-    Write-Output ("boot disk attached: " + $BootVhdPath)
+if ($BootIsoPath) {
+    $bootDvd = Add-VMDvdDrive -VMName $VmName -ControllerNumber 0 -ControllerLocation 2 `
+        -Path $BootIsoPath -Passthru
+    Write-Output ("boot medium attached: " + $BootIsoPath)
 }
 if ($IsoPath) {
-    Add-VMDvdDrive -VMName $VmName -ControllerNumber 0 -ControllerLocation 2 -Path $IsoPath | Out-Null
-    Write-Output "the medium is attached as a data device"
+    Add-VMDvdDrive -VMName $VmName -ControllerNumber 0 -ControllerLocation 3 -Path $IsoPath | Out-Null
+    Write-Output ("the source medium is attached: " + $IsoPath)
 }
 
 if ($Generation -eq 2) {
-    # The firmware has to start from the disk that carries the programs, not
-    # from the empty disk that the installation is meant for.
-    if ($BootVhdPath) {
-        $bootDrive = Get-VMHardDiskDrive -VMName $VmName | Where-Object { $_.Path -eq $BootVhdPath }
-        if ($bootDrive) {
-            Set-VMFirmware -VMName $VmName -FirstBootDevice $bootDrive -ErrorAction SilentlyContinue
-        }
+    if ($BootIsoPath) {
+        Set-VMFirmware -VMName $VmName -FirstBootDevice $bootDvd -ErrorAction SilentlyContinue
     }
     $names = @((Get-VMFirmware -VMName $VmName).BootOrder | ForEach-Object { $_.Device })
     Write-Output ("boot order: " + ($names -join " | "))

@@ -6,14 +6,15 @@
     change, and the machine can be thrown away afterwards, so nothing can
     affect the host.
 
-    The machine starts from a boot disk that carries the firmware programs
-    and the setup environment, and the images come from the attached medium.
-    The installation goes to a second disk that holds exactly one partition,
-    so the answer file never has to guess which partition it belongs on.
+    The machine starts from a medium that carries the firmware programs and
+    the setup environment, and the images come from the attached medium.
+    The installation goes to a disk that holds exactly one partition, so the
+    answer file never has to guess which partition it belongs on.
 
     Parameters:
       IsoPath        the Windows installation media, attached as the source
-      BootVhdPath    the disk that carries the firmware programs
+      BootIsoPath    a medium that the firmware can boot, which holds the
+                     setup environment and the answer file
       InstallVhdPath the disk that the installation is meant for
       VmName         the name of the virtual machine
       Generation     1 for the legacy firmware, 2 for the UEFI firmware
@@ -27,7 +28,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$IsoPath,
-    [string]$BootVhdPath = "",
+    [string]$BootIsoPath = "",
     [string]$InstallVhdPath = "",
     [string]$VmName = "CDM-Win10-Acceptance",
     [ValidateSet(1, 2)][int]$Generation = 2,
@@ -167,29 +168,31 @@ try {
     # The answer file has to be on the medium before the machine starts,
     # because the setup reads it while it is still in its own environment.
     $answerIso = ""
-    if ($BootVhdPath -and (Test-Path $BootVhdPath)) {
-        Write-Log "putting the answer file on the boot disk"
-        $bootDisk = Mount-VHD -Path $BootVhdPath -PassThru | Get-Disk
-        Start-Sleep -Seconds 2
-        $firmware = Get-Partition -DiskNumber $bootDisk.Number |
-            Where-Object { $_.Type -eq "System" } | Select-Object -First 1
-        if ($firmware) {
-            $mountPoint = Join-Path $work "esp-answer"
-            New-Item -ItemType Directory -Force $mountPoint | Out-Null
-            Add-PartitionAccessPath -DiskNumber $bootDisk.Number `
-                -PartitionNumber $firmware.PartitionNumber -AccessPath $mountPoint | Out-Null
-            Copy-Item $unattendPath (Join-Path $mountPoint "autounattend.xml") -Force
-            Remove-PartitionAccessPath -DiskNumber $bootDisk.Number `
-                -PartitionNumber $firmware.PartitionNumber -AccessPath $mountPoint | Out-Null
-            Write-Log "the answer file is on the boot disk"
-        } else {
-            Write-Log "the boot disk has no firmware partition"
+    if ($BootIsoPath) {
+        if (-not (Test-Path $BootIsoPath)) {
+            # A medium that the firmware can boot is written from the files of
+            # the original medium.  The bootloader of the original medium is
+            # used, because the firmware and the loader have to agree.
+            Write-Log "writing the medium that the firmware can boot"
+            $mediaBuilder = Join-Path $Repo "tools\acceptance\build_uefi_media.py"
+            $mounted = Mount-DiskImage -ImagePath $IsoPath -PassThru
+            Start-Sleep -Seconds 3
+            $volume = Get-Volume -DiskImage $mounted | Select-Object -First 1
+            $sourceRoot = "$($volume.DriveLetter):\"
+            $buildOutput = & python.exe $mediaBuilder --root $sourceRoot `
+                --answer $unattendPath --target $BootIsoPath 2>&1
+            Write-Log ("boot medium: " + ($buildOutput | Select-Object -Last 1))
+            Dismount-DiskImage -ImagePath $IsoPath | Out-Null
         }
-        Dismount-VHD -Path $BootVhdPath | Out-Null
+        if (-not (Test-Path $BootIsoPath)) {
+            Write-Log "the medium that the firmware can boot could not be written"
+            exit 4
+        }
     } else {
-        # Without a boot disk the answer file travels on a medium of its own.
-        # The Windows SDK tool that builds such an image is not installed, so
-        # the image is written with the python builder of the repository.
+        # Without such a medium the answer file travels on a medium of its
+        # own.  The Windows SDK tool that builds such an image is not
+        # installed, so the image is written with the python builder of the
+        # repository.
         $answerIso = Join-Path $work "unattend.iso"
         if (Test-Path $answerIso) { Remove-Item $answerIso -Force -ErrorAction SilentlyContinue }
         $builder = Join-Path $Repo "tools\acceptance\build_answer_media.py"
@@ -237,38 +240,36 @@ try {
             -ControllerLocation 0 -Path $systemDisk -ErrorAction Stop | Out-Null
         Write-Log "the target disk was created"
     }
-    if ($BootVhdPath -and (Test-Path $BootVhdPath)) {
-        Add-VMHardDiskDrive -VMName $VmName -ControllerType SCSI -ControllerNumber 0 `
-            -ControllerLocation 1 -Path $BootVhdPath -ErrorAction Stop | Out-Null
-        Write-Log "the boot disk is attached"
-    }
-
     # The second disk gives the guest a real second volume, which the cross
     # disk page file migration needs.
     $dataDisk = Join-Path $work "$VmName-data.vhdx"
     if (Test-Path $dataDisk) { Remove-Item $dataDisk -Force -ErrorAction SilentlyContinue }
     New-VHD -Path $dataDisk -SizeBytes ($DataDiskGb * 1GB) -Dynamic -ErrorAction Stop | Out-Null
     Add-VMHardDiskDrive -VMName $VmName -ControllerType SCSI -ControllerNumber 0 `
-        -ControllerLocation 2 -Path $dataDisk -ErrorAction Stop | Out-Null
+        -ControllerLocation 1 -Path $dataDisk -ErrorAction Stop | Out-Null
     Write-Log "the second disk is attached"
 
-    # The medium carries the images, so it is attached as a device.
+    # The medium that the firmware can boot holds the setup environment, and
+    # the original medium holds the images that are installed.
+    $bootDvd = $null
+    if ($BootIsoPath) {
+        $bootDvd = Add-VMDvdDrive -VMName $VmName -ControllerNumber 0 -ControllerLocation 2 `
+            -Path $BootIsoPath -Passthru
+        Write-Log "the medium that the firmware can boot is attached"
+    }
     $isoDvd = Add-VMDvdDrive -VMName $VmName -ControllerNumber 0 -ControllerLocation 3 `
-        -Path $IsoPath -Passsthru
+        -Path $IsoPath -Passthru
     if ($answerIso) {
         Add-VMDvdDrive -VMName $VmName -ControllerType SCSI -ControllerNumber 0 `
             -ControllerLocation 3 -Path $answerIso -ErrorAction SilentlyContinue | Out-Null
     }
 
     if ($Generation -eq 2) {
-        # The firmware has to start from the disk that carries the programs,
-        # not from the empty disk that the installation is meant for.
-        if ($BootVhdPath -and (Test-Path $BootVhdPath)) {
-            $bootDrive = Get-VMHardDiskDrive -VMName $VmName |
-                Where-Object { $_.Path -eq $BootVhdPath } | Select-Object -First 1
-            if ($bootDrive) {
-                Set-VMFirmware -VMName $VmName -FirstBootDevice $bootDrive -ErrorAction SilentlyContinue
-            }
+        # The firmware has to start from the medium that holds the setup
+        # environment, not from the empty disk that the installation is meant
+        # for.
+        if ($bootDvd) {
+            Set-VMFirmware -VMName $VmName -FirstBootDevice $bootDvd -ErrorAction SilentlyContinue
         }
         $names = @((Get-VMFirmware -VMName $VmName).BootOrder | ForEach-Object { $_.Device })
         Write-Log ("boot order: " + ($names -join " | "))

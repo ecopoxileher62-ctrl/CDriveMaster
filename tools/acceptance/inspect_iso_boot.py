@@ -97,17 +97,18 @@ def parse_eltorito_catalog(catalog: bytes) -> list[dict]:
             break
         media = catalog[offset + 1]
         # The initialisation entry keeps the sector count and the load address
-        # at the end of the thirty two byte record.
-        sector_count = struct.unpack_from("<H", catalog, offset + 28)[0]
-        load_rba = struct.unpack_from("<I", catalog, offset + 30)[0]
+        # in its first twelve bytes.
+        sector_count = struct.unpack_from("<H", catalog, offset + 6)[0]
+        load_rba = struct.unpack_from("<I", catalog, offset + 8)[0]
+        system_type = struct.unpack_from("<H", catalog, offset + 4)[0]
         entries.append({
             "kind": "entry",
             "boot_indicator": header,
             "media_type": media,
-            "load_segment": struct.unpack_from("<H", catalog, offset + 2)[0],
+            "system_type": system_type,
             "sector_count": sector_count,
             "load_rba": load_rba,
-            "uefi": media == 0xEF,
+            "uefi": media == 0xEF or system_type == 0xEF,
         })
         offset += 32
     return entries

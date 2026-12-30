@@ -84,12 +84,12 @@ class HarnessAnswerFileTests(unittest.TestCase):
     def test_the_answer_file_is_on_the_medium_before_the_machine_starts(self):
         """The setup reads the answer file while it is still in its own
         environment, so it has to be in place before the start."""
-        written = self.script.index('Copy-Item $unattendPath (Join-Path $mountPoint "autounattend.xml")')
+        written = self.script.index("build_uefi_media.py")
         start = self.script.index("Start-VM -Name $VmName -ErrorAction Stop")
         self.assertLess(written, start, "the answer file is written too late")
 
     def test_the_answer_file_media_is_built_before_the_machine_starts(self):
-        """Without a boot disk the answer file travels on a medium of its
+        """Without such a medium the answer file travels on a medium of its
         own, and that medium has to be attached before the start."""
         build = self.script.index("build_answer_media.py")
         start = self.script.index("Start-VM -Name $VmName -ErrorAction Stop")
@@ -102,6 +102,12 @@ class HarnessAnswerFileTests(unittest.TestCase):
         self.assertIn("<DiskID>0</DiskID>", unattend)
         self.assertIn("<PartitionID>1</PartitionID>", unattend)
 
+    def test_the_boot_medium_and_the_target_disk_are_separate(self):
+        """Two devices remove every guess about which partition the
+        installation belongs on."""
+        self.assertIn("BootIsoPath", self.script)
+        self.assertIn("InstallVhdPath", self.script)
+
     def test_the_partition_grows_instead_of_asking_for_a_fixed_size(self):
         """A size in megabytes would create a tiny partition, and wiping the
         disk would take the boot partition with it."""
@@ -110,9 +116,9 @@ class HarnessAnswerFileTests(unittest.TestCase):
         self.assertNotIn("WillWipeDisk", unattend)
 
     def test_the_boot_disk_and_the_target_disk_are_separate(self):
-        """Two disks remove every guess about which partition the
+        """Two devices remove every guess about which partition the
         installation belongs on."""
-        self.assertIn("BootVhdPath", self.script)
+        self.assertIn("BootIsoPath", self.script)
         self.assertIn("InstallVhdPath", self.script)
 
     def test_no_invented_product_key_is_written(self):
@@ -167,8 +173,8 @@ class IsoInspectionTests(unittest.TestCase):
         # The initialisation entry starts after the validation entry.
         catalog[32] = 0x88  # bootable
         catalog[33] = 0x02  # a cd rom image
-        struct.pack_into("<H", catalog, 32 + 28, 400)
-        struct.pack_into("<I", catalog, 32 + 30, 9000)
+        struct.pack_into("<H", catalog, 32 + 6, 400)
+        struct.pack_into("<I", catalog, 32 + 8, 9000)
         entries = self.module.parse_eltorito_catalog(bytes(catalog))
         entries = [entry for entry in entries if entry.get("kind") == "entry"]
         self.assertEqual(len(entries), 1)
@@ -182,10 +188,38 @@ class IsoInspectionTests(unittest.TestCase):
         catalog[0] = 0x01
         catalog[32] = 0x88
         catalog[33] = 0xEF  # an EFI boot image
-        struct.pack_into("<I", catalog, 32 + 30, 1234)
+        struct.pack_into("<I", catalog, 32 + 8, 1234)
         entries = self.module.parse_eltorito_catalog(bytes(catalog))
         entries = [entry for entry in entries if entry.get("kind") == "entry"]
         self.assertTrue(entries[0]["uefi"])
+
+
+class BootableMediumTests(unittest.TestCase):
+    """The medium that the firmware boots is written by this tool."""
+
+    def setUp(self):
+        self.source = (ROOT / "tools/acceptance/build_uefi_media.py").read_text(encoding="utf-8")
+
+    def test_the_medium_carries_a_boot_record_that_the_firmware_understands(self):
+        self.assertIn("add_eltorito", self.source)
+        self.assertIn("efi=True", self.source)
+
+    def test_the_loader_of_the_original_medium_is_reused(self):
+        """The firmware and the loader have to agree, so the loader of the
+        original medium is used instead of a new one."""
+        self.assertIn("efisys.bin", self.source)
+
+    def test_the_setup_environment_travels_with_the_medium(self):
+        self.assertIn("boot.wim", self.source)
+        self.assertIn("boot.sdi", self.source)
+
+    def test_the_answer_file_is_read_from_the_root_of_the_medium(self):
+        self.assertIn("autounattend.xml", self.source)
+
+    def test_the_names_of_the_original_medium_survive(self):
+        """The setup reads the Joliet names, and those have to stay the same
+        as on the original medium."""
+        self.assertIn("joliet_path", self.source)
 
 
 class GuestInterpreterTests(unittest.TestCase):
