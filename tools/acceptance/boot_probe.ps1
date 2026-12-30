@@ -13,6 +13,8 @@
                       images
       BootIsoPath     a medium that the firmware can boot, which holds the
                       setup environment
+      BootVhdPath     a disk that the firmware can boot, which holds the boot
+                      manager and the setup environment
       InstallVhdPath  the disk that the installation is meant for
       VmName          the name of the virtual machine
       Generation      1 or 2
@@ -22,6 +24,7 @@
 param(
     [string]$IsoPath = "",
     [string]$BootIsoPath = "",
+    [string]$BootVhdPath = "",
     [string]$InstallVhdPath = "",
     [string]$VmName = "CDM-BootProbe",
     [ValidateSet(1, 2)][int]$Generation = 2,
@@ -63,6 +66,11 @@ if ($BootIsoPath) {
         -Path $BootIsoPath -Passthru
     Write-Output ("boot medium attached: " + $BootIsoPath)
 }
+if ($BootVhdPath) {
+    Add-VMHardDiskDrive -VMName $VmName -ControllerType SCSI -ControllerNumber 0 `
+        -ControllerLocation 2 -Path $BootVhdPath -ErrorAction Stop | Out-Null
+    Write-Output ("boot disk attached: " + $BootVhdPath)
+}
 if ($IsoPath) {
     Add-VMDvdDrive -VMName $VmName -ControllerNumber 0 -ControllerLocation 3 -Path $IsoPath | Out-Null
     Write-Output ("the source medium is attached: " + $IsoPath)
@@ -71,6 +79,13 @@ if ($IsoPath) {
 if ($Generation -eq 2) {
     if ($BootIsoPath) {
         Set-VMFirmware -VMName $VmName -FirstBootDevice $bootDvd -ErrorAction SilentlyContinue
+    }
+    if ($BootVhdPath) {
+        $bootDrive = Get-VMHardDiskDrive -VMName $VmName |
+            Where-Object { $_.Path -eq $BootVhdPath } | Select-Object -First 1
+        if ($bootDrive) {
+            Set-VMFirmware -VMName $VmName -FirstBootDevice $bootDrive -ErrorAction SilentlyContinue
+        }
     }
     $names = @((Get-VMFirmware -VMName $VmName).BootOrder | ForEach-Object { $_.Device })
     Write-Output ("boot order: " + ($names -join " | "))
