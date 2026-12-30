@@ -89,6 +89,11 @@
 - 0.10.6 升级测试包入库 `release/0.10.5/upgrade/`（SHA-256 `09f6907b6b170aee0b9ba3adfa0f38f5d707ab48e5519fac822610a1d9f37ac28`）；安装链路套件在无 Inno Setup 编译器时自动复用该包（实测 17/17 PASS）。
 - 回归 **567 passed / 4 skipped / 0 failed**。
 
+## G8.3.6 沙箱容器链路的真实阻断与加固（2026-12-30 晚）
+- **诊断沙箱启动失败（真实错误码）**：Windows Sandbox 报 `0x80700003 系统找不到可启动的容器`；宿主 `Get-WindowsOptionalFeature` 显示 `Containers` 为 `Disabled` → 已启用（`RestartNeeded=False`），但 `cexecsvc`（容器执行服务）尚未注册、`hns`/`vmcompute` 之外缺少容器执行组件 → 需要一次重启让 Windows 正确注册并启动容器服务。
+- **加固沙箱脚本**：`sandbox_runner.ps1` 改为优先用 `curl.exe` 下载 Python（沙箱内 `Invoke-WebRequest` 曾静默失败），失败时回退 `Invoke-WebRequest` → `winget`；每次失败都写入 `sandbox.log` 并探测网络可达性；修复 PowerShell 5.1 下数组尾随逗号导致的语法错误（该文件已统一 UTF-8 BOM）。
+- 宿主重启后复验：回归 **567 passed / 4 skipped / 0 failed**；L4 实机 6/6 PASS（重启后无回归）。
+
 ## 尚未完成/未验证
 - Windows 10 x64 构建与运行（本机只有 Windows 11，无第二套系统环境）。
 - 真实显示器 125/150/200% DPI 切换与多分辨率矩阵（单屏 1920×1080 @100%）。

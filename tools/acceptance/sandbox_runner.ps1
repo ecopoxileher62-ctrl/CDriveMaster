@@ -23,14 +23,57 @@ $python = (Get-Command python -ErrorAction SilentlyContinue).Source
 if (-not $python) {
     Write-Log "installing Python inside the sandbox"
     $installer = Join-Path $env:TEMP "python-installer.exe"
-    Invoke-WebRequest -Uri "https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe" `
-        -OutFile $installer -UseBasicParsing
-    Start-Process $installer -ArgumentList "/quiet InstallAllUsers=0 Include_test=0" -Wait
-    $python = (Get-ChildItem "$env:LOCALAPPDATA\Programs\Python" -Recurse -Filter python.exe `
-        -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+    try {
+        & curl.exe -L --fail --silent --show-error --max-time 900 `
+            -o $installer "https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe"
+        if ((Test-Path $installer) -and ((Get-Item $installer).Length -gt 1000000)) {
+            Write-Log ("downloaded {0} bytes with curl" -f (Get-Item $installer).Length)
+        } else {
+            Write-Log "curl download did not produce a usable file"
+            Remove-Item $installer -Force -ErrorAction SilentlyContinue
+        }
+    } catch {
+        Write-Log ("curl failed: " + $_.Exception.Message)
+    }
+    if (-not (Test-Path $installer)) {
+        try {
+            Invoke-WebRequest -Uri "https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe" `
+                -OutFile $installer -UseBasicParsing -TimeoutSec 600
+            Write-Log ("downloaded {0} bytes with Invoke-WebRequest" -f (Get-Item $installer).Length)
+        } catch {
+            Write-Log ("download failed: " + $_.Exception.Message)
+            Write-Log "falling back to winget"
+            try {
+                winget install --id Python.Python.3.12 -e --silent --accept-package-agreements `
+                    --accept-source-agreements 2>&1 | Out-Null
+            } catch {
+                Write-Log ("winget failed: " + $_.Exception.Message)
+            }
+        }
+    }
+    if (Test-Path $installer) {
+        try {
+            Start-Process $installer -ArgumentList "/quiet InstallAllUsers=0 PrependPath=1 Include_test=0" -Wait
+            Write-Log "installer finished"
+        } catch {
+            Write-Log ("installer failed: " + $_.Exception.Message)
+        }
+    }
+    foreach ($candidate in @(
+        "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe",
+        "C:\Program Files\Python312\python.exe",
+        "C:\Program Files (x86)\Python312\python.exe"
+    )) {
+        if (Test-Path $candidate) { $python = $candidate; break }
+    }
+    if (-not $python) {
+        $python = (Get-ChildItem "$env:LOCALAPPDATA\Programs\Python" -Recurse -Filter python.exe `
+            -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+    }
 }
 if (-not $python) {
     Write-Log "python is unavailable; aborting"
+    Write-Log ("network probe: " + (try { (Invoke-WebRequest -Uri "https://www.python.org" -UseBasicParsing -TimeoutSec 30).StatusCode } catch { "failed: " + $_.Exception.Message }))
     exit 1
 }
 Write-Log "python: $python"

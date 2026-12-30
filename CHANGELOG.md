@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.5 — G8.3.6 沙箱容器链路诊断与加固
+- 诊断并记录 Windows Sandbox 真实失败原因：`0x80700003 系统找不到可启动的容器`，宿主 `Containers` 功能原本为 `Disabled`。已启用该功能；容器执行服务 `cexecsvc` 需一次重启后由系统注册并启动。
+- 加固沙箱验收脚本：优先用 `curl.exe` 取 Python 安装包（此前 `Invoke-WebRequest` 在沙箱内静默失败导致流程中止），失败时依次回退 `Invoke-WebRequest` 与 `winget`，每一步失败原因写入 `sandbox.log`，并在无 Python 时输出网络探测结果；修复数组尾随逗号造成的 PowerShell 5.1 语法错误。
+- 宿主重启后复验：回归 567 passed / 4 skipped，L4 实机 6/6，无回归。
+
 ## 0.10.5 — G8.3.5 隔离验收环境落地与两处真实缺陷修复
 - 宿主已启用 **Hyper-V** 与 **Windows Sandbox**（均 `Enabled`，需重启一次生效）。新增沙箱验收链路：`cdm-acceptance.wsb`（映射仓库 + 登录自动执行）、`sandbox_runner.ps1`（沙箱内自动装 Python、跑四套验收、执行高影响验证并回写证据）、`run_sandbox_acceptance.ps1`（宿主启动沙箱、等证据、自动关闭以丢弃全部沙箱内变更）。
 - 新增 `tools/acceptance/windows10_vm_harness.ps1`：Hyper-V Gen2 客户机无人值守安装（自带 unattend 应答）→ 三套验收 → 创建检查点 → 高影响变更与回退 → 证据回传宿主。
