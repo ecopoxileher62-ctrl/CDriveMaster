@@ -22,7 +22,8 @@
 - G8.2 / G8.3 隔离环境 PASS：新增 `tools/acceptance/g82_g83_isolated_acceptance.py`（13/13 PASS），修复 5 项高影响系统变更审计日志与 VSS 风险披露缺陷；pytest 527 passed / 4 skipped / 0 failed。详见 `docs/G8.2_G8.3_ISOLATED_ACCEPTANCE_REPORT.md` 与 `docs/G8.2_G8.3_DEFECT_LIST.md`。
 - 已完成（Windows 11 x64 隔离 L4）：Inno Setup 安装包生成、安装 0.10.5、覆盖升级 0.10.6、卸载与用户数据保留 17/17 PASS。详见 `docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.md`。
 - 已完成（G8.4 L4 实机）：`tools/acceptance/l4_live_acceptance.py` 6/6 PASS；修复主窗口裁切、>260 字符长路径全面失败、关闭 Tcl 报错三项真实缺陷；回归 541 passed / 4 skipped。详见 `docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.md`。
-- 未完成：Windows 10、真实显示器 DPI 切换与分辨率矩阵、普通用户权限安装、高影响系统治理实机验收。
+- 已完成（G8.2）：系统级只读能力补齐（还原点识别、卷影占用、恢复分区保护）并接入界面「恢复能力现状」；普通用户 + 中文用户名安装/升级/卸载全链路实测通过。交付索引 `docs/G8.2_DELIVERY_INDEX.md`。
+- 未完成：Windows 10、真实显示器 DPI 切换与分辨率矩阵、高影响系统治理实机验收、安装包代码签名。
 - GitHub main 现在是完整可构建源码镜像，其他开发端可直接 clone 接续。
 
 ## 当前最高优先级
