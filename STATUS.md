@@ -56,6 +56,14 @@
 - 验证：L4 实机 6/6 PASS、安装链路 17/17 PASS、G8.2/G8.3 隔离 13/13 PASS（无沙箱）、自动化 **554 passed / 4 skipped / 0 failed**。
 - 交付物索引：`docs/G8.2_DELIVERY_INDEX.md`；报告：`docs/G8.2_WINDOWS_ACCEPTANCE_REPORT.md`、`docs/G8.2_SYSTEM_CORE_FUNCTION_REPORT.md`、`docs/G8.2_CLEANUP_SAFETY_LOOP_REPORT.md`。
 
+## G8.3 交付包与兼容准备（2026-12-30）
+- **安装包已纳入远端可恢复位置**：`release/0.10.5/` 内含安装包、便携包与完整 64 位 SHA-256 清单（此前 `dist/` 被忽略，远端无可恢复副本）。
+- 新增 `tools/acceptance/delivery_package_verification.py`：**15/15 PASS**（发布包完整性、清单一致、版本号一致、ZIP 内容、源码可导入）；干净 clone 后 `sha256sum -c SHA256SUMS.txt` 两项 OK。
+- **修复真实缺陷**：两个 EXE 原无任何版本资源 → 新增 `packaging/windows/version_info.txt` 与 `version_info_cleanupcenter.txt`，重建后 FileVersion/ProductVersion = 0.10.5；构建脚本在版本资源与 `pyproject.toml` 不一致时拒绝打包。
+- 产物：安装包 SHA-256 `0d6ed1a40016d1ce23dc78b245899fabf14ee56a7058d8188d761ad40bbd9246`；便携包 `100bb86e28a9622342a91babe6bb4aee981bc3f7338b630a5a520d61d4d78816`。
+- 新增 `tools/acceptance/g83_high_impact_live_verification.ps1`（带快照测试机中执行休眠/分页文件/还原点/卷影配额的前后对照与回退验证）；新增 `tools/acceptance/capture_governance_panel.py` 与真实截图 `docs/l4-evidence/system-governance.png`。
+- 回归 **556 passed / 4 skipped / 0 failed**；安装链路 17/17 PASS。阶段报告 `docs/G8.3_STAGE_REPORT.md`。
+
 ## 尚未完成/未验证
 - Windows 10 x64 构建与运行（本机只有 Windows 11，无第二套系统环境）。
 - 真实显示器 125/150/200% DPI 切换与多分辨率矩阵（单屏 1920×1080 @100%）。

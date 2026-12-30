@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T05:02:16.302665+00:00",
+  "generated_at": "2026-12-30T07:49:06.569928+00:00",
   "checks": [
     {
       "name": "upgrade installer compiles (0.10.6)",
@@ -29,7 +29,7 @@
       "status": "PASS",
       "detail": {
         "missing": [],
-        "directory": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\home\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs"
+        "directory": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\home\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs"
       }
     },
     {
@@ -146,17 +146,17 @@
   "evidence": {
     "iscc": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_tools\\is7\\ISCC.exe",
     "release_setup": "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\dist\\CDriveMaster-0.10.5-Windows-x64-Setup.exe",
-    "release_setup_sha256": "e6c468e899c5ec8532583b0156af313f23cdba7ce8bb267e1f1e5169060b9ebd",
+    "release_setup_sha256": "0d6ed1a40016d1ce23dc78b245899fabf14ee56a7058d8188d761ad40bbd9246",
     "compile_upgrade": {
       "cmd": [
         "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_tools\\is7\\ISCC.exe",
         "/Q",
-        "/OC:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\upgrade_out",
+        "/OC:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\upgrade_out",
         "/DAppVersion=0.10.6",
         "D:\\02Working software\\CHATGPT\\C 盘系统瘦身工具\\_github_sync\\packaging\\windows\\CDriveMaster.iss"
       ],
       "returncode": 0,
-      "seconds": 7.84,
+      "seconds": 7.69,
       "output": ""
     },
     "install_0_10_5": {
@@ -166,11 +166,11 @@
         "/SUPPRESSMSGBOXES",
         "/NORESTART",
         "/NOICONS",
-        "/LOG=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\install-0.10.5.log",
-        "/DIR=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app"
+        "/LOG=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\install-0.10.5.log",
+        "/DIR=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app"
       ],
       "returncode": 0,
-      "seconds": 11.78,
+      "seconds": 14.8,
       "output": ""
     },
     "installed_version": "HKCU:0.10.5",
@@ -192,33 +192,33 @@
     },
     "upgrade_0_10_6": {
       "cmd": [
-        "C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\upgrade_out\\CDriveMaster-0.10.6-Windows-x64-Setup.exe",
+        "C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\upgrade_out\\CDriveMaster-0.10.6-Windows-x64-Setup.exe",
         "/VERYSILENT",
         "/SUPPRESSMSGBOXES",
         "/NORESTART",
         "/NOICONS",
-        "/LOG=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\upgrade-0.10.6.log",
-        "/DIR=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app"
+        "/LOG=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\upgrade-0.10.6.log",
+        "/DIR=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app"
       ],
       "returncode": 0,
-      "seconds": 12.36,
+      "seconds": 15.86,
       "output": ""
     },
     "upgraded_version": "HKCU:0.10.6",
     "uninstall": {
       "cmd": [
-        "C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\\unins000.exe",
+        "C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\\unins000.exe",
         "/VERYSILENT",
         "/SUPPRESSMSGBOXES",
         "/NORESTART",
-        "/LOG=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\uninstall.log"
+        "/LOG=C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\uninstall.log"
       ],
       "returncode": 0,
-      "seconds": 3.16,
+      "seconds": 4.73,
       "output": ""
     },
-    "install_log_tail": "52.323   -- Icon entry --\n2026-12-30 13:01:52.323   Dest filename: C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\home\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\C Drive Master.lnk\n2026-12-30 13:01:52.324   Creating the icon.\n2026-12-30 13:01:52.398   Successfully created the icon.\n2026-12-30 13:01:52.405   -- Icon entry --\n2026-12-30 13:01:52.405   Dest filename: E:\\桌面\\C Drive Master.lnk\n2026-12-30 13:01:52.406   Creating the icon.\n2026-12-30 13:01:52.417   Successfully created the icon.\n2026-12-30 13:01:52.433   -- Icon entry --\n2026-12-30 13:01:52.433   Dest filename: C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\home\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\C Drive Master 安全瘦身中心.lnk\n2026-12-30 13:01:52.434   Creating the icon.\n2026-12-30 13:01:52.462   Successfully created the icon.\n2026-12-30 13:01:52.468   Saving uninstall information.\n2026-12-30 13:01:52.468   Creating new uninstall key: HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{D9E5A4D7-7D4D-4B7A-93E7-1B6C0F0A9201}_is1\n2026-12-30 13:01:52.468   Writing uninstall key values.\n2026-12-30 13:01:52.470   Detected previous administrative 64-bit install? No\n2026-12-30 13:01:52.470   Detected previous administrative 32-bit install? No\n2026-12-30 13:01:52.529   Installation process succeeded.\n2026-12-30 13:01:52.533   Need to restart Windows? No\n2026-12-30 13:01:52.536   Deinitializing Setup.\n2026-12-30 13:01:52.543   Log closed.\n",
-    "upgrade_log_tail": "Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\C Drive Master.lnk\n2026-12-30 13:02:12.860   Creating the icon.\n2026-12-30 13:02:12.941   Successfully created the icon.\n2026-12-30 13:02:12.948   -- Icon entry --\n2026-12-30 13:02:12.948   Dest filename: E:\\桌面\\C Drive Master.lnk\n2026-12-30 13:02:12.951   Creating the icon.\n2026-12-30 13:02:12.960   Successfully created the icon.\n2026-12-30 13:02:12.969   -- Icon entry --\n2026-12-30 13:02:12.969   Dest filename: C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\home\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\C Drive Master 安全瘦身中心.lnk\n2026-12-30 13:02:12.972   Creating the icon.\n2026-12-30 13:02:13.000   Successfully created the icon.\n2026-12-30 13:02:13.006   Saving uninstall information.\n2026-12-30 13:02:13.006   Renaming uninstaller.\n2026-12-30 13:02:13.009   Deleting uninstall key left over from previous non administrative install.\n2026-12-30 13:02:13.009   Creating new uninstall key: HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{D9E5A4D7-7D4D-4B7A-93E7-1B6C0F0A9201}_is1\n2026-12-30 13:02:13.009   Writing uninstall key values.\n2026-12-30 13:02:13.010   Detected previous administrative 64-bit install? No\n2026-12-30 13:02:13.010   Detected previous administrative 32-bit install? No\n2026-12-30 13:02:13.024   Installation process succeeded.\n2026-12-30 13:02:13.028   Need to restart Windows? No\n2026-12-30 13:02:13.032   Deinitializing Setup.\n2026-12-30 13:02:13.042   Log closed.\n",
-    "uninstall_log_tail": "3h62iz2\\app\\_internal\\_tcl_data\\http1.0\n2026-12-30 13:02:16.199   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\\_internal\\_tcl_data\\encoding\n2026-12-30 13:02:16.200   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\\_internal\\_tcl_data\n2026-12-30 13:02:16.201   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\\_internal\\tcl8\\8.6\n2026-12-30 13:02:16.202   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\\_internal\\tcl8\\8.5\n2026-12-30 13:02:16.203   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\\_internal\\tcl8\\8.4\\platform\n2026-12-30 13:02:16.203   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\\_internal\\tcl8\\8.4\n2026-12-30 13:02:16.204   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\\_internal\\tcl8\n2026-12-30 13:02:16.205   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\\_internal\n2026-12-30 13:02:16.206   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-33h62iz2\\app\n2026-12-30 13:02:16.208   Failed to delete directory (145). Will retry later.\n2026-12-30 13:02:16.208   Deleting Uninstall data files.\n2026-12-30 13:02:16.208   Creating \"_unins-done.tmp\" file.\n"
+    "install_log_tail": "37.516   -- Icon entry --\n2026-12-30 15:48:37.516   Dest filename: C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\home\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\C Drive Master.lnk\n2026-12-30 15:48:37.517   Creating the icon.\n2026-12-30 15:48:37.593   Successfully created the icon.\n2026-12-30 15:48:37.599   -- Icon entry --\n2026-12-30 15:48:37.599   Dest filename: E:\\桌面\\C Drive Master.lnk\n2026-12-30 15:48:37.600   Creating the icon.\n2026-12-30 15:48:37.612   Successfully created the icon.\n2026-12-30 15:48:37.628   -- Icon entry --\n2026-12-30 15:48:37.628   Dest filename: C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\home\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\C Drive Master 安全瘦身中心.lnk\n2026-12-30 15:48:37.630   Creating the icon.\n2026-12-30 15:48:37.649   Successfully created the icon.\n2026-12-30 15:48:37.656   Saving uninstall information.\n2026-12-30 15:48:37.656   Creating new uninstall key: HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{D9E5A4D7-7D4D-4B7A-93E7-1B6C0F0A9201}_is1\n2026-12-30 15:48:37.656   Writing uninstall key values.\n2026-12-30 15:48:37.657   Detected previous administrative 64-bit install? No\n2026-12-30 15:48:37.657   Detected previous administrative 32-bit install? No\n2026-12-30 15:48:37.692   Installation process succeeded.\n2026-12-30 15:48:37.695   Need to restart Windows? No\n2026-12-30 15:48:37.698   Deinitializing Setup.\n2026-12-30 15:48:37.707   Log closed.\n",
+    "upgrade_log_tail": "Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\C Drive Master.lnk\n2026-12-30 15:49:01.538   Creating the icon.\n2026-12-30 15:49:01.611   Successfully created the icon.\n2026-12-30 15:49:01.618   -- Icon entry --\n2026-12-30 15:49:01.618   Dest filename: E:\\桌面\\C Drive Master.lnk\n2026-12-30 15:49:01.621   Creating the icon.\n2026-12-30 15:49:01.632   Successfully created the icon.\n2026-12-30 15:49:01.640   -- Icon entry --\n2026-12-30 15:49:01.640   Dest filename: C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\home\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\C Drive Master 安全瘦身中心.lnk\n2026-12-30 15:49:01.643   Creating the icon.\n2026-12-30 15:49:01.662   Successfully created the icon.\n2026-12-30 15:49:01.669   Saving uninstall information.\n2026-12-30 15:49:01.669   Renaming uninstaller.\n2026-12-30 15:49:01.673   Deleting uninstall key left over from previous non administrative install.\n2026-12-30 15:49:01.673   Creating new uninstall key: HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{D9E5A4D7-7D4D-4B7A-93E7-1B6C0F0A9201}_is1\n2026-12-30 15:49:01.673   Writing uninstall key values.\n2026-12-30 15:49:01.674   Detected previous administrative 64-bit install? No\n2026-12-30 15:49:01.674   Detected previous administrative 32-bit install? No\n2026-12-30 15:49:01.703   Installation process succeeded.\n2026-12-30 15:49:01.706   Need to restart Windows? No\n2026-12-30 15:49:01.710   Deinitializing Setup.\n2026-12-30 15:49:01.720   Log closed.\n",
+    "uninstall_log_tail": "1fvv428\\app\\_internal\\_tcl_data\\http1.0\n2026-12-30 15:49:06.463   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\\_internal\\_tcl_data\\encoding\n2026-12-30 15:49:06.464   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\\_internal\\_tcl_data\n2026-12-30 15:49:06.465   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\\_internal\\tcl8\\8.6\n2026-12-30 15:49:06.465   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\\_internal\\tcl8\\8.5\n2026-12-30 15:49:06.466   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\\_internal\\tcl8\\8.4\\platform\n2026-12-30 15:49:06.467   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\\_internal\\tcl8\\8.4\n2026-12-30 15:49:06.467   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\\_internal\\tcl8\n2026-12-30 15:49:06.469   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\\_internal\n2026-12-30 15:49:06.469   Deleting directory: \\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\CDM-G81-INSTALLER-01fvv428\\app\n2026-12-30 15:49:06.471   Failed to delete directory (145). Will retry later.\n2026-12-30 15:49:06.471   Deleting Uninstall data files.\n2026-12-30 15:49:06.471   Creating \"_unins-done.tmp\" file.\n"
   }
 }

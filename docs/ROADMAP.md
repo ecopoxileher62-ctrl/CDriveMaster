@@ -47,6 +47,11 @@
 - 证据：`docs/G8.2_WINDOWS_ACCEPTANCE_REPORT.md`、`docs/G8.2_SYSTEM_CORE_FUNCTION_REPORT.md`、`docs/G8.2_CLEANUP_SAFETY_LOOP_REPORT.md`、`docs/G8.2_DELIVERY_INDEX.md`、`docs/evidence/standard-user-acceptance-2026-12-30.json`。
 - 待完成：Windows 10 x64 构建与运行、真实 DPI 切换与多分辨率矩阵、高影响系统治理真实变更（带快照环境）、安装包代码签名。
 
+## G8.3 — 交付包发布与兼容收尾（P1 / 本机可执行项已完成，负责人：应用开发端）
+- 已完成：发布包入库 `release/0.10.5/`（安装包 + 便携包 + 完整 SHA-256 清单，干净 clone 校验通过）；交付包自动核验 15/15 PASS；两个 EXE 补齐 Windows 版本资源（0.10.5）并在构建时校验一致性；新增高影响系统治理真实变更验证脚本与系统治理页真实截图证据。
+- 证据：`docs/G8.3_STAGE_REPORT.md`、`docs/G8.3_DELIVERY_PACKAGE_VERIFICATION.json`、`docs/l4-evidence/system-governance.png`。
+- 待完成：带快照虚拟机执行 `tools/acceptance/g83_high_impact_live_verification.ps1`；Windows 10 x64 与真实 DPI 切换矩阵；安装包代码签名与 G9 发布候选。
+
 ## G8.4 — 修复实机缺陷（P2，进行中，负责人：应用开发端）
 - 已完成：L4 实机验收套件 `tools/acceptance/l4_live_acceptance.py` 6/6 PASS，并据此修复三项真实缺陷——主窗口固定几何导致内容裁切、`LongPathsEnabled=0` 下 >260 字符路径全面失败、关闭窗口残留 Tcl 报错；新增 14 项回归测试，全量 541 passed / 4 skipped。
 - 证据：`docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.md`、`docs/G8.4_L4_LIVE_ACCEPTANCE_REPORT.json`。

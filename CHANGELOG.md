@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.5 — G8.3 交付包发布与 Windows 版本资源修复
+- **发布包入库**：新增 `release/0.10.5/`，包含安装包、便携包与完整 SHA-256 清单（`sha256sum -c` 可校验），其他开发端 clone 后即可取回同一构建产物。
+- **真实缺陷修复**：两个 EXE 此前没有任何 Windows 版本资源（属性页与安装器无法识别版本）。新增 `packaging/windows/version_info.txt` 与 `version_info_cleanupcenter.txt`，重建后 `FileVersion`/`ProductVersion` 均为 0.10.5；`build_windows.ps1` 在版本资源与 `pyproject.toml` 不一致时直接拒绝打包。
+- 新增 `tools/acceptance/delivery_package_verification.py`：**15/15 PASS**，覆盖发布包完整性、清单一致、文件名/版本号一致、ZIP 内容与源码可导入。
+- 新增 `tools/acceptance/g83_high_impact_live_verification.ps1`：在带快照的测试机内按“记录 → 变更 → 复核 → 回退 → 验证回退”验证休眠、分页文件、还原点与卷影配额，并只读核对 WinRE/OEM 恢复分区。
+- 新增 `tools/acceptance/capture_governance_panel.py`，产出真实界面证据 `docs/l4-evidence/system-governance.png`（恢复能力只读面板与真实读取结果）。
+- 回归 **556 passed / 4 skipped / 0 failed**；安装链路 17/17 PASS；阶段报告 `docs/G8.3_STAGE_REPORT.md`。
+- 仍未验收：Windows 10、真实 DPI 切换矩阵、高影响系统治理真实变更、安装包代码签名。
+
 ## 0.10.5 — G8.2 系统级核心功能补齐与普通用户实机验收
 - **新增只读能力**：`analysis/restore_points.py` 只读列出系统还原点并给出保留建议（工具不删除还原点，Windows 无受支持的删除接口）；`analysis/vss_storage.py` 解析 `vssadmin list shadowstorage`（中英文输出）给出每卷已用/分配/上限，并读取分区表识别 WinRE/OEM 恢复分区，标记为 `protected`、不列为可回收，附微软官方风险提示。
 - **界面新增**「系统治理 → 恢复能力现状（只读，不会改动系统）」面板：一次点击读取还原点与卷影占用，用日常语言说明，不要求用户理解底层技术。

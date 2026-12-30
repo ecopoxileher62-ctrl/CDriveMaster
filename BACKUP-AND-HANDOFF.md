@@ -72,7 +72,9 @@
 - 额外修复：Windows 构建脚本 4 项缺陷、两份 PyInstaller spec 路径、Windows Update 只读诊断查询、验收清单契约措辞。
 - Windows 11 x64 便携版重建成功（ZIP SHA-256 `218e21f67d22bc6e33bdc3fe7f3558f3f1d6c01e675057aa1f3a687cd70873ac`）；修复两个 EXE 缺失 DPI 感知声明的真实打包缺陷，新增 `packaging/windows/cdm_windows.manifest` 与回归测试；pytest 521 passed / 4 skipped。
 - 隔离可恢复环境端到端验收 4/4 PASS（跨卷缓存清理、逻辑删除量与卷级净变化分开测量、删除失败回滚、中断恢复冲突阻断、同卷隔离与不覆盖恢复、中文/空格/深层路径启动），ZIP 解压与两个 EXE 启动 PASS；详见 `docs/G8.1_ISOLATED_ACCEPTANCE_REPORT.md`。
-- Inno Setup 编译器门禁已解除，Windows 11 x64 完整构建与安装/升级/卸载链路 17/17 PASS（见 `docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.md`）；Windows 10、真实 DPI/分辨率、长路径与高影响系统治理实机验收（G8.1）仍未完成。
+- Inno Setup 编译器门禁已解除，Windows 11 x64 完整构建与安装/升级/卸载链路 17/17 PASS（见 `docs/G8.1_INSTALLER_ACCEPTANCE_REPORT.md`）。
+- **发布包已纳入远端备份**：`release/0.10.5/` 内含安装包、便携包与完整 SHA-256 清单，干净 clone 后 `sha256sum -c SHA256SUMS.txt` 两项 OK（见 `docs/G8.3_STAGE_REPORT.md`）；自动化核验 `tools/acceptance/delivery_package_verification.py` 15/15 PASS。
+- Windows 10、真实 DPI/分辨率矩阵与高影响系统治理真实变更仍需独立环境完成。
 - G8.2 / G8.3 隔离环境验收：`tools/acceptance/g82_g83_isolated_acceptance.py` 13/13 PASS；修复 5 项高影响系统变更审计日志与风险披露缺陷；pytest 527 passed / 4 skipped / 0 failed。报告与缺陷清单见 `docs/G8.2_G8.3_ISOLATED_ACCEPTANCE_REPORT.md`、`docs/G8.2_G8.3_DEFECT_LIST.md`。真实高影响系统操作 L4 仍未执行。
 
 ## 5. 远端接手入口
