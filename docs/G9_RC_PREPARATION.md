@@ -118,3 +118,10 @@
 - 当前仍无真实 Win10/Win11 可回滚测试机，分页文件 WMI 变更/重启验证未执行；系统保护/VSS 的真实 Windows 查询、GUI 展示与 OEM/WinRE 机器差异仍待实机核验。G9 未放行。
 - 开发者 ChatGPT。下一步先读取本次 push 触发的 GitHub Actions 结果，修复 CI 失败；再扩展 WinRE/OEM 只读探测证据并核对 GUI 对 UNKNOWN 状态的展示。
 
+
+## 2027-01-01 — ChatGPT：首次 CI 失败修复（分页文件测试结构）
+
+- GitHub Actions 首次运行 `53029074640`：Windows 与 Ubuntu 两个 job 均失败。Windows 日志明确显示 `tests/test_pagefile_migration.py:61 IndentationError`，原因是前轮通过文本追加测试时，部分方法落在 `unittest.main()` 之后，且有一个测试引用未定义的临时目录变量；这是测试文件组织缺陷，不是产品运行时测试失败。
+- 已完整重建 `tests/test_pagefile_migration.py` 与 `tests/test_pagefile_snapshot_persistence.py`，将全部测试方法放回测试类和 main 入口之前，所有执行测试都使用隔离临时目录、注入目标盘只读检查器，并明确当前系统卷。未改变产品功能代码。
+- 修复后等待下一次 Actions 运行。尚不能报告通过；需查看 Windows/Ubuntu job 的实际 pytest 结果并继续修复。
+
