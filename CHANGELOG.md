@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 — ChatGPT：Windows 隔离路径规范化双平台回归通过
+
+- GitHub Actions `53031190350`：Windows **119 passed / 12 subtests passed**；Ubuntu **116 passed / 3 skipped / 12 subtests passed**。覆盖系统治理与新增临时文件隔离/到期清理回归。Windows 短路径/长路径别名修复通过对应隔离和到期测试，包含隔离目录不能放入 Temp 根目录的拒绝门。
+- 在同一 CI 中追加 WER 报告隔离测试，检查既有 Windows runner 的 WER 归档隔离失败是否可复现；尚待新运行结果。
+- 当前仍未对真实用户 Temp/WER 文件执行移动或删除；测试仅在临时目录中运行。
+
+
 ## 2027-01-01 — ChatGPT：Windows 临时文件隔离路径别名缺陷修复（待回归）
 
 - 最新恢复能力/WinRE/OEM 定向 CI 53030764878：Windows **97 passed / 12 subtests passed**；Ubuntu **94 passed / 3 skipped / 12 subtests passed**。GPT Recovery GUID、隐藏/无默认盘符保护识别和 GUI UNKNOWN 文案测试均通过。

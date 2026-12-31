@@ -171,3 +171,10 @@
 - 将临时文件隔离、隔离到期检查及其回归测试加入系统治理 CI，准备验证 Windows 短/长路径别名差异。该修复尚未运行新 CI；不能算已通过。
 - 全量 Windows 测试此前还存在 GUI runner Tcl/Tk 缺失、屏幕尺寸差异、临时路径别名、MAX_PATH 默认策略等失败；逐项区分中。没有真实用户文件被移动或删除。
 
+
+## 2027-01-01 — ChatGPT：Windows 隔离路径规范化双平台回归通过
+
+- GitHub Actions `53031190350`：Windows **119 passed / 12 subtests passed**；Ubuntu **116 passed / 3 skipped / 12 subtests passed**。覆盖系统治理与新增临时文件隔离/到期清理回归。Windows 短路径/长路径别名修复通过对应隔离和到期测试，包含隔离目录不能放入 Temp 根目录的拒绝门。
+- 在同一 CI 中追加 WER 报告隔离测试，检查既有 Windows runner 的 WER 归档隔离失败是否可复现；尚待新运行结果。
+- 当前仍未对真实用户 Temp/WER 文件执行移动或删除；测试仅在临时目录中运行。
+
