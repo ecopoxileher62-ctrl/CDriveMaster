@@ -44,10 +44,13 @@ def list_restore_points(
 
     script = (
         "$ErrorActionPreference='Stop'; "
-        "Get-ComputerRestorePoint | "
+        "$cfg=Get-CimInstance -Namespace root/default -ClassName SystemRestoreConfig -ErrorAction SilentlyContinue; "
+        "$enabled=$null;$rpStatus=$null;if($null -ne $cfg){$rpStatus=[int]$cfg.RPStatus;$enabled=($rpStatus -eq 1)}; "
+        "$points=@(Get-ComputerRestorePoint -ErrorAction SilentlyContinue | "
         "Sort-Object SequenceNumber -Descending | "
-        "Select-Object SequenceNumber,Description,CreationTime,RestorePointType | "
-        "ConvertTo-Json -Compress"
+        "Select-Object SequenceNumber,Description,CreationTime,RestorePointType); "
+        "[pscustomobject]@{ProtectionEnabled=$enabled;ProtectionStatus=$rpStatus;"
+        "RestorePoints=$points}|ConvertTo-Json -Depth 5 -Compress"
     )
     try:
         proc = runner(
@@ -111,11 +114,15 @@ def list_restore_points(
         }
 
     rows: list[dict] = []
+    protection_enabled = None
     if stdout:
         try:
             payload = json.loads(stdout)
         except json.JSONDecodeError:
             payload = None
+        if isinstance(payload, dict) and "RestorePoints" in payload:
+            protection_enabled = payload.get("ProtectionEnabled")
+            payload = payload.get("RestorePoints") or []
         if isinstance(payload, dict):
             payload = [payload]
         if isinstance(payload, list):
@@ -135,7 +142,8 @@ def list_restore_points(
         "read_only": True,
         "supported": True,
         "status": "OK",
-        "protection_enabled": True if rows else None,
+        "protection_enabled": protection_enabled if isinstance(protection_enabled, bool) else None,
+        "protection_status": "ENABLED" if protection_enabled is True else "DISABLED" if protection_enabled is False else "UNKNOWN",
         "system_protection_disabled": False,
         "restore_points": rows,
         "count": len(rows),
@@ -143,9 +151,13 @@ def list_restore_points(
             "keep_recent": RECOMMENDED_KEEP,
             "current": len(rows),
             "action": (
+                "系统保护未启用；先在系统保护设置中评估并启用，再创建新的还原点。不要为了释放空间清理现有还原点。"
+                if protection_enabled is False else
+                "系统保护状态未知；请先在系统保护界面核实，不要据此清理还原点。"
+                if protection_enabled is not True else
                 "建议在系统保护界面保留最近 %d 个还原点" % RECOMMENDED_KEEP
                 if len(rows) > RECOMMENDED_KEEP else
-                "还原点数量在建议范围内，无需清理"
+                "系统保护已启用；当前还原点数量在建议范围内，无需清理"
             ),
             "how": "控制面板 → 系统 → 系统保护 → 配置 → 删除（仅由用户在官方界面执行）",
         },

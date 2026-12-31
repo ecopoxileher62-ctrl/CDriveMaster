@@ -108,3 +108,13 @@
 - 新增/扩展定向测试：目标盘空间在计划后不足、文件系统变化、计划系统盘与当前系统卷不符、PREPARED 日志失败阻断、最终日志失败保留命令结果。测试已写入仓库但**本轮未能在 Windows 或本地 Python 测试环境执行**；不得宣称通过。真实 WMI 修改、回滚和重启后状态仍需隔离 Windows 虚拟机验证。
 - 开发者 ChatGPT。没有运行任何真实分页文件配置变更。G9 未放行；下一步先在可回滚 Windows 虚拟机中跑分页文件事务测试及重启验证，再复核 VSS/还原点和 WinRE/OEM 保护，之后才构建安装包。
 
+
+## 2027-01-01 — ChatGPT：G9 候选 / 恢复能力只读核验加固与 CI 首次接入
+
+- 基线 `150c57cd47b6e7ea68bc5ad081d7d45db2f4b20f`。审查还原点模块发现此前用“是否有还原点”推断“系统保护是否开启”，会把“保护已开启但尚无还原点”误报为未知，也无法识别“保护关闭但仍存在旧还原点”。现在独立读取 `root/default:SystemRestoreConfig.RPStatus`，并单独枚举还原点；查询失败时保护状态保持 UNKNOWN，不从数量推断。系统保护关闭或状态未知时，保留策略不再建议清理还原点。仍只读，不创建/删除还原点。
+- 审查 VSS 模块发现分区表查询失败、超时或 JSON 异常会被降级为空列表，随后把 VSS 已用空间标为可回收。现在分区元数据读取失败时标记 inventory UNKNOWN，所有相关卷 reclaimable=false（fail closed）；成功读取后才分类，Recovery/Reserved 类型分区继续保护。未调整配额、未删除卷影副本、未修改分区。
+- 新增还原点状态测试与 VSS 分区查询失败/正常/Recovery 分区测试。注意：本轮测试代码已入库，**尚未执行测试**；需要 GitHub Actions 首次运行确认结果。
+- 新增 `.github/workflows/unit-tests.yml`，推送/PR 后在 Ubuntu 与 Windows 托管 runner 上运行 Python 3.11 compileall + pytest。Windows runner 是托管 Windows Server 环境，仅用于自动化单元测试，不作为 Windows 10/11 客户端实机验收，也不运行真实系统治理变更或构建正式客户端安装包。
+- 当前仍无真实 Win10/Win11 可回滚测试机，分页文件 WMI 变更/重启验证未执行；系统保护/VSS 的真实 Windows 查询、GUI 展示与 OEM/WinRE 机器差异仍待实机核验。G9 未放行。
+- 开发者 ChatGPT。下一步先读取本次 push 触发的 GitHub Actions 结果，修复 CI 失败；再扩展 WinRE/OEM 只读探测证据并核对 GUI 对 UNKNOWN 状态的展示。
+

@@ -97,20 +97,22 @@ def _list_recovery_partitions(runner=subprocess.run, timeout: int = 60) -> list[
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=timeout, check=False, shell=False,
         )
-    except (subprocess.TimeoutExpired, OSError):
-        return []
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        raise OSError("无法读取 Windows 分区表") from exc
     if proc.returncode != 0:
-        return []
+        raise OSError((proc.stderr or proc.stdout or "分区表查询失败")[-1200:])
     import json
 
     try:
         payload = json.loads((proc.stdout or "").strip() or "null")
-    except json.JSONDecodeError:
-        return []
+    except json.JSONDecodeError as exc:
+        raise ValueError("分区表响应不是有效 JSON") from exc
+    if payload is None:
+        raise ValueError("分区表查询没有返回可验证的数据")
     if isinstance(payload, dict):
         payload = [payload]
     if not isinstance(payload, list):
-        return []
+        raise ValueError("分区表响应格式异常")
     partitions = []
     for item in payload:
         if not isinstance(item, dict):
@@ -174,10 +176,18 @@ def inspect_vss_storage(
 
     output = (proc.stdout or "") + (proc.stderr or "")
     volumes = parse_shadowstorage_output(output)
-    partitions = _list_recovery_partitions(runner=runner, timeout=timeout)
+    try:
+        partitions = _list_recovery_partitions(runner=runner, timeout=timeout)
+        partition_inventory_status = "VERIFIED"
+        partition_inventory_error = None
+    except (OSError, ValueError) as exc:
+        partitions = []
+        partition_inventory_status = "UNKNOWN"
+        partition_inventory_error = repr(exc)
     recovery_partitions = [
         item for item in partitions
         if str(item.get("type") or "").casefold() in ("recovery", "reserved")
+        or "recovery" in str(item.get("type") or "").casefold()
     ]
     protected_drives = set()
     for item in recovery_partitions:
@@ -189,8 +199,12 @@ def inspect_vss_storage(
         drive = volume.get("drive")
         is_protected = bool(drive and drive in protected_drives)
         volume["recovery_partition"] = is_protected
-        volume["protected"] = is_protected
-        volume["reclaimable"] = not is_protected
+        # Fail closed: if partition inventory failed, never label used VSS space
+        # reclaimable. The tool does not delete partitions, but the UI must not
+        # imply a safe cleanup opportunity without verified recovery metadata.
+        volume["protection_status"] = "VERIFIED" if partition_inventory_status == "VERIFIED" else "UNKNOWN"
+        volume["protected"] = is_protected or partition_inventory_status != "VERIFIED"
+        volume["reclaimable"] = not volume["protected"]
 
     used_total = sum(int(item.get("used_bytes") or 0) for item in volumes)
     max_total = sum(int(item.get("maximum_bytes") or 0) for item in volumes)
@@ -211,6 +225,8 @@ def inspect_vss_storage(
             "maximum_bytes": max_total,
         },
         "recovery_protection": {
+            "inventory_status": partition_inventory_status,
+            "inventory_error": partition_inventory_error,
             "recovery_partitions": recovery_partitions,
             "protected_drives": sorted(protected_drives),
             "policy": (
