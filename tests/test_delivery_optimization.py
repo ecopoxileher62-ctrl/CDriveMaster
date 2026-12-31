@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from unittest.mock import patch
 from types import SimpleNamespace
 from cdrivemaster.maintenance.delivery_optimization import (
     clear_delivery_optimization_cache, CONFIRM_TOKEN, POWERSHELL_SCRIPT
@@ -8,6 +10,13 @@ class Disk:
     def __init__(self, free): self.free=free
 
 class DeliveryOptimizationTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        journal_patch = patch("cdrivemaster.system_change_journal._journal_directory", return_value=tmp.name)
+        journal_patch.start()
+        self.addCleanup(journal_patch.stop)
+
     def test_requires_confirmation(self):
         with self.assertRaises(PermissionError):
             clear_delivery_optimization_cache(is_windows=True,admin_check=lambda:True)
@@ -60,11 +69,12 @@ class DeliveryOptimizationTests(unittest.TestCase):
             free_space_reader=lambda _:Disk(next(values)))
         self.assertEqual(report["measured_net_free_delta_bytes"],80)
 
-    def test_timeout_is_propagated(self):
+    def test_timeout_is_reported_without_claiming_success(self):
         def runner(*a,**k): raise TimeoutError("timeout")
-        with self.assertRaises(TimeoutError):
-            clear_delivery_optimization_cache(
-                confirmation=CONFIRM_TOKEN,runner=runner,executable="powershell.exe",
-                is_windows=True,admin_check=lambda:True,free_space_reader=lambda _:Disk(1000))
+        result=clear_delivery_optimization_cache(
+            confirmation=CONFIRM_TOKEN,runner=runner,executable="powershell.exe",
+            is_windows=True,admin_check=lambda:True,free_space_reader=lambda _:Disk(1000))
+        self.assertEqual(result["status"],"TIMEOUT_OR_STILL_RUNNING")
+        self.assertIsNone(result["measured_net_free_delta_bytes"])
 
 if __name__=="__main__": unittest.main()

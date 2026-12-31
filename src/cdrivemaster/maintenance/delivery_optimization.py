@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-from datetime import datetime, timezone
+from .system_cleanup import run_journaled_cleanup
 
 CONFIRM_TOKEN = "CLEAR_DELIVERY_OPTIMIZATION_CACHE"
 POWERSHELL_SCRIPT = (
@@ -58,8 +58,8 @@ def clear_delivery_optimization_cache(
     executable: str | None = None,
     is_windows: bool | None = None,
     admin_check=None,
-    free_space_reader=shutil.disk_usage,
-    system_root: str = "C:\\",
+    free_space_reader=None,
+    system_root: str | None = None,
 ) -> dict:
     """Clear only Delivery Optimization's managed cache via Microsoft's PowerShell cmdlet."""
     if confirmation != CONFIRM_TOKEN:
@@ -70,31 +70,28 @@ def clear_delivery_optimization_cache(
     checker = admin_check or _is_admin
     if not checker():
         raise PermissionError("该系统缓存维护需要管理员权限；本工具不会自动提权")
-    before = int(free_space_reader(system_root).free)
-    result = _run_powershell(
-        POWERSHELL_SCRIPT, runner=runner, executable=executable, timeout=1800
-    )
-    after = int(free_space_reader(system_root).free)
-    success_marker = "DELIVERY_OPTIMIZATION_CACHE_CLEAR_COMPLETED" in result["stdout"]
-    succeeded = result["returncode"] == 0 and success_marker
+    shell = executable or _find_powershell()
+    if not shell:
+        raise FileNotFoundError("未找到 PowerShell；未执行任何操作")
+    command = [shell, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", POWERSHELL_SCRIPT]
+    def succeeded(result):
+        return (result["returncode"] == 0 and
+                "DELIVERY_OPTIMIZATION_CACHE_CLEAR_COMPLETED" in result["stdout"].splitlines())
+    result = run_journaled_cleanup(
+        operation="DELIVERY_OPTIMIZATION_CACHE_CLEANUP", command=command,
+        invoke=lambda: _run_powershell(POWERSHELL_SCRIPT, runner=runner, executable=shell, timeout=1800),
+        success=succeeded, confirmation=CONFIRM_TOKEN, system_root=system_root,
+        free_space_reader=free_space_reader)
     return {
+        **result,
         "schema": "cdrivemaster.delivery-optimization-cache-cleanup.v1",
-        "status": "SUCCEEDED" if succeeded else "FAILED",
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "free_before_bytes": before,
-        "free_after_bytes": after,
-        "measured_net_free_delta_bytes": after - before,
-        "command": result["command"],
-        "returncode": result["returncode"],
-        "stdout": result["stdout"],
-        "stderr": result["stderr"],
-        "success_marker_seen": success_marker,
+        "success_marker_seen": "DELIVERY_OPTIMIZATION_CACHE_CLEAR_COMPLETED" in result["stdout"].splitlines(),
         "scope": "仅 Windows Delivery Optimization 管理的缓存",
         "other_windows_update_data_touched": False,
         "personal_files_touched": False,
         "rollback_guaranteed": False,
         "notice": (
             "通过 Windows DeliveryOptimization 模块的 Delete-DeliveryOptimizationCache 官方 cmdlet 清理。"
-            "不直接删除缓存目录；此操作不保证可撤销，实际释放量以卷级净空间变化为准。"
+            "不直接删除缓存目录；此操作不保证可撤销，系统卷净变化可能受同期活动影响；若缓存位于其他卷，不能据此计算其释放量。超时或日志异常时先检查系统维护状态，不要立即重试。"
         ),
     }

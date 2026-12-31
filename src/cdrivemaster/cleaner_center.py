@@ -544,7 +544,9 @@ class CacheCleanupCenter:
                     self._set_detail(json.dumps(payload, ensure_ascii=False, indent=2))
                     self.status.set(
                         f"传递优化缓存维护：{payload.get('status')}；"
-                        f"卷级可用空间净变化 {format_bytes(payload.get('measured_net_free_delta_bytes', 0))}。"
+                        f"系统卷可用空间净变化 {format_bytes(payload.get('measured_net_free_delta_bytes'))}。"
+                        + (" 最终日志未保存，请检查维护状态，勿立即重试。" if payload.get("journal_persisted") is False else "")
+                        + (" 命令超时，先检查系统维护状态，勿立即重试。" if payload.get("status") == "TIMEOUT_OR_STILL_RUNNING" else "")
                     )
                     ledger_note = self._record_space_result(payload, "Delivery Optimization")
                     self._set_detail(json.dumps(payload, ensure_ascii=False, indent=2) + ledger_note)
@@ -560,7 +562,9 @@ class CacheCleanupCenter:
                     self._set_detail(json.dumps(payload, ensure_ascii=False, indent=2))
                     self.status.set(
                         f"Windows 组件存储维护：{payload.get('status')}；"
-                        f"卷级可用空间净变化 {format_bytes(payload.get('measured_net_free_delta_bytes', 0))}。"
+                        f"系统卷可用空间净变化 {format_bytes(payload.get('measured_net_free_delta_bytes'))}。"
+                        + (" 最终日志未保存，请检查维护状态，勿立即重试。" if payload.get("journal_persisted") is False else "")
+                        + (" 命令超时，先检查系统维护状态，勿立即重试。" if payload.get("status") == "TIMEOUT_OR_STILL_RUNNING" else "")
                     )
                     ledger_note = self._record_space_result(payload, "Windows DISM")
                     self._set_detail(json.dumps(payload, ensure_ascii=False, indent=2) + ledger_note)
