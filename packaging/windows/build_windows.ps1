@@ -92,6 +92,40 @@ if (-not (Test-Path $CleanupExe)) { throw "Cleanup center EXE missing: $CleanupE
 if ((Get-Item $MainExe).Length -lt 1MB) { throw "Main EXE is unexpectedly small; packaging may be incomplete." }
 if ((Get-Item $CleanupExe).Length -lt 1MB) { throw "Cleanup center EXE is unexpectedly small; packaging may be incomplete." }
 
+# Optional Authenticode signing. Nothing is signed unless a certificate is supplied,
+# and a signature that does not verify is treated as a build failure.
+if ($SignPfx) {
+    $SignTool = Get-Command signtool.exe -ErrorAction SilentlyContinue
+    if (-not $SignTool) {
+        $SdkTool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -Recurse -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1
+        if ($SdkTool) { $SignTool = [pscustomobject]@{ Source = $SdkTool.FullName } }
+    }
+    if (-not $SignTool) {
+        throw "signtool.exe was not found. Install the Windows SDK or build without -SignPfx."
+    }
+    if (-not (Test-Path $SignPfx)) { throw "Signing certificate not found: $SignPfx" }
+}
+
+function Invoke-ReleaseSignature {
+    param([Parameter(Mandatory=$true)][string]$Target)
+    if (-not $SignPfx) { return }
+    & $SignTool.Source sign /f $SignPfx /p $SignPassword /fd SHA256 /tr $TimestampUrl /td SHA256 $Target
+    if ($LASTEXITCODE -ne 0) { throw "signtool failed for $Target" }
+    $Signature = Get-AuthenticodeSignature -FilePath $Target
+    if ($Signature.Status -ne "Valid") {
+        throw "Authenticode signature for $Target is not valid (status: $($Signature.Status))."
+    }
+    if (-not $Signature.TimeStamperCertificate) {
+        throw "Signature for $Target has no timestamp certificate."
+    }
+    Write-Host "Signed $Target (status: $($Signature.Status), timestamped)"
+}
+
+# Sign the payloads before any copy, compression or installer compilation.
+Invoke-ReleaseSignature -Target $MainExe
+Invoke-ReleaseSignature -Target $CleanupExe
+
 $Release = Join-Path $Dist "CDriveMaster-Portable"
 New-Item -ItemType Directory -Path $Release -Force | Out-Null
 Copy-Item (Join-Path $Dist "CDriveMaster\*") $Release -Recurse -Force
@@ -122,38 +156,12 @@ if (-not $SkipInstaller) {
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer compilation failed." }
     $Installer = Join-Path $Dist "CDriveMaster-$Version-Windows-x64-Setup.exe"
     if (-not (Test-Path $Installer)) { throw "Installer EXE missing: $Installer" }
+    # Hash the final installer bytes, after optional signing.
+    Invoke-ReleaseSignature -Target $Installer
     $InstallerHash = (Get-FileHash -Algorithm SHA256 $Installer).Hash.ToLowerInvariant()
     "$InstallerHash  $(Split-Path -Leaf $Installer)" | Set-Content -Encoding ascii "$Installer.sha256"
 }
 
-# Optional Authenticode signing. Nothing is signed unless a certificate is supplied,
-# and a signature that does not verify is treated as a build failure.
-if ($SignPfx) {
-    $SignTool = Get-Command signtool.exe -ErrorAction SilentlyContinue
-    if (-not $SignTool) {
-        $SdkTool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -Recurse -ErrorAction SilentlyContinue |
-            Sort-Object FullName -Descending | Select-Object -First 1
-        if ($SdkTool) { $SignTool = [pscustomobject]@{ Source = $SdkTool.FullName } }
-    }
-    if (-not $SignTool) {
-        throw "signtool.exe was not found. Install the Windows SDK or build without -SignPfx."
-    }
-    if (-not (Test-Path $SignPfx)) { throw "Signing certificate not found: $SignPfx" }
-    $SignTargets = @($MainExe, $CleanupExe)
-    if (-not $SkipInstaller) { $SignTargets += $Installer }
-    foreach ($Target in $SignTargets) {
-        & $SignTool.Source sign /f $SignPfx /p $SignPassword /fd SHA256 /tr $TimestampUrl /td SHA256 $Target
-        if ($LASTEXITCODE -ne 0) { throw "signtool failed for $Target" }
-        $Signature = Get-AuthenticodeSignature -FilePath $Target
-        if ($Signature.Status -ne "Valid") {
-            throw "Authenticode signature for $Target is not valid (status: $($Signature.Status))."
-        }
-        if (-not $Signature.TimeStamperCertificate) {
-            throw "Signature for $Target has no timestamp certificate."
-        }
-        Write-Host "Signed $Target (status: $($Signature.Status), timestamped)"
-    }
-}
 
 Write-Host "Portable release created: $Zip"
 Write-Host "SHA-256: $Hash"
