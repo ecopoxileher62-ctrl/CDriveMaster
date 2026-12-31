@@ -1,5 +1,13 @@
 # C Drive Master — 跨端接续开发提示词（0.10.5）
 
+## 2027-01-01 — ChatGPT：Windows 临时文件隔离路径别名缺陷修复（待回归）
+
+- 最新恢复能力/WinRE/OEM 定向 CI 53030764878：Windows **97 passed / 12 subtests passed**；Ubuntu **94 passed / 3 skipped / 12 subtests passed**。GPT Recovery GUID、隐藏/无默认盘符保护识别和 GUI UNKNOWN 文案测试均通过。
+- 复核此前 Windows 全量测试失败发现真实路径安全/兼容缺陷：隔离根使用 Path.resolve() 返回 Windows 短路径（8.3），预览候选或用户选择的隔离目标仍为长路径；原 _is_within 仅作词法父子比较，导致合法候选被误判越界，也可能漏掉“隔离目录位于 Temp 内部”的拒绝条件。现改为对路径做真实路径规范化、大小写规范化及 commonpath 比较；移动前对候选做严格解析后再计算相对路径；隔离目标内部检查也使用规范化路径。
+- 将临时文件隔离、隔离到期检查及其回归测试加入系统治理 CI，准备验证 Windows 短/长路径别名差异。该修复尚未运行新 CI；不能算已通过。
+- 全量 Windows 测试此前还存在 GUI runner Tcl/Tk 缺失、屏幕尺寸差异、临时路径别名、MAX_PATH 默认策略等失败；逐项区分中。没有真实用户文件被移动或删除。
+
+
 ## 2027-01-01 — ChatGPT：WinRE/OEM 回归测试数据修正
 
 - 本次 Actions `53030625710`：Ubuntu 系统治理回归为 `93 passed / 3 skipped / 12 subtests passed`，仅 1 项新 VSS 测试失败；Windows job 仍在执行时发现同一测试数据问题。失败是 Python 测试夹具将 JSON 布尔值写成小写裸标识符 `true`，导致 NameError，不是产品代码失败。

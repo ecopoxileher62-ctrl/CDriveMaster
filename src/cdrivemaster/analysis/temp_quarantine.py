@@ -22,8 +22,18 @@ def _is_reparse(path: Path) -> bool:
 
 
 def _is_within(path: Path, root: Path) -> bool:
-    return (path.is_absolute() and root.is_absolute() and ".." not in path.parts
-            and ".." not in root.parts and path != root and path.is_relative_to(root))
+    """Compare canonical filesystem paths, including Windows long/short aliases."""
+    if (not path.is_absolute() or not root.is_absolute()
+            or ".." in path.parts or ".." in root.parts):
+        return False
+    try:
+        canonical_path = os.path.realpath(os.fspath(path))
+        canonical_root = os.path.realpath(os.fspath(root))
+        path_key = os.path.normcase(os.path.normpath(canonical_path))
+        root_key = os.path.normcase(os.path.normpath(canonical_root))
+        return path_key != root_key and os.path.commonpath([path_key, root_key]) == root_key
+    except (OSError, ValueError):
+        return False
 
 
 def _reject_reparse_ancestors(path: Path) -> bool:
@@ -86,7 +96,8 @@ def quarantine_stale_temp_files(
     quarantine = Path(quarantine_root).expanduser().absolute()
     if quarantine.exists() and (_is_reparse(quarantine) or not quarantine.is_dir()):
         raise ValueError("隔离目录无效")
-    if quarantine == source_root or source_root in quarantine.parents:
+    quarantine_canonical = Path(os.path.realpath(os.fspath(quarantine)))
+    if quarantine_canonical == source_root or _is_within(quarantine_canonical, source_root):
         raise ValueError("隔离目录不能位于待处理 Temp 目录内部")
     parent = quarantine.parent
     while not parent.exists() and parent != parent.parent:
@@ -107,10 +118,15 @@ def quarantine_stale_temp_files(
     moved, failures, changed, moved_bytes = [], [], 0, 0
     try:
         for candidate in preview.get("candidates", []):
-            item = Path(candidate["path"])
+            raw_item = Path(candidate["path"])
+            item = raw_item
             try:
+                if not _is_within(raw_item, source_root) or _reject_reparse_ancestors(raw_item):
+                    failures.append({"path": str(raw_item), "reason": "路径越界或链接/重解析点"})
+                    continue
+                item = raw_item.resolve(strict=True)
                 if not _is_within(item, source_root) or _reject_reparse_ancestors(item):
-                    failures.append({"path": str(item), "reason": "路径越界或链接/重解析点"})
+                    failures.append({"path": str(raw_item), "reason": "规范化后路径越界或链接/重解析点"})
                     continue
                 st = item.stat(follow_symlinks=False)
                 if not item.is_file() or st.st_mtime > cutoff or st.st_mtime > current:
