@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .temp_quarantine import (
     MANIFEST_SCHEMA,
-    _is_reparse,
+    _is_within,
     _reject_reparse_ancestors,
     _sha256_file,
 )
@@ -27,7 +28,10 @@ def build_quarantine_expiry_plan(
     """Read-only eligibility plan; never deletes or modifies quarantined content."""
     if int(retention_days) < 30:
         raise ValueError("隔离保留期不得少于 30 天")
-    manifest_file = Path(manifest_path).resolve(strict=True)
+    raw_manifest = Path(manifest_path).absolute()
+    if _reject_reparse_ancestors(raw_manifest):
+        raise ValueError("隔离清单路径异常")
+    manifest_file = raw_manifest.resolve(strict=True)
     if _reject_reparse_ancestors(manifest_file) or not manifest_file.is_file():
         raise ValueError("隔离清单路径无效")
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
@@ -48,7 +52,7 @@ def build_quarantine_expiry_plan(
         stored = Path(entry.get("quarantined_path", ""))
         reason = None
         try:
-            if not stored.is_relative_to(batch_root):
+            if not _is_within(stored, batch_root) or stored == manifest_file:
                 reason = "隔离文件路径越界"
             elif _reject_reparse_ancestors(stored):
                 reason = "路径包含链接或重解析点，拒绝处理"
@@ -125,7 +129,7 @@ def permanently_delete_expired_quarantine(
         try:
             # Revalidate immediately before unlink to catch changes after preview.
             row = eligible_by_path[raw_path]
-            if not path.is_relative_to(Path(plan["manifest_path"]).parent):
+            if not _is_within(path, manifest_file.parent) or path == manifest_file:
                 raise ValueError("路径越界")
             if _reject_reparse_ancestors(path) or not path.is_file():
                 raise ValueError("文件路径异常")
@@ -154,9 +158,19 @@ def permanently_delete_expired_quarantine(
         "deleted": deleted,
         "failures": failed,
     })
-    temp_manifest = manifest_file.with_suffix(".json.tmp")
-    temp_manifest.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(temp_manifest, manifest_file)
+    # Exclusive, unique scratch file: never overwrite a legacy quarantined payload.
+    temp_manifest = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=manifest_file.parent,
+                                         prefix=".manifest-", suffix=".tmp", delete=False) as stream:
+            temp_manifest = Path(stream.name)
+            json.dump(manifest, stream, ensure_ascii=False, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_manifest, manifest_file)
+    finally:
+        if temp_manifest is not None:
+            temp_manifest.unlink(missing_ok=True)
     return {
         "schema": "cdrivemaster.quarantine-expiry-delete-result.v1",
         "status": "SUCCEEDED" if not failed else "PARTIAL" if deleted else "FAILED",

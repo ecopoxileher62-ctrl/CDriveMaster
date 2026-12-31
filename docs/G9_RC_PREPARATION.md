@@ -29,3 +29,14 @@
 ## 第二批：签名与哈希顺序修复
 
 开发端：ChatGPT。基线 `e1836b5a63e2a1fcd2db1d6909a3e4c46b9a4481`。远端 build_windows.ps1 与本地复原文件 blob SHA 一致（8b2bc4d5267a9cccfc9deea317b116692f0dad2b）。新增 3 项静态顺序测试，旧脚本 2 failed / 1 passed；修复后合并本轮四个测试文件定向运行 27 passed, 6 subtests passed in 0.36s。没有 Windows PowerShell/SignTool，不声称实际签名或构建通过。
+
+## 2026-12-31 — ChatGPT：临时文件隔离/恢复缺陷修复（G9 候选准备）
+
+- 基线 `a8babc69a93606abc62626dbe031eef7f347c61d`。五项真实缺陷在隔离目录中先复现（5 failed），后修复：隔离文件名 manifest.json 被清单覆盖、移动后哈希读取失败导致恢复清单漏项、含 .. 的候选越界移动、含 .. 的清单项被误判可永久删除、固定 manifest.json.tmp 更新路径覆盖历史隔离文件。
+- 新批次使用 payload 子目录存储原文件，保持清单字段与旧批次路径兼容；移动后立即登记恢复项，再做哈希校验；隔离、恢复及到期清理拒绝路径越界；到期清单使用独占随机临时文件更新。未放宽 30 天保留期、确认短语或哈希门禁。
+- 本轮 5 项新增回归；连同既有定向测试共 49 passed / 6 subtests passed，修改源码 compileall 通过。Linux 隔离测试，非最新全量或 Windows 实机。远端源码/测试 blob 与本地测试版本一致。
+- 未完成：断电/进程强杀时的持久事务日志、Windows junction 与并发路径替换、完整 Windows 构建及验收。没有重建安装包。下一轮优先核心瘦身收益和使用体验，Windows 构建环境仍是交付阻断。
+- 详细记录：`docs/G9_RC_PREPARATION.md`。开发者 ChatGPT。
+
+测试命令：`PYTHONPATH=src python -m pytest -q tests/test_temp_quarantine_regressions.py tests/test_temp_quarantine.py tests/test_quarantine_expiry.py tests/test_temp_cleaner.py tests/test_space_measurement.py tests/test_cleanup_measurement.py tests/test_release_signing_order.py`；49 passed, 6 subtests passed in 0.33s。
+历史 G8.0.6 工作区中本轮两份修改前源码与原隔离/到期测试文件 blob 已对照远端一致；其余定向文件沿用上一轮已核对版本。未声称最新整仓克隆。

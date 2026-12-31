@@ -21,10 +21,23 @@ def _is_reparse(path: Path) -> bool:
     return path.is_symlink() or bool(int(getattr(st, "st_file_attributes", 0)) & 0x400)
 
 
+def _is_within(path: Path, root: Path) -> bool:
+    return (path.is_absolute() and root.is_absolute() and ".." not in path.parts
+            and ".." not in root.parts and path != root and path.is_relative_to(root))
+
+
 def _reject_reparse_ancestors(path: Path) -> bool:
+    if not path.is_absolute() or ".." in path.parts:
+        return True
     current = path
     while True:
-        if current.exists() and _is_reparse(current):
+        try:
+            st = current.lstat()
+            if current.is_symlink() or int(getattr(st, "st_file_attributes", 0)) & 0x400:
+                return True
+        except FileNotFoundError:
+            pass
+        except OSError:
             return True
         if current.parent == current:
             return False
@@ -64,7 +77,10 @@ def quarantine_stale_temp_files(
         raise ValueError("临时文件预览格式无效")
     if preview.get("errors") or preview.get("truncated"):
         raise RuntimeError("扫描存在异常或不完整，拒绝隔离")
-    source_root = Path(preview["path"]).resolve(strict=True)
+    raw_root = Path(preview["path"])
+    if _reject_reparse_ancestors(raw_root):
+        raise ValueError("源目录包含链接或异常路径")
+    source_root = raw_root.resolve(strict=True)
     if not source_root.is_dir() or source_root.name.casefold() != "temp":
         raise ValueError("源目录不是有效的标准 Temp 目录")
     quarantine = Path(quarantine_root).expanduser().absolute()
@@ -86,12 +102,14 @@ def quarantine_stale_temp_files(
     batch_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     batch_root = quarantine / batch_id
     batch_root.mkdir()
+    payload_root = batch_root / "payload"
+    payload_root.mkdir()
     moved, failures, changed, moved_bytes = [], [], 0, 0
     try:
         for candidate in preview.get("candidates", []):
             item = Path(candidate["path"])
             try:
-                if not item.is_relative_to(source_root) or _reject_reparse_ancestors(item):
+                if not _is_within(item, source_root) or _reject_reparse_ancestors(item):
                     failures.append({"path": str(item), "reason": "路径越界或链接/重解析点"})
                     continue
                 st = item.stat(follow_symlinks=False)
@@ -110,21 +128,13 @@ def quarantine_stale_temp_files(
                     changed += 1
                     continue
                 relative = item.relative_to(source_root)
-                destination = batch_root / relative
+                destination = payload_root / relative
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                if destination.exists() or _reject_reparse_ancestors(destination.parent):
+                if os.path.lexists(destination) or _reject_reparse_ancestors(destination.parent):
                     failures.append({"path": str(item), "reason": "隔离目标冲突或路径异常"})
                     continue
                 os.replace(item, destination)
-                # Verify bytes after the atomic same-volume move. Roll back this
-                # individual item immediately if content does not match.
-                stored_sha256 = _sha256_file(destination)
-                if stored_sha256 != source_sha256:
-                    if not item.exists():
-                        item.parent.mkdir(parents=True, exist_ok=True)
-                        os.replace(destination, item)
-                    failures.append({"path": str(item), "reason": "隔离后 SHA-256 校验失败，已尝试原位回滚"})
-                    continue
+                # Record the move before any fallible post-move verification.
                 moved.append({
                     "original_path": str(item),
                     "quarantined_path": str(destination),
@@ -134,6 +144,19 @@ def quarantine_stale_temp_files(
                     "sha256": source_sha256,
                 })
                 moved_bytes += int(st.st_size)
+                try:
+                    stored_sha256 = _sha256_file(destination)
+                except OSError as exc:
+                    failures.append({"path": str(item), "reason": f"隔离后读取失败，保留恢复记录：{exc!r}"})
+                    continue
+                if stored_sha256 != source_sha256:
+                    if not os.path.lexists(item) and not _reject_reparse_ancestors(item.parent):
+                        item.parent.mkdir(parents=True, exist_ok=True)
+                        os.replace(destination, item)
+                        moved.pop()
+                        moved_bytes -= int(st.st_size)
+                    failures.append({"path": str(item), "reason": "隔离后 SHA-256 校验失败，未回滚的文件保留恢复记录"})
+                    continue
             except FileNotFoundError:
                 changed += 1
             except OSError as exc:
@@ -154,7 +177,9 @@ def quarantine_stale_temp_files(
             try:
                 original = Path(entry["original_path"])
                 stored = Path(entry["quarantined_path"])
-                if stored.exists() and not original.exists():
+                if (stored.exists() and not os.path.lexists(original)
+                        and not _reject_reparse_ancestors(stored)
+                        and not _reject_reparse_ancestors(original.parent)):
                     original.parent.mkdir(parents=True, exist_ok=True)
                     os.replace(stored, original)
             except OSError:
@@ -181,7 +206,10 @@ def quarantine_stale_temp_files(
 def restore_stale_temp_quarantine(manifest_path: str | Path, confirmation: str = "") -> dict:
     if confirmation != "RESTORE_STALE_TEMP_FILES":
         raise PermissionError("必须输入确认短语 RESTORE_STALE_TEMP_FILES")
-    manifest_file = Path(manifest_path).resolve(strict=True)
+    raw_manifest = Path(manifest_path).absolute()
+    if _reject_reparse_ancestors(raw_manifest):
+        raise ValueError("隔离清单路径异常")
+    manifest_file = raw_manifest.resolve(strict=True)
     if _reject_reparse_ancestors(manifest_file) or not manifest_file.is_file():
         raise ValueError("隔离清单路径无效")
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
@@ -193,13 +221,13 @@ def restore_stale_temp_quarantine(manifest_path: str | Path, confirmation: str =
         stored = Path(entry["quarantined_path"])
         original = Path(entry["original_path"])
         try:
-            if not stored.is_relative_to(batch_root) or _reject_reparse_ancestors(stored):
+            if not _is_within(stored, batch_root) or stored == manifest_file or _reject_reparse_ancestors(stored):
                 failures.append({"path": str(stored), "reason": "隔离路径越界或异常"})
                 continue
-            if not original.is_relative_to(Path(manifest["source_root"])) or _reject_reparse_ancestors(original.parent):
+            if not _is_within(original, Path(manifest["source_root"])) or _reject_reparse_ancestors(original.parent):
                 failures.append({"path": str(original), "reason": "原路径越界或异常"})
                 continue
-            if original.exists():
+            if os.path.lexists(original):
                 conflicts.append(str(original))
                 continue
             if not stored.is_file():
