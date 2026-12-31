@@ -119,7 +119,8 @@ def build_pagefile_migration_plan(
 
 def execute_pagefile_migration(
     plan:dict, *, confirmation:str="", runner=subprocess.run,
-    admin_check=None, timeout:int=90
+    admin_check=None, timeout:int=90, destination_inspector=None,
+    current_system_drive: str | None = None
 )->dict:
     if plan.get("schema")!=PLAN_SCHEMA or plan.get("supported") is not True:
         raise ValueError("分页文件迁移计划无效")
@@ -134,7 +135,38 @@ def execute_pagefile_migration(
     if not admin_check():
         raise PermissionError("需要管理员权限；本工具不会自动提权")
 
-    dest=plan["destination_drive"]
+    dest=str(plan.get("destination_drive","")).upper().rstrip("\\\\/")
+    sysdrive=str(plan.get("system_drive","")).upper().rstrip("\\\\/")
+    if len(dest)!=2 or dest[1] != ":" or not dest[0].isalpha():
+        raise ValueError("迁移计划目标盘符无效")
+    if len(sysdrive)!=2 or sysdrive[1] != ":" or not sysdrive[0].isalpha() or dest==sysdrive:
+        raise ValueError("迁移计划系统盘或目标盘无效")
+    if current_system_drive is None:
+        system_root=PureWindowsPath(os.environ.get("SystemRoot",""))
+        if not system_root.is_absolute() or len(system_root.drive)!=2 or system_root.drive[1] != ":":
+            raise OSError("无法确认当前 Windows 系统卷；未更改分页文件配置")
+        current_system_drive=system_root.drive.upper()
+    else:
+        current_system_drive=str(current_system_drive).upper().rstrip("\\\\/")
+    if current_system_drive != sysdrive:
+        raise ValueError("迁移计划系统盘与当前 Windows 系统卷不一致；请重新扫描")
+    initial=plan.get("target_initial_mb"); maximum=plan.get("target_max_mb")
+    keep=plan.get("keep_system_drive_pagefile_mb")
+    if any(type(x) is not int for x in (initial,maximum,keep)) or not (512 <= initial <= maximum <= 131072) or not (0 <= keep <= 16384):
+        raise ValueError("迁移计划中的分页文件大小参数无效")
+    reserve=int(plan.get("required_free_bytes",0))-((maximum+keep)*1024**2)
+    if reserve < 5*1024**3:
+        raise ValueError("迁移计划缺少至少 5 GiB 安全余量")
+    inspector=destination_inspector or inspect_pagefile_destination
+    fresh=inspector(dest, runner=runner) if destination_inspector is None else inspector(dest)
+    if (str(fresh.get("drive","")).upper().rstrip("\\\\/") != dest
+            or fresh.get("drive_type") != 3
+            or str(fresh.get("filesystem","")).upper() != "NTFS"):
+        raise ValueError("执行前复核失败：目标必须仍是同一固定 NTFS 磁盘")
+    fresh_free=fresh.get("free_bytes")
+    required=(maximum+keep)*1024**2+reserve
+    if type(fresh_free) is not int or fresh_free < required:
+        raise ValueError("执行前复核发现目标磁盘空间不足；未更改分页文件配置")
     sysdrive=plan["system_drive"]
     initial=int(plan["target_initial_mb"])
     maximum=int(plan["target_max_mb"])
@@ -166,6 +198,8 @@ def execute_pagefile_migration(
         before=journal_before,
         details={"prechange_snapshot_required": True, "reboot_verification_required": True},
     )
+    if journal.get("persisted") is not True or not journal.get("record_id"):
+        raise OSError("分页文件变更前日志未成功保存；未执行 WMI 修改")
     env=os.environ.copy()
     env.update({
         "CDM_KEEP_MB":str(keep),"CDM_SYS_DRIVE":sysdrive,
@@ -232,26 +266,36 @@ try {
         cp=runner([powershell,"-NoProfile","-NonInteractive","-Command",script],
                   capture_output=True,text=True,encoding="utf-8",errors="replace",
                   timeout=timeout,check=False,shell=False,env=env)
-        success=cp.returncode==0
-        journal_final = persist_system_change_record(
-            operation="PAGEFILE_MIGRATION",
-            phase="AWAITING_REBOOT" if success else "NEEDS_REVIEW",
-            status="CONFIGURED_REBOOT_REQUIRED" if success else "FAILED",
-            before=journal_before,
-            after={
-                "captured_at": datetime.now(timezone.utc).isoformat(),
-                "exit_code": int(cp.returncode),
-                "prechange_snapshot_persisted": os.path.isfile(snapshot_path),
-                "stdout": (cp.stdout or "")[-3000:],
-                "stderr": (cp.stderr or "")[-2000:],
-            },
-            details={"record_id": journal["record_id"]},
-            record_id=journal["record_id"],
-        )
+        success=cp.returncode==0 and '"Status":"CONFIGURED"' in (cp.stdout or "").replace(" ", "")
+        try:
+            journal_final = persist_system_change_record(
+                operation="PAGEFILE_MIGRATION",
+                phase="AWAITING_REBOOT" if success else "NEEDS_REVIEW",
+                status="CONFIGURED_REBOOT_REQUIRED" if success else "FAILED",
+                before=journal_before,
+                after={
+                    "captured_at": datetime.now(timezone.utc).isoformat(),
+                    "exit_code": int(cp.returncode),
+                    "prechange_snapshot_persisted": os.path.isfile(snapshot_path),
+                    "stdout": (cp.stdout or "")[-3000:],
+                    "stderr": (cp.stderr or "")[-2000:],
+                },
+                details={"record_id": journal["record_id"]},
+                record_id=journal["record_id"],
+            )
+            final_journal_persisted = journal_final.get("persisted") is True
+            final_journal_path = journal_final.get("journal_path") or journal.get("journal_path")
+            final_journal_error = None if final_journal_persisted else "最终状态日志未保存"
+        except OSError as exc:
+            # WMI has already run. Preserve the command outcome; do not report a false launch failure.
+            final_journal_persisted = False
+            final_journal_path = journal.get("journal_path")
+            final_journal_error = repr(exc)
         return {
             "schema":RESULT_SCHEMA,
-            "journal_path": journal_final["journal_path"],
-            "journal_persisted": journal_final["persisted"],
+            "journal_path": final_journal_path,
+            "journal_persisted": final_journal_persisted,
+            "journal_error": final_journal_error,
             "status":"CONFIGURED_REBOOT_REQUIRED" if success else "FAILED",
             "exit_code":cp.returncode,
             "stdout":(cp.stdout or "")[-6000:],

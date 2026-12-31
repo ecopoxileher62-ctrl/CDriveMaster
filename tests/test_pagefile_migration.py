@@ -40,20 +40,98 @@ class PagefileMigrationTests(unittest.TestCase):
     @patch("cdrivemaster.migration.pagefile.os.name","nt")
     def test_execution_requires_confirmation_and_admin(self):
         p=self.plan()
-        with self.assertRaises(PermissionError): execute_pagefile_migration(p,confirmation="yes",admin_check=lambda:True)
-        with self.assertRaises(PermissionError): execute_pagefile_migration(p,confirmation=CONFIRM_TOKEN,admin_check=lambda:False)
+        with self.assertRaises(PermissionError): execute_pagefile_migration(p,confirmation="yes",admin_check=lambda:True,destination_inspector=lambda drive:GOOD,current_system_drive="C:")
+        with self.assertRaises(PermissionError): execute_pagefile_migration(p,confirmation=CONFIRM_TOKEN,admin_check=lambda:False,destination_inspector=lambda drive:GOOD,current_system_drive="C:")
     @patch("cdrivemaster.migration.pagefile.os.name","nt")
     def test_execution_reboot_and_no_shell(self):
         calls=[]
         def fake(argv,**kw):
             calls.append((argv,kw)); return SimpleNamespace(returncode=0,stdout='{"Status":"CONFIGURED"}',stderr="")
-        result=execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True)
+        result=execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True,destination_inspector=lambda drive:GOOD,current_system_drive="C:")
         self.assertEqual(result["status"],"CONFIGURED_REBOOT_REQUIRED")
         self.assertTrue(result["reboot_required"]); self.assertFalse(calls[0][1]["shell"])
         self.assertEqual(calls[0][1]["env"]["CDM_DEST_DRIVE"],"D:")
     @patch("cdrivemaster.migration.pagefile.os.name","nt")
     def test_failed_execution_reports_rollback_attempt(self):
         fake=lambda argv,**kw:SimpleNamespace(returncode=1,stdout="",stderr="WMI failed")
-        result=execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True)
+        result=execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True,destination_inspector=lambda drive:GOOD,current_system_drive="C:")
         self.assertEqual(result["status"],"FAILED"); self.assertTrue(result["rollback_attempted_on_error"])
 if __name__=="__main__": unittest.main()
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_rechecks_target_volume_and_capacity_before_wmi(self):
+        calls=[]
+        fake=lambda argv,**kw:(calls.append(argv) or SimpleNamespace(returncode=0,stdout='{"Status":"CONFIGURED"}',stderr=""))
+        result=execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,
+            admin_check=lambda:True,destination_inspector=lambda drive:{**GOOD,"free_bytes":1024},current_system_drive="C:")
+        self.assertEqual(calls, [])
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_rejects_changed_destination_filesystem_before_wmi(self):
+        calls=[]
+        with self.assertRaises(ValueError):
+            execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,
+                runner=lambda *a,**k:calls.append(a),admin_check=lambda:True,
+                destination_inspector=lambda drive:{**GOOD,"filesystem":"exFAT"},current_system_drive="C:")
+        self.assertEqual(calls, [])
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_prepared_journal_failure_blocks_wmi(self):
+        calls=[]
+        with patch("cdrivemaster.migration.pagefile.os.path.expanduser",return_value=tmp), \
+             patch("cdrivemaster.migration.pagefile.persist_system_change_record",return_value={"persisted":False}):
+            with self.assertRaises(OSError):
+                execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,
+                    runner=lambda *a,**k:calls.append(a),admin_check=lambda:True,
+                    destination_inspector=lambda drive:GOOD,current_system_drive="C:")
+        self.assertEqual(calls, [])
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_rejects_plan_for_another_system_drive(self):
+        calls=[]
+        with self.assertRaises(ValueError):
+            execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,
+                runner=lambda *a,**k:calls.append(a),admin_check=lambda:True,
+                destination_inspector=lambda drive:GOOD,current_system_drive="E:")
+        self.assertEqual(calls, [])
+
+
+if __name__=="__main__": unittest.main()
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_rechecks_target_volume_and_capacity_before_wmi(self):
+        calls=[]
+        fake=lambda argv,**kw:(calls.append(argv) or SimpleNamespace(returncode=0,stdout='{"Status":"CONFIGURED"}',stderr=""))
+        result=execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,
+            admin_check=lambda:True,destination_inspector=lambda drive:{**GOOD,"free_bytes":1024},current_system_drive="C:")
+        self.assertEqual(calls, [])
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_rejects_changed_destination_filesystem_before_wmi(self):
+        calls=[]
+        with self.assertRaises(ValueError):
+            execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,
+                runner=lambda *a,**k:calls.append(a),admin_check=lambda:True,
+                destination_inspector=lambda drive:{**GOOD,"filesystem":"exFAT"},current_system_drive="C:")
+        self.assertEqual(calls, [])
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_prepared_journal_failure_blocks_wmi(self):
+        calls=[]
+        with patch("cdrivemaster.migration.pagefile.os.path.expanduser",return_value=tmp), \
+             patch("cdrivemaster.migration.pagefile.persist_system_change_record",return_value={"persisted":False}):
+            with self.assertRaises(OSError):
+                execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,
+                    runner=lambda *a,**k:calls.append(a),admin_check=lambda:True,
+                    destination_inspector=lambda drive:GOOD,current_system_drive="C:")
+        self.assertEqual(calls, [])
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_rejects_plan_for_another_system_drive(self):
+        calls=[]
+        with self.assertRaises(ValueError):
+            execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,
+                runner=lambda *a,**k:calls.append(a),admin_check=lambda:True,
+                destination_inspector=lambda drive:GOOD,current_system_drive="E:")
+        self.assertEqual(calls, [])
+

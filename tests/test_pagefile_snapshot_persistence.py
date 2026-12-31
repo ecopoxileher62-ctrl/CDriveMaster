@@ -36,7 +36,7 @@ class PagefileSnapshotPersistenceTests(unittest.TestCase):
                 }))
                 return SimpleNamespace(returncode=0,stdout='{"Status":"CONFIGURED"}',stderr="")
             result=execute_pagefile_migration(
-                self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True
+                self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True,destination_inspector=lambda drive:GOOD,current_system_drive="C:"
             )
             self.assertEqual(result["status"],"CONFIGURED_REBOOT_REQUIRED")
             self.assertTrue(result["journal_persisted"])
@@ -53,7 +53,7 @@ class PagefileSnapshotPersistenceTests(unittest.TestCase):
                     stream.write('{"Schema":"cdrivemaster.pagefile-prechange-snapshot.v1"}')
                 return SimpleNamespace(returncode=1,stdout="",stderr="WMI failed")
             result=execute_pagefile_migration(
-                self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True
+                self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True,destination_inspector=lambda drive:GOOD,current_system_drive="C:"
             )
             self.assertEqual(result["status"],"FAILED")
             self.assertTrue(result["journal_persisted"])
@@ -69,7 +69,7 @@ class PagefileSnapshotPersistenceTests(unittest.TestCase):
                     stream.write("{}")
                 raise subprocess.TimeoutExpired(argv,1)
             result=execute_pagefile_migration(
-                self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True
+                self.plan(),confirmation=CONFIRM_TOKEN,runner=fake,admin_check=lambda:True,destination_inspector=lambda drive:GOOD,current_system_drive="C:"
             )
             self.assertEqual(result["status"],"TIMEOUT")
             self.assertTrue(result["journal_persisted"])
@@ -79,3 +79,44 @@ class PagefileSnapshotPersistenceTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_final_journal_failure_preserves_configured_outcome(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch("cdrivemaster.migration.pagefile.os.path.expanduser",return_value=tmp), \
+             patch("cdrivemaster.system_change_journal._journal_directory",return_value=os.path.join(tmp,"journal")), \
+             patch("cdrivemaster.migration.pagefile.persist_system_change_record",
+                   side_effect=[{"persisted":True,"record_id":"test","journal_path":"prepared.json"},OSError("disk full")]):
+            def fake(argv,**kwargs):
+                with open(kwargs["env"]["CDM_SNAPSHOT_PATH"],"w",encoding="utf-8") as stream:
+                    stream.write('{"Schema":"cdrivemaster.pagefile-prechange-snapshot.v1"}')
+                return SimpleNamespace(returncode=0,stdout='{"Status":"CONFIGURED"}',stderr="")
+            result=execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,
+                runner=fake,admin_check=lambda:True,destination_inspector=lambda drive:GOOD,
+                current_system_drive="C:")
+        self.assertEqual(result["status"],"CONFIGURED_REBOOT_REQUIRED")
+        self.assertFalse(result["journal_persisted"])
+        self.assertIn("disk full",result["journal_error"])
+
+
+if __name__=="__main__":
+    unittest.main()
+
+    @patch("cdrivemaster.migration.pagefile.os.name","nt")
+    def test_final_journal_failure_preserves_configured_outcome(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch("cdrivemaster.migration.pagefile.os.path.expanduser",return_value=tmp), \
+             patch("cdrivemaster.system_change_journal._journal_directory",return_value=os.path.join(tmp,"journal")), \
+             patch("cdrivemaster.migration.pagefile.persist_system_change_record",
+                   side_effect=[{"persisted":True,"record_id":"test","journal_path":"prepared.json"},OSError("disk full")]):
+            def fake(argv,**kwargs):
+                with open(kwargs["env"]["CDM_SNAPSHOT_PATH"],"w",encoding="utf-8") as stream:
+                    stream.write('{"Schema":"cdrivemaster.pagefile-prechange-snapshot.v1"}')
+                return SimpleNamespace(returncode=0,stdout='{"Status":"CONFIGURED"}',stderr="")
+            result=execute_pagefile_migration(self.plan(),confirmation=CONFIRM_TOKEN,
+                runner=fake,admin_check=lambda:True,destination_inspector=lambda drive:GOOD,
+                current_system_drive="C:")
+        self.assertEqual(result["status"],"CONFIGURED_REBOOT_REQUIRED")
+        self.assertFalse(result["journal_persisted"])
+        self.assertIn("disk full",result["journal_error"])
+
