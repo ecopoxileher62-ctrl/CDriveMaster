@@ -5,6 +5,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from .migration.profiles import discover_migration_profiles
 from .migration.windows_cache_cleanup import build_windows_cache_cleanup_plan, execute_windows_cache_cleanup
 from .migration.cache_cleanup import restore_cache_cleanup_backup
+from .migration.cache_batch import build_cache_cleanup_batch_plan, execute_cache_cleanup_batch
 from .gui import format_bytes
 from .analysis.execution_center import build_execution_center_overview
 from .analysis.space_ledger import record_space_event, default_ledger_path
@@ -23,7 +24,7 @@ class CacheCleanupCenter:
         self.window=tk.Toplevel(master); self.window.title("C Drive Master · 安全瘦身中心")
         self.window.geometry("1080x700"); self.window.minsize(900,600)
         self.events=queue.Queue(); self.busy=False; self.candidates=[]; self.plan=None
-        self.backup_parent=tk.StringVar(); self.status=tk.StringVar(value="扫描只读取目录信息，不修改文件。")
+        self.backup_parent=tk.StringVar(); self.plan_request=None; self.status=tk.StringVar(value="扫描只读取目录信息，不修改文件。")
         outer=ttk.Frame(self.window,padding=16); outer.pack(fill="both",expand=True)
         ttk.Label(outer,text="安全瘦身中心",font=("Microsoft YaHei UI",18,"bold")).pack(anchor="w")
         ttk.Label(outer,text="统一管理缓存清理与 Windows 系统治理。所有项目先分析、再预检、再单独确认；个人资料、项目文件和未知目录不进入清理范围。",wraplength=1020).pack(anchor="w",pady=(4,10))
@@ -59,15 +60,16 @@ class CacheCleanupCenter:
         self.tree.pack(fill="both",expand=True); self.tree.bind("<<TreeviewSelect>>",self._selected)
         actions=ttk.Frame(outer); actions.pack(fill="x",pady=10)
         self.plan_button=ttk.Button(actions,text="生成清理预检",command=self.make_plan,state="disabled"); self.plan_button.pack(side="left")
-        self.execute_button=ttk.Button(actions,text="备份校验后释放 C 盘空间",command=self.execute,state="disabled"); self.execute_button.pack(side="left",padx=8)
+        self.execute_button=ttk.Button(actions,text="备份校验后清理",command=self.execute,state="disabled"); self.execute_button.pack(side="left",padx=8)
         ttk.Button(actions,text="恢复已有缓存备份",command=self.restore_backup).pack(side="left",padx=8)
         ttk.Button(actions,text="分析 Windows 组件存储",command=self.analyze_component_store).pack(side="left",padx=8)
         ttk.Button(actions,text="执行官方组件清理",command=self.cleanup_component_store).pack(side="left",padx=8)
         ttk.Button(actions,text="清理传递优化缓存",command=self.cleanup_delivery_optimization).pack(side="left",padx=8)
         ttk.Button(actions,text="清理历史记录",command=self.open_history).pack(side="left",padx=8)
         self.detail=tk.Text(outer,height=11,wrap="word"); self.detail.pack(fill="both",expand=True)
-        self._set_detail("操作步骤：\n1. 扫描并选择一个缓存目录。\n2. 选择另一块磁盘上的备份目录。\n3. 生成只读预检，检查占用、容量、文件清单和异常项。\n4. 通过后需两次确认，先备份并逐文件 SHA-256 校验，再清理源缓存。\n\n任何检查为占用、未知、异常或空间不足，都会拒绝执行。")
+        self._set_detail("操作步骤：\n1. 扫描并选择一个或多个缓存目录（Ctrl/Shift 多选）。\n2. 选择另一块磁盘上的备份目录。\n3. 生成只读预检，检查占用、容量、文件清单和异常项。\n4. 通过后需两次确认，先备份并逐文件 SHA-256 校验，再清理源缓存。\n\n任何检查为占用、未知、异常或空间不足，都会拒绝执行。")
         ttk.Label(outer,textvariable=self.status,wraplength=1020).pack(anchor="w",pady=(8,0))
+        self.backup_parent.trace_add("write", self._selected)
         self.window.after(150,self._poll)
     def open_history(self):
         try:
@@ -291,42 +293,57 @@ class CacheCleanupCenter:
         if p: self.backup_parent.set(p); self.plan=None; self.execute_button.configure(state="disabled")
     def scan(self):
         if self.busy:return
+        self.plan=None; self.execute_button.configure(state="disabled")
         self.busy=True; self.scan_button.configure(state="disabled"); self.status.set("正在识别缓存目录……")
         threading.Thread(target=self._scan_worker,daemon=True).start()
     def _scan_worker(self):
         try:self.events.put(("scan",discover_migration_profiles()))
         except Exception as e:self.events.put(("error",repr(e)))
-    def _selected(self,_event=None):
+    def _selected(self,*_args):
         self.plan=None; self.execute_button.configure(state="disabled")
         sel=self.tree.selection()
-        if sel:
+        if len(sel)>1:
+            self._set_detail(f"已选择 {len(sel)} 个缓存项目；生成预检后查看整批容量和各项清单。")
+        elif sel:
             r=self.candidates[int(sel[0])]
             self._set_detail(f"项目：{r['application']}\n类别：{r['category']}\n风险：{r['risk']}\n路径：{r['path']}\n说明：{r['notes']}\n\n必须先正常退出相关应用；系统级 Restart Manager 检查未通过时不能执行。")
     def make_plan(self):
         if self.busy:return
         sel=self.tree.selection(); target=self.backup_parent.get().strip()
-        if not sel: messagebox.showwarning("未选择缓存","请先选择一个缓存项目。",parent=self.window); return
+        if not sel: messagebox.showwarning("未选择缓存","请先选择一个或多个缓存项目。",parent=self.window); return
         if not target or not Path(target).is_dir(): messagebox.showwarning("备份目录无效","请选择已存在的目标目录。",parent=self.window); return
         if os.name!="nt": messagebox.showerror("平台不支持","实际缓存清理仅允许在 Windows 10/11 执行。",parent=self.window); return
-        row=self.candidates[int(sel[0])]; self.busy=True; self.scan_button.configure(state="disabled"); self.plan_button.configure(state="disabled")
+        rows=[self.candidates[int(i)] for i in sel]; self.plan=None
+        self.plan_request=(tuple(sel),target)
+        self.busy=True; self.scan_button.configure(state="disabled"); self.plan_button.configure(state="disabled"); self.execute_button.configure(state="disabled")
         self.status.set("正在进行 Restart Manager、文件清单和跨盘容量预检……")
-        threading.Thread(target=self._plan_worker,args=(row,target),daemon=True).start()
-    def _plan_worker(self,row,target):
-        try:self.events.put(("plan",build_windows_cache_cleanup_plan(row,target)))
+        threading.Thread(target=self._plan_worker,args=(rows,target),daemon=True).start()
+    def _plan_worker(self,rows,target):
+        try:self.events.put(("plan",build_cache_cleanup_batch_plan(rows,target,plan_builder=build_windows_cache_cleanup_plan)))
         except Exception as e:self.events.put(("error",repr(e)))
     def execute(self):
         if self.busy or not self.plan:return
         p=self.plan
-        summary=(f"缓存项目：{p['application']}\n源目录：{p['source']}\n备份目录：{p['backup_directory']}\n文件数：{p['file_count']:,}\n待备份大小：{format_bytes(p['total_bytes'])}\n目标盘可用：{format_bytes(p['backup_free_bytes'])}\n\n执行将先复制并验证备份，然后删除源缓存文件。备份保留在目标磁盘。请确认相关应用已退出。")
+        if not p.get("ready") or self.plan_request != (tuple(self.tree.selection()),self.backup_parent.get().strip()):
+            self._selected(); return
+        summary=(f"缓存项目：{p['item_count']} 项\n文件数：{p['total_files']:,}\n"
+                 f"待备份大小：{format_bytes(p['total_bytes'])}\n目标盘可用：{format_bytes(p['backup_free_bytes'])}\n"
+                 f"整批所需空间（含余量）：{format_bytes(p['required_backup_free_bytes'])}\n\n"
+                 + "\n".join(f"{row['application']}：{row['source']}" for row in p['plans'])
+                 + "\n\n逐项备份校验后清理；遇失败停止，已完成项目保留备份。请确认应用已退出。")
         if not messagebox.askyesno("第一次确认：检查清理范围",summary,parent=self.window):return
-        phrase=f"释放 {p['application']}"
+        phrase=f"清理 {p['item_count']} 项"
         answer=simpledialog.askstring("第二次确认",f"如确认执行，请输入：\n{phrase}",parent=self.window)
         if answer!=phrase: messagebox.showinfo("已取消","确认文字不匹配，未执行清理。",parent=self.window); return
         self.busy=True; self.scan_button.configure(state="disabled"); self.plan_button.configure(state="disabled"); self.execute_button.configure(state="disabled")
         self.status.set("正在跨盘备份、SHA-256 校验并执行清理……请勿关闭程序。")
         threading.Thread(target=self._execute_worker,args=(p,),daemon=True).start()
     def _execute_worker(self,p):
-        try:self.events.put(("execute",execute_windows_cache_cleanup(p,confirm=True)))
+        def execute_one(plan, confirm):
+            result=execute_windows_cache_cleanup(plan,confirm=confirm)
+            result["ledger_note"]=self._record_space_result(result,"缓存清理")
+            return result
+        try:self.events.put(("execute",execute_cache_cleanup_batch(p,confirm=True,executor=execute_one)))
         except Exception as e:self.events.put(("error",repr(e)))
     def restore_backup(self, journal_override=None):
         journal = journal_override or filedialog.askopenfilename(
@@ -477,39 +494,28 @@ class CacheCleanupCenter:
                     ])
                     self._set_detail("\\n".join(overview_lines))
                 elif kind=="plan":
-                    self.plan=payload; ok=payload.get("capacity_ok") and not payload.get("rejected")
-                    preview = summarize_cache_file_preview(payload)
-                    self.plan_button.configure(state="normal"); self.execute_button.configure(state="normal" if ok else "disabled")
-                    lines = [
-                        "文件级清理预检摘要",
-                        f"应用：{preview['application']}",
-                        f"目录：{preview['source']}",
-                        f"文件数：{preview['file_count']:,}",
-                        f"清单逻辑大小：{format_bytes(preview['logical_bytes_in_manifest'])}",
-                        f"可重建缓存候选上限：{format_bytes(preview['candidate_reclaim_upper_bound_bytes'])}",
-                        f"备份容量：{'通过' if preview['backup_capacity_ok'] else '不足'}",
-                        f"SHA-256 完整：{'是' if preview['sha256_complete'] else '否'}",
-                        f"拒绝/异常项目：{preview['rejected_count']}",
-                        "已验证实际释放量：0（尚未执行）",
-                        "",
-                        "【按文件类型汇总】",
-                    ]
-                    lines.extend(
-                        f"- {ext}：{format_bytes(size)}"
-                        for ext, size in preview["bytes_by_extension"].items()
-                    )
-                    lines.extend(["", "【最大文件（前 10）】"])
-                    lines.extend(
-                        f"- {row['relative_path']}：{format_bytes(row['size_bytes'])}"
-                        for row in preview["largest_files"]
-                    )
-                    lines.extend(["", preview["notice"], "", "【完整预检数据】",
-                                  json.dumps(payload,ensure_ascii=False,indent=2)])
-                    self._set_detail("\\n".join(lines))
-                    self.status.set(
-                        f"文件级预检{'通过' if ok else '未通过'}：{payload['file_count']:,} 个文件，"
-                        f"{format_bytes(payload['total_bytes'])}；拒绝/异常 {len(payload['rejected'])} 项。"
-                    )
+                    self.plan_button.configure(state="normal")
+                    if self.plan_request != (tuple(self.tree.selection()),self.backup_parent.get().strip()):
+                        self.plan=None; self.execute_button.configure(state="disabled")
+                        self.status.set("选择或目标已变化，请重新预检。")
+                        continue
+                    self.plan=payload; ok=payload.get("ready") is True
+                    self.execute_button.configure(state="normal" if ok else "disabled")
+                    lines=[f"整批预检：{'通过' if ok else '未通过'}",
+                           f"项目：{payload['item_count']} 项；文件：{payload['total_files']:,} 个",
+                           f"候选逻辑大小：{format_bytes(payload['total_bytes'])}",
+                           f"备份所需空间（含余量）：{format_bytes(payload['required_backup_free_bytes'])}",
+                           f"备份盘可用：{format_bytes(payload['backup_free_bytes'])}",
+                           "候选不是实际释放量；预检不会删除文件。"]
+                    for row in payload['plans']:
+                        preview=summarize_cache_file_preview(row)
+                        lines.extend(["", f"【{preview['application']}】 {preview['source']}",
+                                      f"文件 {preview['file_count']:,} 个；逻辑大小 {format_bytes(preview['logical_bytes_in_manifest'])}",
+                                      f"SHA-256 完整：{'是' if preview['sha256_complete'] else '否'}；拒绝项：{preview['rejected_count']}"])
+                        lines.extend(f"- {item['relative_path']}：{format_bytes(item['size_bytes'])}" for item in preview['largest_files'])
+                    lines.extend(["", *[str(error) for error in payload['errors']], "【完整预检数据】",json.dumps(payload,ensure_ascii=False,indent=2)])
+                    self._set_detail("\n".join(lines))
+                    self.status.set(lines[0])
                 elif kind=="execute":
                     self.plan=None; self.execute_button.configure(state="disabled")
                     succeeded=payload.get("succeeded_count",0)
@@ -521,9 +527,18 @@ class CacheCleanupCenter:
                         "每个子事务独立返回卷级空间变化；同期系统活动可能影响测量，"
                         "不应将候选逻辑大小视为实际净释放量。"
                     )
-                    ledger_note = self._record_space_result(payload, "缓存清理")
-                    self._set_detail(json.dumps(payload,ensure_ascii=False,indent=2) + ledger_note)
-                    self.status.set(self.status.get() + ledger_note)
+                    lines=[self.status.get()]
+                    for row in payload['results']:
+                        result=row.get('result') or {}
+                        lines.extend(["", f"【{row['index']}】 {row['source']}",
+                                      f"状态：{result.get('status') or row.get('error') or '未知'}",
+                                      f"源卷净变化：{format_bytes(result.get('measured_volume_free_delta'))}",
+                                      f"备份卷净变化：{format_bytes((result.get('backup_space_measurement') or {}).get('verified_free_space_delta_bytes'))}",
+                                      f"备份位置：{result.get('backup_directory') or '未记录'}",
+                                      result.get('ledger_note','')])
+                    lines.extend(["", "【完整执行记录】",json.dumps(payload,ensure_ascii=False,indent=2)])
+                    self._set_detail("\n".join(lines))
+                    self.plan_button.configure(state="normal")
                     messagebox.showinfo("批量清理事务结束",self.status.get(),parent=self.window)
                 elif kind=="delivery_optimization":
                     self._set_detail(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -560,7 +575,7 @@ class CacheCleanupCenter:
                     self._set_detail(json.dumps(payload,ensure_ascii=False,indent=2))
                     messagebox.showinfo("缓存备份恢复结束",self.status.get(),parent=self.window)
                 else:
-                    self.plan=None; self.execute_button.configure(state="disabled"); self.status.set("操作未完成；未将异常状态视为成功。"); self._set_detail(str(payload))
+                    self.plan=None; self.plan_button.configure(state="normal" if self.candidates else "disabled"); self.execute_button.configure(state="disabled"); self.status.set("操作未完成；未将异常状态视为成功。"); self._set_detail(str(payload))
                     messagebox.showerror("操作未完成",str(payload),parent=self.window)
         except queue.Empty:pass
         self.window.after(150,self._poll)

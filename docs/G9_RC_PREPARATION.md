@@ -70,3 +70,13 @@
 - 开发者 ChatGPT。后续优先将剩余独立清理/恢复/系统维护路径接入按卷计量、修复批量缓存执行实际成功状态与总容量预检，再推进系统级瘦身和可用安装包。G9 未放行，最新 Windows 构建/全量回归仍待验。
 
 定向命令：`PYTHONPATH=src python -m pytest -q -s tests/test_volume_accounting.py tests/test_space_ledger.py tests/test_space_measurement.py tests/test_space_delta.py tests/test_cache_cleanup.py tests/test_cache_cleanup_restore.py tests/test_cleanup_history.py tests/test_cleanup_history_filters.py tests/test_cleanup_history_dashboard.py tests/test_cleanup_run_report.py tests/test_cleanup_report.py tests/test_cleanup_impact_analysis.py tests/test_windows_cache_cleanup.py`。另运行旧工作区 tests/test_gui_helpers.py；合计 71 passed / 6 subtests passed。非最新整仓克隆；Windows 缺失。
+
+## 2026-12-31 — ChatGPT：G9 候选 / 批量缓存清理真正接入安全瘦身中心
+
+- 基线 `2ebd6aea2f95506f3a6298dd9f8c097f79409f19`。实际复现 5 项缺陷：单项容量通过但整批备份不足、嵌套源目录重复清理、真实成功状态被误判为失败导致批量提前停止、执行前不复检整批容量、界面工作线程仍走单项执行且账本记录与批量结果不匹配。
+- 批量预检核对各项真实计划、源目录重复/包含关系、共同备份目录及卷标识，按全部逻辑大小加最大单项安全余量估算整批需求；开始执行前再次读取目标盘可用空间，单项原有容量/占用/哈希检查保留。识别真实成功状态 CACHE_EVACUATED_BACKUP_RETAINED，首个失败或部分成功停止后续；不自动回滚已完成项目，不删除备份。容量估算不保证实际分配量，单项仍复检。
+- 安全瘦身中心现有列表支持 Ctrl/Shift 多选，同一入口完成整批预检、两次确认、顺序执行；目标或选择变化使旧预检失效。结果逐项展示源卷、备份卷、备份位置，逐项写账本而不是把批次再计一次。按钮不再把非 C 盘清理称为释放 C 盘。未新增页面或自动清理权限。
+- 5 项先复现（5 failed），另新增真实双文件系统批量测试；修复后 68 passed。Linux /tmp 与 /dev/shm 隔离目录中实际执行两个项目的备份、删除、恢复（4 KiB + 8 KiB），两项均完成、备份和恢复内容一致。Windows 门及 Restart Manager 仅测试替身；没有动真实用户文件。既有两个批量执行测试改用具备容量元数据的有效计划，原成功/失败停止断言保留。两处修改源码 compileall 通过；本轮四个修改/新增文件 blob 与本地测试版本一致。历史工作区非最新整仓克隆，主 GUI 部分依赖版本不同；未做 Windows 界面验收。
+- 开发者 ChatGPT。下一步优先收敛到 Windows 候选安装包，探索公开仓库 GitHub Actions 构建通道（现有脚本只接受 Windows 10/11 客户端，托管 Windows Server 不可冒充实机验收）；同时处理剩余高价值系统治理与恢复计量。G9 未放行，未生成新安装包。
+
+定向命令：`PYTHONPATH=src python -m pytest -q tests/test_batch_product_regressions.py tests/test_cache_cleanup_batch.py tests/test_cache_cleanup.py tests/test_cache_cleanup_restore.py tests/test_volume_accounting.py tests/test_cache_file_preview.py tests/test_g414_cleaner_integration.py tests/test_cleanup_report.py tests/test_space_ledger.py tests/test_windows_cache_cleanup.py tests/test_execution_center.py tests/test_cleanup_history.py tests/test_cleanup_history_filters.py`；68 passed in 1.17s。
