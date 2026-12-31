@@ -193,3 +193,11 @@
 - 新增 temp_cleaner 定向测试到双平台 CI；本次路径显示修复尚未进入 Actions，等待下一次验证。
 - 全量 UI/Tk、隔离目录之外其他模块的历史失败仍未全部清零；G9 未放行，未对生产文件执行清理。
 
+
+## 2027-01-01 — ChatGPT：Temp Cleaner / WER / 隔离全链路双平台回归通过
+
+- GitHub Actions `53031835632`：Windows **138 passed / 12 subtests passed**；Ubuntu **135 passed / 3 skipped / 12 subtests passed**。编译步骤通过。覆盖分页文件迁移、休眠事务、还原点/VSS/WinRE 保护、恢复面板文案、系统变更日志、空间测量、Temp 清理发现与执行、临时文件隔离/恢复/到期门、WER 报告隔离/恢复。
+- Temp Cleaner 返回路径改为保留用户可读的长路径形式，同时内部依然使用规范化真实路径验证与去重；本次 Windows 与 Ubuntu 测试均通过。
+- 这仍是定向系统治理回归，不是整仓全量回归、真实 Windows 10/11 客户端验收或实际生产清理。全量 GUI/Tk 相关 runner 环境失败仍有记录，后续需在合适的桌面环境完成视觉/交互测试。
+- 未运行真实分页文件 WMI 变更、系统还原点删除、VSS 配额调整、Temp/WER 真实目录清理；没有对生产机做系统修改。G9 未放行。
+

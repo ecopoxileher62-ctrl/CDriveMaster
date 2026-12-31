@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-01 — ChatGPT：Temp Cleaner / WER / 隔离全链路双平台回归通过
+
+- GitHub Actions `53031835632`：Windows **138 passed / 12 subtests passed**；Ubuntu **135 passed / 3 skipped / 12 subtests passed**。编译步骤通过。覆盖分页文件迁移、休眠事务、还原点/VSS/WinRE 保护、恢复面板文案、系统变更日志、空间测量、Temp 清理发现与执行、临时文件隔离/恢复/到期门、WER 报告隔离/恢复。
+- Temp Cleaner 返回路径改为保留用户可读的长路径形式，同时内部依然使用规范化真实路径验证与去重；本次 Windows 与 Ubuntu 测试均通过。
+- 这仍是定向系统治理回归，不是整仓全量回归、真实 Windows 10/11 客户端验收或实际生产清理。全量 GUI/Tk 相关 runner 环境失败仍有记录，后续需在合适的桌面环境完成视觉/交互测试。
+- 未运行真实分页文件 WMI 变更、系统还原点删除、VSS 配额调整、Temp/WER 真实目录清理；没有对生产机做系统修改。G9 未放行。
+
+
 ## 2027-01-01 — ChatGPT：WER 恢复修复双平台通过；Temp 根路径显示规范化
 
 - GitHub Actions `53031617245`：Windows **125 passed / 12 subtests passed**；Ubuntu **122 passed / 3 skipped / 12 subtests passed**。新增 WER 报告隔离/恢复回归通过，确认 Windows 长短路径别名问题已修复；Temp 隔离、到期删除、哈希校验、恢复冲突门均通过。
