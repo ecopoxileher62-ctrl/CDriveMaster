@@ -29,7 +29,7 @@ def inspect_pagefile_destination(drive: str, *, runner=subprocess.run) -> dict:
         "if($null -eq $v){throw 'Volume not found'}; "
         "[pscustomobject]@{DeviceID=$v.DeviceID;DriveType=$v.DriveType;"
         "FileSystem=$v.FileSystem;FreeSpace=[uint64]$v.FreeSpace;"
-        "Size=[uint64]$v.Size;VolumeName=$v.VolumeName}|ConvertTo-Json -Compress"
+        "Size=[uint64]$v.Size;VolumeName=$v.VolumeName;VolumeSerialNumber=$v.VolumeSerialNumber}|ConvertTo-Json -Compress"
     )
     cp=runner([powershell,"-NoProfile","-NonInteractive","-Command",script],
               capture_output=True,text=True,encoding="utf-8",errors="replace",
@@ -46,6 +46,7 @@ def inspect_pagefile_destination(drive: str, *, runner=subprocess.run) -> dict:
         "free_bytes":int(data.get("FreeSpace") or 0),
         "size_bytes":int(data.get("Size") or 0),
         "volume_name":str(data.get("VolumeName") or ""),
+        "volume_serial_number":str(data.get("VolumeSerialNumber") or "").strip().upper(),
         "read_only":True,
     }
 
@@ -73,6 +74,9 @@ def build_pagefile_migration_plan(
         raise ValueError("目标必须是本机固定磁盘，不能使用网络盘或可移动盘")
     if str(destination.get("filesystem","")).upper() != "NTFS":
         raise ValueError("目标磁盘必须使用 NTFS 文件系统")
+    volume_serial = str(destination.get("volume_serial_number") or "").strip().upper()
+    if not volume_serial:
+        raise ValueError("无法读取目标磁盘卷序列号；请重新扫描或更换目标磁盘")
     if not isinstance(target_max_mb,int) or target_max_mb < 1024 or target_max_mb > 131072:
         raise ValueError("分页文件最大值必须在 1024–131072 MB 范围内")
     initial=target_initial_mb if target_initial_mb is not None else min(target_max_mb,4096)
@@ -98,6 +102,7 @@ def build_pagefile_migration_plan(
         "requires_administrator":True,
         "requires_explicit_confirmation":CONFIRM_TOKEN,
         "destination_drive":drive,
+        "destination_volume_serial_number":volume_serial,
         "target_initial_mb":initial,
         "target_max_mb":target_max_mb,
         "keep_system_drive_pagefile_mb":keep,
@@ -157,12 +162,16 @@ def execute_pagefile_migration(
     reserve=int(plan.get("required_free_bytes",0))-((maximum+keep)*1024**2)
     if reserve < 5*1024**3:
         raise ValueError("迁移计划缺少至少 5 GiB 安全余量")
+    expected_serial=str(plan.get("destination_volume_serial_number") or "").strip().upper()
+    if not expected_serial:
+        raise ValueError("迁移计划缺少目标卷序列号；请重新生成计划")
     inspector=destination_inspector or inspect_pagefile_destination
     fresh=inspector(dest, runner=runner) if destination_inspector is None else inspector(dest)
     if (str(fresh.get("drive","")).upper().rstrip("\\\\/") != dest
             or fresh.get("drive_type") != 3
-            or str(fresh.get("filesystem","")).upper() != "NTFS"):
-        raise ValueError("执行前复核失败：目标必须仍是同一固定 NTFS 磁盘")
+            or str(fresh.get("filesystem","")).upper() != "NTFS"
+            or str(fresh.get("volume_serial_number") or "").strip().upper() != expected_serial):
+        raise ValueError("执行前复核失败：目标卷身份、固定磁盘类型或 NTFS 文件系统已变化")
     fresh_free=fresh.get("free_bytes")
     required=(maximum+keep)*1024**2+reserve
     if type(fresh_free) is not int or fresh_free < required:

@@ -1,5 +1,14 @@
 # C Drive Master — 当前开发状态
 
+## 2027-01-01 — ChatGPT：G9 候选 / 双平台系统治理回归通过与目标卷身份绑定
+
+- 定向 GitHub Actions `53029759223` 已完成：Windows runner **91 passed / 12 subtests passed**；Ubuntu runner **88 passed / 3 skipped / 12 subtests passed**。两个 job 均成功，覆盖分页文件迁移/快照/重启验证、休眠事务、还原点、VSS、恢复中心、系统变更日志、空间测量及组件清理。它是定向系统治理回归，不是整仓全量测试或 Win10/11 实机验收。
+- 分页文件迁移进一步收紧：执行前不只检查目标盘符、固定磁盘类型、NTFS 和实时容量，还读取并绑定目标卷序列号；若同一盘符在计划后被另一块磁盘替换、卷序列号变化或缺失，执行前阻断。计划旧格式缺少卷序列号时需重新扫描生成，不能直接沿用。
+- 新增“相同盘符但卷序列号不同”拒绝测试。该最新改动尚未进入刚完成的 Actions 运行，需随下一次提交重新跑定向回归。
+- 全量套件此前仍有已记录的 runner 环境失败：Ubuntu 643 passed / 14 failed / 3 skipped；Windows 630 passed / 22 failed / 8 skipped。主要包括 GUI/Tk 运行环境、Windows 路径模拟、临时目录/隔离事务及 MAX_PATH 默认策略差异；没有将这些结果计为通过，后续需逐项区分真实产品缺陷与测试假设。
+- 没有执行真实 WMI 分页文件修改、重启、VSS 配额调整或还原点清理。Win10/11 客户端、真实 WinRE/OEM 机器差异、GUI 视觉、安装包仍待验收，G9 未放行。
+
+
 ## 2027-01-01 — ChatGPT：CI 首轮全量回归审计与系统治理测试范围调整
 
 - 首次全量 GitHub Actions 运行 `53029350728`：Ubuntu `643 passed / 14 failed / 3 skipped`；Windows `630 passed / 22 failed / 8 skipped`。编译步骤均通过。失败集中在：无显示/Windows runner Tcl/Tk 资源不完整的 GUI 测试；测试通过 monkeypatch 全局 `os.name` 改变 pathlib 路径语义；Windows runner 的 MAX_PATH 默认策略与测试假设不同；隔离/临时目录测试在 Windows runner 的路径别名与临时路径环境差异；以及旧 VSS 测试桩要求命令名以 `vssadmin.exe` 结尾。

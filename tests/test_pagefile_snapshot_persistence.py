@@ -10,7 +10,7 @@ from cdrivemaster.migration.pagefile import (
     CONFIRM_TOKEN, build_pagefile_migration_plan, execute_pagefile_migration,
 )
 
-GOOD = {"drive": "D:", "drive_type": 3, "filesystem": "NTFS", "free_bytes": 80 * 1024**3}
+GOOD = {"drive": "D:", "drive_type": 3, "filesystem": "NTFS", "free_bytes": 80 * 1024**3, "volume_serial_number": "A1B2C3D4"}
 
 
 class PagefileSnapshotPersistenceTests(unittest.TestCase):

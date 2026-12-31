@@ -8,7 +8,7 @@ from cdrivemaster.migration.pagefile import (
     inspect_pagefile_destination,
 )
 
-GOOD = {"drive": "D:", "drive_type": 3, "filesystem": "NTFS", "free_bytes": 80 * 1024**3}
+GOOD = {"drive": "D:", "drive_type": 3, "filesystem": "NTFS", "free_bytes": 80 * 1024**3, "volume_serial_number": "A1B2C3D4"}
 
 
 class PagefileMigrationTests(unittest.TestCase):
@@ -70,7 +70,7 @@ class PagefileMigrationTests(unittest.TestCase):
     def test_destination_inspection_uses_fixed_drive_read_only_query(self):
         fake = lambda argv, **kw: SimpleNamespace(
             returncode=0,
-            stdout='{"DeviceID":"D:","DriveType":3,"FileSystem":"NTFS","FreeSpace":1000,"Size":2000,"VolumeName":"Data"}',
+            stdout='{"DeviceID":"D:","DriveType":3,"FileSystem":"NTFS","FreeSpace":1000,"Size":2000,"VolumeName":"Data","VolumeSerialNumber":"A1B2C3D4"}',
             stderr="",
         )
         result = inspect_pagefile_destination("D", runner=fake)
@@ -149,6 +149,18 @@ class PagefileMigrationTests(unittest.TestCase):
                 self.plan(), confirmation=CONFIRM_TOKEN,
                 runner=lambda *a, **k: calls.append(a), admin_check=lambda: True,
                 destination_inspector=lambda drive: {**GOOD, "filesystem": "exFAT"},
+                current_system_drive="C:",
+            )
+        self.assertEqual(calls, [])
+
+    @patch("cdrivemaster.migration.pagefile.os.name", "nt")
+    def test_rejects_replaced_volume_with_same_drive_letter(self):
+        calls = []
+        with self.assertRaises(ValueError):
+            execute_pagefile_migration(
+                self.plan(), confirmation=CONFIRM_TOKEN,
+                runner=lambda *a, **k: calls.append(a), admin_check=lambda: True,
+                destination_inspector=lambda drive: {**GOOD, "volume_serial_number": "FFFFFFFF"},
                 current_system_drive="C:",
             )
         self.assertEqual(calls, [])
