@@ -4,7 +4,9 @@ import os
 import shutil
 import subprocess
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+
+from .space_measurement import capture_volume_snapshot, compare_volume_snapshots
 
 from cdrivemaster.system_change_journal import persist_system_change_record
 
@@ -53,13 +55,102 @@ def build_hibernation_plan(root: str = "C:/") -> dict:
     }
 
 
+def _execution_root(root: str | None, plan: dict) -> str:
+    # powercfg always changes the running Windows installation, not a chosen disk.
+    if os.name == "nt":
+        system = PureWindowsPath(os.environ.get("SystemRoot", ""))
+        if not system.is_absolute() or len(system.drive) != 2 or system.drive[1] != ":":
+            raise OSError("无法确认 Windows 系统卷")
+        if root is not None and PureWindowsPath(root) != PureWindowsPath(system.anchor):
+            raise ValueError("休眠设置只能针对当前 Windows 系统卷")
+        root = system.anchor
+    elif root is None:
+        raise OSError("无法确认系统卷")
+    expected = Path(root) / "hiberfil.sys"
+    if not isinstance(plan.get("hiberfil"), str) or Path(plan["hiberfil"]).absolute() != expected.absolute():
+        raise ValueError("休眠计划与当前系统卷不一致，请重新生成计划")
+    return root
+
+
+def _file_state(path: Path) -> dict:
+    try:
+        st = path.stat()
+        return {"exists": True, "size_bytes": int(st.st_size), "mtime_ns": int(st.st_mtime_ns)}
+    except FileNotFoundError:
+        return {"exists": False, "size_bytes": 0}
+    except OSError as exc:
+        return {"exists": None, "size_bytes": None, "error": repr(exc)}
+
+
+def _apply_hibernation(plan, *, root, runner, timeout, args, operation, confirmation, requested):
+    root = _execution_root(root, plan)
+    hiberfil = Path(root) / "hiberfil.sys"
+    before = capture_volume_snapshot(root)
+    if before.get("status") != "SUCCEEDED":
+        raise OSError("无法读取系统卷空间，未执行休眠设置")
+    before_state = {"captured_at": datetime.now(timezone.utc).isoformat(), "root": str(root),
+                    "free_bytes": before["free_bytes"], "volume_snapshot": before,
+                    "hiberfil": str(hiberfil), "hiberfil_state": _file_state(hiberfil),
+                    "plan": plan, **requested}
+    details = {"requires_confirmation": confirmation, "reversible": True}
+    journal = persist_system_change_record(operation=operation, phase="PREPARED", status="PENDING",
+                                           before=before_state, details=details)
+    if journal.get("persisted") is not True:
+        raise OSError("休眠设置前日志未保存，未执行命令")
+    argv = [shutil.which("powercfg.exe") or "powercfg.exe", *args]
+    after = {}
+    file_after = None
+    code, stdout, stderr = None, "", ""
+    try:
+        cp = runner(argv, capture_output=True, text=True, encoding="utf-8",
+                    errors="replace", timeout=timeout, check=False, shell=False)
+    except (subprocess.TimeoutExpired, TimeoutError, OSError) as exc:
+        status = "TIMEOUT" if isinstance(exc, (subprocess.TimeoutExpired, TimeoutError)) else "LAUNCH_FAILED"
+        stderr = repr(exc)
+    else:
+        code, stdout, stderr = int(cp.returncode), cp.stdout or "", cp.stderr or ""
+        status = "SUCCEEDED" if code == 0 else "FAILED"
+        after = capture_volume_snapshot(root)
+        file_after = _file_state(hiberfil)
+    measurement = compare_volume_snapshots(before, after)
+    delta = measurement["verified_free_space_delta_bytes"]
+    after_state = {"captured_at": datetime.now(timezone.utc).isoformat(),
+                   "free_bytes": after.get("free_bytes"), "hiberfil_state": file_after,
+                   "actual_free_space_delta_bytes": delta, "space_measurement": measurement,
+                   "exit_code": code}
+    phase = "COMPLETED" if status == "SUCCEEDED" else "INTERRUPTED" if status == "TIMEOUT" else "NEEDS_REVIEW"
+    try:
+        final = persist_system_change_record(operation=operation, phase=phase, status=status,
+            before=before_state, after=after_state,
+            details={**details, "stdout": stdout[-2000:], "stderr": stderr[-2000:]},
+            record_id=journal["record_id"])
+        persisted = final.get("persisted") is True
+        journal_error = None if persisted else "最终日志未保存"
+    except OSError as exc:
+        persisted, journal_error = False, repr(exc)
+    notice = ("Windows 已接受命令；请复核休眠文件及电源选项。" if status == "SUCCEEDED" else
+              "命令未确认成功；先复核电源设置，不要立即重复执行。")
+    if delta is None:
+        notice += "实际空间变化未能核实。"
+    if not persisted:
+        notice += "最终日志未保存，请先检查当前设置。"
+    return {"status": status, "created_at": datetime.now(timezone.utc).isoformat(),
+            "journal_path": journal["journal_path"], "journal_record_id": journal["record_id"],
+            "journal_persisted": persisted, "journal_error": journal_error,
+            "exit_code": code, "stdout": stdout[-6000:], "stderr": stderr[-3000:],
+            "free_before_bytes": before["free_bytes"], "free_after_bytes": after.get("free_bytes"),
+            "actual_free_space_delta_bytes": delta, "measured_net_free_delta_bytes": delta,
+            "space_measurement": measurement, "hiberfil_state_after": file_after,
+            "reversible": True, "notice": notice, "shell": False}
+
+
 def execute_hibernation_change(
     plan: dict,
     confirmation: str = "",
     enable: bool = False,
     runner=subprocess.run,
     admin_check=None,
-    root: str = "C:/",
+    root: str | None = None,
     timeout: int = 60,
 ) -> dict:
     """
@@ -81,91 +172,11 @@ def execute_hibernation_change(
     if not admin_check():
         raise PermissionError("需要管理员权限；本工具不会自动提权")
 
-    before = shutil.disk_usage(root).free
-    hiberfil = Path(root) / "hiberfil.sys"
-    try:
-        st = hiberfil.stat()
-        file_before = {"exists": True, "size_bytes": int(st.st_size), "mtime_ns": int(st.st_mtime_ns)}
-    except FileNotFoundError:
-        file_before = {"exists": False, "size_bytes": 0}
-    before_state = {
-        "captured_at": datetime.now(timezone.utc).isoformat(),
-        "root": str(root),
-        "free_bytes": int(before),
-        "hiberfil": str(hiberfil),
-        "hiberfil_state": file_before,
-        "requested_enable": bool(enable),
-        "plan": plan,
-    }
-    journal = persist_system_change_record(
-        operation="HIBERNATION_TOGGLE",
-        phase="PREPARED",
-        status="PENDING",
-        before=before_state,
-        details={"requires_confirmation": CONFIRM_TOKEN, "reversible": True},
-    )
-    executable = shutil.which("powercfg.exe") or "powercfg.exe"
-    argv = [executable, "/hibernate", "on" if enable else "off"]
-    try:
-        cp = runner(
-            argv, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout, check=False, shell=False
-        )
-        after = shutil.disk_usage(root).free
-        try:
-            st_after = hiberfil.stat()
-            file_after = {"exists": True, "size_bytes": int(st_after.st_size), "mtime_ns": int(st_after.st_mtime_ns)}
-        except FileNotFoundError:
-            file_after = {"exists": False, "size_bytes": 0}
-        status = "SUCCEEDED" if cp.returncode == 0 else "FAILED"
-        after_state = {
-            "captured_at": datetime.now(timezone.utc).isoformat(),
-            "free_bytes": int(after),
-            "hiberfil_state": file_after,
-            "actual_free_space_delta_bytes": int(after - before),
-            "exit_code": int(cp.returncode),
-        }
-        journal_final = persist_system_change_record(
-            operation="HIBERNATION_TOGGLE", phase="COMPLETED", status=status,
-            before=before_state, after=after_state,
-            details={"record_id": journal["record_id"], "stdout": (cp.stdout or "")[-2000:],
-                     "stderr": (cp.stderr or "")[-2000:]},
-            record_id=journal["record_id"],
-        )
-        return {
-            "schema": "cdrivemaster.hibernation-result.v1",
-            "status": status,
-            "operation": "ENABLE_HIBERNATION" if enable else "DISABLE_HIBERNATION",
-            "journal_path": journal_final["journal_path"],
-            "journal_persisted": journal_final["persisted"],
-            "exit_code": cp.returncode,
-            "stdout": (cp.stdout or "")[-6000:],
-            "stderr": (cp.stderr or "")[-3000:],
-            "free_before_bytes": before,
-            "free_after_bytes": after,
-            "actual_free_space_delta_bytes": after - before,
-            "reversible": True,
-            "notice": (
-                "设置已开启；Windows 可能重新创建 hiberfil.sys。"
-                if enable else
-                "休眠已关闭；空间变化以实际测量为准。快速启动可能受影响。"
-            ),
-        }
-    except subprocess.TimeoutExpired as exc:
-        journal_final = persist_system_change_record(
-            operation="HIBERNATION_TOGGLE", phase="INTERRUPTED", status="TIMEOUT",
-            before=before_state, details={"record_id": journal["record_id"], "error": repr(exc)},
-            record_id=journal["record_id"],
-        )
-        return {
-            "schema": "cdrivemaster.hibernation-result.v1",
-            "journal_path": journal_final["journal_path"],
-            "journal_persisted": journal_final["persisted"],
-            "status": "TIMEOUT",
-            "error": repr(exc),
-            "reversible": True,
-            "notice": "先检查 powercfg 状态，不要连续重复执行。",
-        }
+    result = _apply_hibernation(plan, root=root, runner=runner, timeout=timeout,
+        args=["/hibernate", "on" if enable else "off"], operation="HIBERNATION_TOGGLE",
+        confirmation=CONFIRM_TOKEN, requested={"requested_enable": bool(enable)})
+    return {**result, "schema": "cdrivemaster.hibernation-result.v1",
+            "operation": "ENABLE_HIBERNATION" if enable else "DISABLE_HIBERNATION"}
 
 
 HIBERNATION_MODE_CONFIRM_TOKEN = "CHANGE-HIBERNATION-MODE"
@@ -199,6 +210,7 @@ def build_hibernation_mode_plan(mode: str, root: str = "C:/") -> dict:
         "created_at": datetime.now(timezone.utc).isoformat(),
         "mode": normalized,
         "mode_label": HIBERNATION_MODES[normalized]["label"],
+        "hiberfil": str(path),
         "impact": HIBERNATION_MODES[normalized]["impact"],
         "hiberfil_exists": exists,
         "hiberfil_size_bytes": size,
@@ -219,7 +231,7 @@ def execute_hibernation_mode_change(
     confirmation: str = "",
     runner=subprocess.run,
     admin_check=None,
-    root: str = "C:/",
+    root: str | None = None,
     timeout: int = 60,
 ) -> dict:
     """Apply full/reduced hiberfile type through powercfg; never disables hibernation."""
@@ -240,89 +252,8 @@ def execute_hibernation_mode_change(
             admin_check = lambda: False
     if not admin_check():
         raise PermissionError("需要管理员权限；本工具不会自动提权")
-    before = shutil.disk_usage(root).free
-    hiberfil = Path(root) / "hiberfil.sys"
-    try:
-        st = hiberfil.stat()
-        file_before = {"exists": True, "size_bytes": int(st.st_size), "mtime_ns": int(st.st_mtime_ns)}
-    except FileNotFoundError:
-        file_before = {"exists": False, "size_bytes": 0}
-    before_state = {
-        "captured_at": datetime.now(timezone.utc).isoformat(),
-        "root": str(root),
-        "free_bytes": int(before),
-        "hiberfil": str(hiberfil),
-        "hiberfil_state": file_before,
-        "requested_mode": mode,
-        "plan": plan,
-    }
-    journal = persist_system_change_record(
-        operation="HIBERNATION_MODE_CHANGE", phase="PREPARED", status="PENDING",
-        before=before_state,
-        details={"requires_confirmation": HIBERNATION_MODE_CONFIRM_TOKEN, "reversible": True},
-    )
-    executable = shutil.which("powercfg.exe") or "powercfg.exe"
-    argv = [executable, "/hibernate", "/type", mode]
-    try:
-        cp = runner(
-            argv, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout, check=False, shell=False
-        )
-        after = shutil.disk_usage(root).free
-        success = cp.returncode == 0
-        try:
-            st_after = hiberfil.stat()
-            file_after = {"exists": True, "size_bytes": int(st_after.st_size), "mtime_ns": int(st_after.st_mtime_ns)}
-        except FileNotFoundError:
-            file_after = {"exists": False, "size_bytes": 0}
-        after_state = {
-            "captured_at": datetime.now(timezone.utc).isoformat(),
-            "free_bytes": int(after),
-            "hiberfil_state": file_after,
-            "actual_free_space_delta_bytes": int(after - before),
-            "exit_code": int(cp.returncode),
-        }
-        journal_final = persist_system_change_record(
-            operation="HIBERNATION_MODE_CHANGE", phase="COMPLETED",
-            status="SUCCEEDED" if success else "FAILED",
-            before=before_state, after=after_state,
-            details={"record_id": journal["record_id"], "stdout": (cp.stdout or "")[-2000:],
-                     "stderr": (cp.stderr or "")[-2000:]},
-            record_id=journal["record_id"],
-        )
-        return {
-            "schema": "cdrivemaster.hibernation-mode-result.v1",
-            "journal_path": journal_final["journal_path"],
-            "journal_persisted": journal_final["persisted"],
-            "status": "SUCCEEDED" if success else "FAILED",
-            "mode": mode,
-            "exit_code": cp.returncode,
-            "stdout": (cp.stdout or "")[-6000:],
-            "stderr": (cp.stderr or "")[-3000:],
-            "free_before_bytes": before,
-            "free_after_bytes": after,
-            "actual_free_space_delta_bytes": after - before,
-            "reboot_required": False,
-            "hibernation_disabled": False,
-            "reversible": True,
-            "notice": (
-                f"已请求切换为{HIBERNATION_MODES[mode]['label']}；请重新扫描 hiberfil.sys 并确认睡眠选项。"
-                if success else "Windows 未接受该设置；未将操作报告为成功。"
-            ),
-            "shell": False,
-        }
-    except subprocess.TimeoutExpired as exc:
-        journal_final = persist_system_change_record(
-            operation="HIBERNATION_MODE_CHANGE", phase="INTERRUPTED", status="TIMEOUT",
-            before=before_state, details={"record_id": journal["record_id"], "error": repr(exc)},
-            record_id=journal["record_id"],
-        )
-        return {
-            "schema": "cdrivemaster.hibernation-mode-result.v1",
-            "journal_path": journal_final["journal_path"],
-            "journal_persisted": journal_final["persisted"],
-            "status": "TIMEOUT",
-            "error": repr(exc),
-            "hibernation_disabled": False,
-            "notice": "命令超时；先重新读取 powercfg /a 与 hiberfil.sys 状态，不要重复执行。",
-        }
+    result = _apply_hibernation(plan, root=root, runner=runner, timeout=timeout,
+        args=["/hibernate", "/type", mode], operation="HIBERNATION_MODE_CHANGE",
+        confirmation=HIBERNATION_MODE_CONFIRM_TOKEN, requested={"requested_mode": mode})
+    return {**result, "schema": "cdrivemaster.hibernation-mode-result.v1", "mode": mode,
+            "reboot_required": False, "hibernation_disabled": False}

@@ -32,9 +32,10 @@ class HibernationModeTests(unittest.TestCase):
                                                 admin_check=lambda:True)
 
     @patch("cdrivemaster.analysis.hibernation._is_windows",return_value=True)
-    @patch("cdrivemaster.analysis.hibernation.shutil.disk_usage")
-    def test_full_mode_uses_powercfg_type_and_measures_volume_delta(self,disk_usage,_platform):
-        disk_usage.side_effect=[SimpleNamespace(free=10000),SimpleNamespace(free=12000)]
+    @patch("cdrivemaster.analysis.hibernation._execution_root", side_effect=lambda root, plan: root)
+    @patch("cdrivemaster.analysis.hibernation.capture_volume_snapshot")
+    def test_full_mode_uses_powercfg_type_and_measures_volume_delta(self,disk_usage,_root,_platform):
+        disk_usage.side_effect=[{"status":"SUCCEEDED","path":"test-volume","volume_device":1,"total_bytes":100000,"free_bytes":10000},{"status":"SUCCEEDED","path":"test-volume","volume_device":1,"total_bytes":100000,"free_bytes":12000}]
         calls=[]
         def fake(argv,**kwargs):
             calls.append((argv,kwargs))
@@ -50,9 +51,10 @@ class HibernationModeTests(unittest.TestCase):
         self.assertFalse(result["hibernation_disabled"])
 
     @patch("cdrivemaster.analysis.hibernation._is_windows",return_value=True)
-    @patch("cdrivemaster.analysis.hibernation.shutil.disk_usage")
-    def test_reduced_mode_failure_not_success(self,disk_usage,_platform):
-        disk_usage.side_effect=[SimpleNamespace(free=100),SimpleNamespace(free=100)]
+    @patch("cdrivemaster.analysis.hibernation._execution_root", side_effect=lambda root, plan: root)
+    @patch("cdrivemaster.analysis.hibernation.capture_volume_snapshot")
+    def test_reduced_mode_failure_not_success(self,disk_usage,_root,_platform):
+        disk_usage.side_effect=[{"status":"SUCCEEDED","path":"test-volume","volume_device":1,"total_bytes":100000,"free_bytes":100},{"status":"SUCCEEDED","path":"test-volume","volume_device":1,"total_bytes":100000,"free_bytes":100}]
         fake=lambda *a,**kw:SimpleNamespace(returncode=1,stdout="",stderr="unsupported")
         result=execute_hibernation_mode_change(
             build_hibernation_mode_plan("reduced","/tmp"),

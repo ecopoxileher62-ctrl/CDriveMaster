@@ -29,9 +29,10 @@ class HibernationTests(unittest.TestCase):
             execute_hibernation_change(plan, confirmation=CONFIRM_TOKEN, admin_check=lambda: True)
 
     @patch("cdrivemaster.analysis.hibernation._is_windows", return_value=True)
-    @patch("cdrivemaster.analysis.hibernation.shutil.disk_usage")
-    def test_fixed_powercfg_command_and_measurement(self, disk_usage, _mock_platform):
-        disk_usage.side_effect = [Mock(free=1000), Mock(free=2200)]
+    @patch("cdrivemaster.analysis.hibernation._execution_root", side_effect=lambda root, plan: root)
+    @patch("cdrivemaster.analysis.hibernation.capture_volume_snapshot")
+    def test_fixed_powercfg_command_and_measurement(self, disk_usage, _root, _mock_platform):
+        disk_usage.side_effect = [{"status":"SUCCEEDED","path":"test-volume","volume_device":1,"total_bytes":100000,"free_bytes":1000}, {"status":"SUCCEEDED","path":"test-volume","volume_device":1,"total_bytes":100000,"free_bytes":2200}]
         fake = Mock(return_value=Mock(returncode=0, stdout="ok", stderr=""))
         plan = build_hibernation_plan("/tmp")
         result = execute_hibernation_change(
@@ -52,13 +53,14 @@ class HibernationTests(unittest.TestCase):
 
 
     @patch("cdrivemaster.analysis.hibernation._is_windows", return_value=True)
-    @patch("cdrivemaster.analysis.hibernation.shutil.disk_usage")
-    def test_success_persists_before_and_after_state(self, disk_usage, _platform):
+    @patch("cdrivemaster.analysis.hibernation._execution_root", side_effect=lambda root, plan: root)
+    @patch("cdrivemaster.analysis.hibernation.capture_volume_snapshot")
+    def test_success_persists_before_and_after_state(self, disk_usage, _root, _platform):
         with tempfile.TemporaryDirectory() as tmp, patch(
             "cdrivemaster.system_change_journal._journal_directory",
             return_value=tmp,
         ):
-            disk_usage.side_effect = [Mock(free=5000), Mock(free=7000)]
+            disk_usage.side_effect = [{"status":"SUCCEEDED","path":"test-volume","volume_device":1,"total_bytes":100000,"free_bytes":5000}, {"status":"SUCCEEDED","path":"test-volume","volume_device":1,"total_bytes":100000,"free_bytes":7000}]
             fake = Mock(return_value=Mock(returncode=0, stdout="ok", stderr=""))
             result = execute_hibernation_change(
                 build_hibernation_plan(tmp), confirmation=CONFIRM_TOKEN,
