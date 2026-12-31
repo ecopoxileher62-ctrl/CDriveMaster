@@ -1125,8 +1125,10 @@ class CDriveMasterApp:
         lines: list[str] = []
         if restore.get("supported") is False:
             lines.append("系统还原点：当前系统不支持读取。")
-        elif restore.get("system_protection_disabled"):
-            lines.append("系统还原点：系统保护未启用，无法读取还原点（不会自动开启）。")
+        elif restore.get("system_protection_disabled") or restore.get("protection_enabled") is False:
+            lines.append("系统还原点：系统保护未启用；不会自动开启。请先在 Windows 系统保护界面评估设置，再创建新的还原点。")
+        elif restore.get("protection_enabled") is None:
+            lines.append("系统还原点：系统保护状态无法确认；请在 Windows 系统保护界面核实，不要据此清理。")
         else:
             count = int(restore.get("count") or 0)
             points = restore.get("restore_points") or []
@@ -1137,14 +1139,16 @@ class CDriveMasterApp:
                     f"（{newest.get('created_at')}）。建议保留最近 3 个。"
                 )
             else:
-                lines.append("系统还原点：未读取到还原点。")
+                lines.append("系统保护已启用，但当前没有可读取的还原点。")
         volumes = vss.get("volumes") or []
         if volumes:
             parts = []
             for volume in volumes:
                 drive = volume.get("drive") or "未知卷"
-                if volume.get("protected"):
-                    parts.append(f"{drive} 恢复分区（已保护，不参与清理）")
+                if volume.get("protection_status") == "UNKNOWN":
+                    parts.append(f"{drive} 分区保护状态未知（暂不列为可回收）")
+                elif volume.get("recovery_partition"):
+                    parts.append(f"{drive} 恢复分区（已识别并保护，不参与清理）")
                 else:
                     used = volume.get("used_bytes")
                     maximum = volume.get("maximum_bytes")
