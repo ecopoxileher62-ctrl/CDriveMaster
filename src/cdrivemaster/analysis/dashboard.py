@@ -14,7 +14,7 @@ def build_dashboard_summary(report: dict) -> dict:
         risk = str(row.get("risk", "未知"))
         risk_counts[risk if risk in risk_counts else "未知"] += 1
         title = str(row.get("title", ""))
-        if title.startswith("复核缓存文件"):
+        if title.startswith(("复核缓存文件", "临时文件复核")):
             groups["缓存候选"] += 1
         elif "Windows 组件存储" in title or "休眠文件" in title:
             groups["系统维护"] += 1

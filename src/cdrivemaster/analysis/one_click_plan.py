@@ -11,7 +11,7 @@ PLAN_SCHEMA = "cdrivemaster.one-click-slimming-plan.v1"
 def _classify(row: dict) -> tuple[str, str, str]:
     title = str(row.get("title", ""))
     group = str(row.get("group", ""))
-    if "缓存" in title or group == "缓存复核":
+    if group != "临时文件复核" and ("缓存" in title or group == "缓存复核"):
         return (
             "CACHE_REVIEW",
             "应用缓存专项预览",

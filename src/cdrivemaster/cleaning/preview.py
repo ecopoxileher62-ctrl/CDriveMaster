@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import heapq
 import os
 import time
 from pathlib import Path
@@ -107,7 +108,8 @@ def preview_cleanup_candidates(
     """Strictly read-only candidate discovery; never unlinks, renames or moves."""
     now = time.time() if now is None else now
     roots = list(_safe_roots() if roots is None else roots)
-    candidates: list[Candidate] = []
+    candidate_heap: list[tuple[int, int, Candidate]] = []
+    opportunity_groups: list[dict] = []
     issues: list[ScanIssue] = []
     skipped_reparse = 0
     seen: set[tuple[int, int]] = set()
@@ -124,6 +126,8 @@ def preview_cleanup_candidates(
             issues.append(ScanIssue(str(root), repr(exc)))
             continue
 
+        group = {"path": str(root), "rule_id": rule_id, "category": category,
+                 "risk": risk, "files": 0, "bytes": 0}
         stack = [root]
         while stack:
             current = stack.pop()
@@ -173,8 +177,14 @@ def preview_cleanup_candidates(
                 rule["files"] += 1
                 rule["bytes"] += size
 
-                if len(candidates) < MAX_REPORTED_CANDIDATES:
-                    candidates.append(Candidate(
+                group["files"] += 1
+                group["bytes"] += size
+                # Retain the largest files across the entire scan, not merely
+                # the first files encountered before the reporting cap.
+                if MAX_REPORTED_CANDIDATES > 0 and (
+                    len(candidate_heap) < MAX_REPORTED_CANDIDATES or size > candidate_heap[0][0]
+                ):
+                    candidate = Candidate(
                         path=str(path),
                         size_bytes=size,
                         modified_time=float(st.st_mtime),
@@ -182,9 +192,16 @@ def preview_cleanup_candidates(
                         category=category,
                         risk=risk,
                         reason=f"文件超过 {age_days} 天未修改；仅列为候选，不代表一定可删除",
-                    ))
+                    )
+                    item = (size, -total_candidate_count, candidate)
+                    if len(candidate_heap) < MAX_REPORTED_CANDIDATES:
+                        heapq.heappush(candidate_heap, item)
+                    else:
+                        heapq.heapreplace(candidate_heap, item)
+        if group["files"]:
+            opportunity_groups.append(group)
 
-    candidates.sort(key=lambda x: x.size_bytes, reverse=True)
+    candidates = [item[2] for item in sorted(candidate_heap, reverse=True)]
     return {
         "stage": "G1-cleanup-preview-read-only",
         "read_only": True,
@@ -194,6 +211,7 @@ def preview_cleanup_candidates(
         "candidate_bytes": total_candidate_bytes,
         "candidate_list_truncated": total_candidate_count > len(candidates),
         "categories": by_category,
+        "opportunity_groups": opportunity_groups,
         "rules": by_rule,
         "candidates": [asdict(c) for c in candidates],
         "issues": [asdict(i) for i in issues[:500]],

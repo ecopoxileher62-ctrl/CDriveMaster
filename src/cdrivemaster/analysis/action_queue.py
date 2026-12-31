@@ -22,7 +22,10 @@ def build_action_queue(opportunities: dict, limit: int = 20) -> dict:
         source = str(row.get("source", ""))
         action = str(row.get("action", "先查看证据，再决定是否处理。"))
 
-        if title.startswith("复核缓存文件"):
+        if title.startswith("临时文件复核") or "临时文件" in title:
+            group = "临时文件复核"
+            next_step = "打开临时文件专项，按保留期限及占用状态复核。"
+        elif title.startswith("复核缓存文件"):
             group = "缓存复核"
             next_step = "打开应用缓存专项，确认应用已退出并检查具体缓存目录。"
         elif "休眠文件" in title:

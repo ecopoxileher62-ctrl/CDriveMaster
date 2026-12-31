@@ -40,3 +40,14 @@
 
 测试命令：`PYTHONPATH=src python -m pytest -q tests/test_temp_quarantine_regressions.py tests/test_temp_quarantine.py tests/test_quarantine_expiry.py tests/test_temp_cleaner.py tests/test_space_measurement.py tests/test_cleanup_measurement.py tests/test_release_signing_order.py`；49 passed, 6 subtests passed in 0.33s。
 历史 G8.0.6 工作区中本轮两份修改前源码与原隔离/到期测试文件 blob 已对照远端一致；其余定向文件沿用上一轮已核对版本。未声称最新整仓克隆。
+
+## 2026-12-31 — ChatGPT：G9 候选 / 高价值瘦身建议与扫描结果优化
+
+- 基线 `3fa63f1d56a99fee30ea9eef8402e861d291fdba`。从安全修复转入产品主线：实际复现三项缺陷（3 failed）：候选明细达到上限后遗漏后来发现的大文件；逐文件建议占满优先队列，掩盖完整目录的瘦身机会；临时文件被错误引导至应用缓存复核。
+- 现有只读预览采用有界最小堆保留全扫描中最大的候选文件，按原目录/规则同步累计全部已发现候选数量与逻辑大小；优先建议按目录汇总，文件级明细仍保留，临时文件进入正确专项。旧报告兼容逐文件模式。不增加 UI 入口，不授予自动删除权限，不将候选量当成实际释放量。
+- 定向核心回归 35 passed（含新增 3 项）；五处修改源码 compileall 通过；修改源码和新增测试的远端 blob SHA 与本地测试版本一致。另有历史 GUI 兼容测试 4 passed，但 GUI 不是远端最新版本，不计入本轮 35 项。
+- 合成 100,000 条同目录候选，建议生成阶段从 100,000 项收敛为 1 项，逻辑总量 100,000,000 bytes 保持不变；旧/新函数三次中位耗时约 0.634s / 0.000033s（不含文件扫描、分组统计或 GUI；非整机扫描性能结论）。
+- 已回读远端 GUI 的现有全面分析链路，直接调用本轮修改的预览、建议和队列模块；无需改动 GUI 入口。真实 Windows UI、全量回归、实际 C 盘释放量及新版安装包仍待验。后续优先区分 C 盘与其他卷的候选、跨盘备份净收益、系统级功能真实执行与交付。
+- 开发者 ChatGPT。证据见 `docs/G9_RC_PREPARATION.md`；G9 未放行。
+
+核心测试命令：`PYTHONPATH=src python -m pytest -q tests/test_slimming_priority.py tests/test_cleanup_preview.py tests/test_opportunities.py tests/test_one_click_plan.py tests/test_unified_review.py tests/test_dashboard_summary.py tests/test_cleanup_task_center.py tests/test_system_governance_advice.py`；35 passed in 0.41s。五个修改前模块、platform_stat、windows_paths、system_governance、unified_review、cleanup_task_center 与七个既有核心测试文件均对照接续基线 blob 一致。旧函数基准 blob 354148dec9738bfd0424d624380be4f213f85b32。Linux 定向工作区，不是最新整仓克隆。

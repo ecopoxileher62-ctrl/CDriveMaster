@@ -46,19 +46,32 @@ def build_opportunity_report(
     items: list[Opportunity] = []
 
     if cleanup_preview:
-        for row in cleanup_preview.get("candidates", []):
-            size = int(row.get("size_bytes", 0))
-            risk_text = str(row.get("risk", "中"))
-            risk = "低" if risk_text.startswith("低") else ("高" if risk_text.startswith("高") else "中")
+        # Modern previews carry complete, per-root summaries independent of the
+        # bounded file-detail list. Legacy exports retain file-level behavior.
+        grouped = "opportunity_groups" in cleanup_preview
+        rows = cleanup_preview.get("opportunity_groups" if grouped else "candidates", [])
+        for row in rows:
+            size = int(row.get("bytes" if grouped else "size_bytes", 0))
+            risk_text = str(row.get("risk", "未知"))
+            risk = next((r for r in ("极高", "高", "中", "低") if risk_text.startswith(r)), "未知")
+            category = str(row.get("category", "候选文件"))
+            rule = str(row.get("rule_id", "未知"))
+            is_temp = rule.startswith("TEMP-") or "临时文件" in category
+            title = ("临时文件复核：" if is_temp else "复核缓存文件：") + category
+            if grouped:
+                title += f"（{row.get('files', 0):,} 个文件）"
+            action = ("进入临时文件专项预览，复核保留期限和占用状态" if is_temp else
+                      "关闭对应应用后复核；当前只列候选，不自动删除")
             items.append(Opportunity(
-                title=f"复核缓存文件：{row.get('category', '候选文件')}",
+                title=title,
                 source=str(row.get("path", "")),
                 bytes_upper_bound=size,
                 confidence="中",
                 risk=risk,
-                action="关闭对应应用后复核；当前只列候选，不自动删除",
+                action=action,
                 score=_score(size, risk, "中"),
-                evidence=f"规则 {row.get('rule_id','未知')}；{row.get('reason','')}",
+                evidence=(f"规则 {rule}；目录内已发现候选逻辑大小 {size} bytes" if grouped else
+                          f"规则 {rule}；{row.get('reason','')}"),
                 warning="逻辑文件大小不等于实际可释放空间；可能被应用重新生成或仍在使用。",
             ))
 
@@ -139,7 +152,7 @@ def build_opportunity_report(
         "totals": {
             "guaranteed_reclaim_bytes": 0,
             "candidate_logical_bytes": sum(
-                int(x.bytes_upper_bound or 0) for x in ranked if x.title.startswith("复核缓存文件")
+                int(x.bytes_upper_bound or 0) for x in ranked if x.title.startswith(("复核缓存文件", "临时文件复核"))
             ),
             "unknown_savings_items": sum(1 for x in ranked if x.bytes_upper_bound is None),
         },
