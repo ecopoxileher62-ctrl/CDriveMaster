@@ -1,5 +1,11 @@
 # C Drive Master — 当前开发状态
 
+## 2027-01-01 — ChatGPT：WinRE/OEM 回归测试数据修正
+
+- 本次 Actions `53030625710`：Ubuntu 系统治理回归为 `93 passed / 3 skipped / 12 subtests passed`，仅 1 项新 VSS 测试失败；Windows job 仍在执行时发现同一测试数据问题。失败是 Python 测试夹具将 JSON 布尔值写成小写裸标识符 `true`，导致 NameError，不是产品代码失败。
+- 已将夹具改为 Python 布尔值 `True`，等待下一次双平台运行确认。当前不计为通过。
+
+
 ## 2027-01-01 — ChatGPT：WinRE/OEM 分区识别加固与恢复面板透明化
 
 - VSS/恢复分区审查继续深入：原分区盘点只取 `Type`，对 OEM 使用 GPT recovery GUID、MBR 0x27、隐藏/系统/启动/无默认盘符的分区识别证据不足。现在只读采集 `GptType`、`MbrType`、`IsHidden`、`IsSystem`、`IsBoot`、`NoDefaultDriveLetter` 等元数据；Windows Recovery GPT GUID、MBR 0x27、Recovery/Reserved 类型以及隐藏/系统/启动/无盘符分区进入保护清单并记录保护原因。此分类是保守保护，不会改动分区。

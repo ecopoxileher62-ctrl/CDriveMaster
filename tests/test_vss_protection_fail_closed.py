@@ -23,7 +23,7 @@ class VssProtectionFailClosedTests(unittest.TestCase):
                 return SimpleNamespace(returncode=0, stdout=VSS, stderr="")
             return SimpleNamespace(returncode=0, stdout=json.dumps([
                 {"DiskNumber":0,"PartitionNumber":1,"DriveLetter":"C","Type":"Basic","Size":1000},
-                {"DiskNumber":0,"PartitionNumber":2,"DriveLetter":None,"Type":"Basic","GptType":"{de94bba4-06d1-4d40-a16a-bfd50179d6ac}","IsHidden":true,"NoDefaultDriveLetter":true,"Size":500},
+                {"DiskNumber":0,"PartitionNumber":2,"DriveLetter":None,"Type":"Basic","GptType":"{de94bba4-06d1-4d40-a16a-bfd50179d6ac}","IsHidden":True,"NoDefaultDriveLetter":True,"Size":500},
             ]), stderr="")
         result = inspect_vss_storage(is_windows=True, runner=runner)
         self.assertEqual(result["recovery_protection"]["inventory_status"], "VERIFIED")
