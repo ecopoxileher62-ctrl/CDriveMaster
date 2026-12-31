@@ -141,7 +141,14 @@ class HarnessAnswerFileTests(unittest.TestCase):
         """The integration services only run once the guest is installed, so
         waiting for them is what tells the installation apart from a media
         that never boots."""
-        self.assertIn("Invoke-Command -VMName $VmName -ScriptBlock { $env:COMPUTERNAME }", self.script)
+        self.assertIn("Invoke-GuestCommand", self.script)
+        self.assertIn("Invoke-Command -VMName $name -ScriptBlock { $env:COMPUTERNAME }",
+                      self.script)
+
+    def test_the_wait_on_the_command_channel_is_bound(self):
+        """The channel does not report an error while the guest is not there
+        yet, it simply waits, so the wait has to be bound."""
+        self.assertIn("Wait-Job $job -Timeout", self.script)
 
 
 class IsoInspectionTests(unittest.TestCase):

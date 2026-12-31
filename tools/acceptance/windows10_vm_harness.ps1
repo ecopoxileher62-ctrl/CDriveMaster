@@ -59,6 +59,30 @@ function Write-Log([string]$message) {
 
 New-Item -ItemType Directory -Force $work | Out-Null
 
+function Invoke-GuestCommand([string]$machine, [int]$TimeoutSeconds = 30) {
+    # The command channel of the guest does not answer with an error when the
+    # guest is not there yet, it simply waits.  The wait is therefore bound,
+    # so that a machine that never starts does not hold the run for hours.
+    $job = Start-Job -ScriptBlock {
+        param($name)
+        try {
+            Invoke-Command -VMName $name -ScriptBlock { $env:COMPUTERNAME } -ErrorAction Stop
+        } catch {
+            ""
+        }
+    } -ArgumentList $machine
+    try {
+        if (Wait-Job $job -Timeout $TimeoutSeconds) {
+            $answer = Receive-Job $job
+            if ($answer) { return @($answer)[0] }
+        }
+    } finally {
+        Stop-Job $job -ErrorAction SilentlyContinue
+        Remove-Job $job -Force -ErrorAction SilentlyContinue
+    }
+    return ""
+}
+
 # ---------------------------------------------------------------------------
 # Only one harness may work on the machine at a time.  Two runs against the
 # same guest name fight over the same virtual disk, which produced nothing
@@ -308,16 +332,14 @@ try {
 
     while ((Get-Date) -lt $deadline) {
         Start-Sleep -Seconds 30
-        try {
-            $guestName = Invoke-Command -VMName $VmName -ScriptBlock { $env:COMPUTERNAME } `
-                -ErrorAction Stop
-            if ($guestName) {
-                Write-Log ("the guest answered as " + $guestName)
-                $installed = $true
-                break
-            }
-        } catch {
-            # The guest is still installing, so the channel stays closed.
+        # The guest is still installing, so the channel stays closed.  The
+        # wait is bound, because the channel does not report an error while
+        # the guest is not there yet.
+        $guestName = Invoke-GuestCommand -machine $VmName -TimeoutSeconds 45
+        if ($guestName) {
+            Write-Log ("the guest answered as " + $guestName)
+            $installed = $true
+            break
         }
     }
     Write-Log ("the installation finished=" + $installed)

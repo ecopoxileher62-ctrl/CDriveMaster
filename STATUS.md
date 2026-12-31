@@ -117,7 +117,8 @@
 - **虚拟磁盘引导路线被证明原理上不成立**：微软的 `\EFI\BOOT\BOOTX64.EFI` 实为 `cdboot.efi`（"cd boot"）的封装，只把介质当作光盘处理。相关脚本已删除，不留误导。
 - **自建 UEFI 引导介质**：`tools/acceptance/build_uefi_media.py` 用微软自己的 `efisys.bin` 引导镜像，配合 ISO 9660 + Joliet + UDF 三棵树，并按 ISO 9660 / El Torito / UEFI 三份规范补齐两处库不写的内容（boot catalog 指针与 `0x55AA` 签名；EFI 媒体类型 239 与平台 id 239）。检测器读出 `UEFI: media type 239, 2880 sectors, load rba 338`（2880 × 512 = 1.44 MB，正是 `efisys.bin` 大小）。
 - **harness 的 8 处真实缺陷全部修复**：答案文件名为 `unattend.xml`（Setup 只认 `autounattend.xml`）、应答介质在启动之后才挂载、分区写成 64 MB（Size 单位是 MB）、编造的 ProductKey、依赖仓库中不存在的解释器导致六个套件静默跳过、并发运行互抢磁盘、用集成服务心跳判定"安装完成"、安装目标分区靠猜。新增 `package_guest_python.ps1`（含 tkinter）、`harness.lock` 互斥锁，并把安装目标改为独立单分区磁盘（`DiskID 0 / PartitionID 1`）。
-- **Win10 实机验收仍未完成**：结构合规的自建介质在 Hyper-V UEFI 下仍不引导，五次尝试（Gen1、Gen2、VHD 引导、DVD 引导、带 UDF 的 DVD 引导）全部失败，已排除 EFI 程序缺失、引导顺序错误、Secure Boot 拦截、路径多一层目录、El Torito 记录缺失等原因。阻断点收敛为 **Hyper-V UEFI 与微软 El Torito 引导件的兼容性**，需一份本身带完整 UEFI 引导记录的官方介质或可安装宿主的实体机。诊断链与实测记录见 `docs/G8.5_WIN10_MEDIA_AND_HARNESS_REPORT.md`。
+- **新增引导盘构建与固件日志工具**：`build_boot_disk.ps1`（承载通用引导器 + 安装环境的 ESP 磁盘）、`capture_uefi_log.ps1`（把固件控制台接到串口）、`boot_probe.ps1` 支持从磁盘引导。
+- **Win10 实机验收仍未完成，但阻断点已收敛到具体位置**：改用**通用 Windows Boot Manager**（`bootmgfw.efi`，取自 install.wim，与被装版本一致）后，固件行为发生实质变化——引导盘缺 BCD 时机器关机、BCD 完整时机器持续运行，证明**微软介质自带的 `BOOTX64.EFI` 是 `cdboot.efi` 的封装、只认光盘，而通用引导器可以从磁盘 ESP 引导**。同时把 BCD 的 `timeout 30` 改为 0（否则无人值守时引导器停在启动菜单）、修正命令通道探测会阻塞 15 分钟的问题（改为 `Wait-Job -Timeout` 限时）。最终 WinPE 的 ramdisk 仍未启动，而 Hyper-V 的 UEFI 控制台无法输出到串口、虚拟机屏幕在无桌面环境下不可读，缺少最后一条错误信息。共 8 种尝试全部记录在 `docs/G8.5_WIN10_MEDIA_AND_HARNESS_REPORT.md`。
 - 回归 **593 passed / 4 skipped / 0 failed**（新增 23 项契约测试）。
 
 ## 尚未完成/未验证

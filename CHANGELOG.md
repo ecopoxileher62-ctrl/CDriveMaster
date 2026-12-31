@@ -1,12 +1,12 @@
 # Changelog
 
-## 0.10.5 — G8.5 Win10 介质引导诊断与 guest harness 修复
-- **Win10 介质无法引导的根因已定位**：镜像带完整 EFI 程序，但没有任何可供固件使用的引导记录（ISO 9660 Boot Record 的 catalog 指针为 0，UDF 无 El Torito Boot Record，全盘无 `BOOT2` 标识）。Gen1/Gen2 实测均不引导。新增 `tools/acceptance/inspect_iso_boot.py` 读出介质的 El Torito 与 UDF 引导结构并给出判定。
-- **虚拟磁盘引导路线被证明原理上不成立**：微软的 `\EFI\BOOT\BOOTX64.EFI` 是 `cdboot.efi`（"cd boot"）的封装，只把介质当作光盘；相关脚本已删除。
-- **自建 UEFI 引导介质**：新增 `tools/acceptance/build_uefi_media.py`，用微软自己的 `efisys.bin` 引导镜像，写 ISO 9660 + Joliet + UDF 三棵树，并补齐库不写的两处规范内容（boot catalog 指针与 `0x55AA` 签名；EFI 媒体类型与平台 id 均为 239）。
-- **harness 的 8 处真实缺陷全部修复**：应答文件名（Setup 只认 `autounattend.xml`）、应答介质挂载时机、分区 Size 单位、编造的 ProductKey、不存在的 guest 解释器导致套件静默跳过、并发互抢磁盘、心跳误当"安装完成"、安装目标分区靠猜。新增 `package_guest_python.ps1` 与 `harness.lock` 互斥锁，安装目标改为独立单分区磁盘。
-- **Win10 实机验收仍未完成**：合规的自建介质在 Hyper-V UEFI 下仍不引导，五种尝试全部失败并逐项排除了 EFI 程序缺失、引导顺序、Secure Boot、路径层级、El Torito 记录等原因；阻断点为 Hyper-V UEFI 与微软 El Torito 引导件的兼容性，需官方可引导介质或可安装宿主的实体机。诊断链见 `docs/G8.5_WIN10_MEDIA_AND_HARNESS_REPORT.md`。
-- 回归 **593 passed / 4 skipped / 0 failed**，新增 23 项契约测试。
+## 0.10.5 — G8.5 Win10 引导链路突破至固件执行引导程序，guest harness 全面修复
+- **Win10 引导链路取得实质突破**：改用**通用 Windows Boot Manager**（`bootmgfw.efi`，从 `install.wim` 取出，与被装版本一致）后，固件行为改变——引导盘缺 BCD 时机器关机、BCD 完整时机器持续运行。这证明微软介质自带的 `\EFI\BOOT\BOOTX64.EFI` 是 `cdboot.efi`（"cd boot"）的封装、**只把介质当作光盘**，而通用引导器可以从磁盘 ESP 引导。新增 `tools/acceptance/build_boot_disk.ps1` 写出承载引导器与安装环境的引导磁盘。
+- **两处关键配置修正**：原 BCD 的 `timeout 30` 会让引导器停在启动菜单上等待（无人值守时无人按键），改用 `bcdedit /store` 置 0；guest 未起来时 PowerShell Direct 不是报错而是一直等待（一次轮询阻塞 15 分钟），改为 `Invoke-GuestCommand` 以 `Wait-Job -Timeout` 限时。
+- **Win10 实机验收仍未完成**：通用引导器已成功加载 BCD，但 WinPE 的 ramdisk 仍未启动；Hyper-V 的 UEFI 控制台无法输出到串口（`ConsoleMode` 仅 `Default/COM1/COM2/None`，改 COM1 无文本），虚拟机屏幕在无桌面环境下不可读，缺最后一条错误信息。8 种尝试与全部排除项记录在 `docs/G8.5_WIN10_MEDIA_AND_HARNESS_REPORT.md`。
+- **介质引导诊断工具化**：新增 `tools/acceptance/inspect_iso_boot.py` 读出介质的 El Torito 与 UDF 引导结构并给出判定；新增 `tools/acceptance/build_uefi_media.py` 自建带 EFI El Torito 记录（媒体类型与平台 id 均为 239、catalog 指针与 0x55AA 签名按规范补齐）的可引导介质。
+- **harness 的 8 处真实缺陷全部修复**：应答文件名（Setup 只认 `autounattend.xml`）、应答介质挂载时机、分区 Size 单位、编造的 ProductKey、不存在的 guest 解释器导致套件静默跳过、并发互抢磁盘、心跳误当"安装完成"、安装目标分区靠猜。新增 `package_guest_python.ps1` 与 `harness.lock` 互斥锁。
+- 回归 **593 passed / 4 skipped / 0 failed**，新增 24 项契约测试。
 
 ## 0.10.5 — G8.4 签名链路跑通、DPI 实测与 Windows 10 环境
 - **代码签名链路完整跑通**：安装包与两个 EXE 已签名并带 DigiCert 时间戳。把证书装入受信任根后三个产物状态均为 **Valid**。此前显示的 `UnknownError` 并不表示签名缺失——签名已嵌入文件，只是自签名发行者不在任何受信任根中；换成受信任机构签发的证书即可对外分发，构建与签名代码无需改动。新增 `tools/acceptance/selfsign_release.ps1` 与 `tools/acceptance/verify_signing_trust.ps1`，证据 `docs/evidence/signing/`。

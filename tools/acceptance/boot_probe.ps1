@@ -33,6 +33,30 @@ param(
 )
 $ErrorActionPreference = "Continue"
 
+function Invoke-GuestCommand([string]$machine, [int]$TimeoutSeconds = 30) {
+    # The command channel of the guest does not answer with an error when the
+    # guest is not there yet, it simply waits.  The wait is therefore bound,
+    # so that a machine that never starts does not hold the run for hours.
+    $job = Start-Job -ScriptBlock {
+        param($name)
+        try {
+            Invoke-Command -VMName $name -ScriptBlock { $env:COMPUTERNAME } -ErrorAction Stop
+        } catch {
+            ""
+        }
+    } -ArgumentList $machine
+    try {
+        if (Wait-Job $job -Timeout $TimeoutSeconds) {
+            $answer = Receive-Job $job
+            if ($answer) { return @($answer)[0] }
+        }
+    } finally {
+        Stop-Job $job -ErrorAction SilentlyContinue
+        Remove-Job $job -Force -ErrorAction SilentlyContinue
+    }
+    return ""
+}
+
 $work = "C:\cdmwork"
 New-Item -ItemType Directory -Force $work | Out-Null
 
@@ -105,11 +129,20 @@ for ($i = 1; $i -le ($WatchMinutes * 2); $i++) {
         $size = (Get-Item $InstallVhdPath).Length
     }
     $delta = if ($previous -eq 0) { 0 } else { [math]::Round(($size - $previous) / 1MB, 1) }
-    Write-Output ("[{0}] state={1} heartbeat={2} target disk={3} MB (+{4} MB)" -f `
-        $i, $state, $heartbeat, [math]::Round($size / 1MB, 1), $delta)
+    # The heartbeat of the integration services is not a sure sign, because
+    # the setup environment does not always report it.  The command channel
+    # is the sure one: it answers as soon as the environment runs.
+    $answer = Invoke-GuestCommand -machine $VmName -TimeoutSeconds 20
+    Write-Output ("[{0}] state={1} heartbeat={2} channel={3} target disk={4} MB (+{5} MB)" -f `
+        $i, $state, $heartbeat, $answer, [math]::Round($size / 1MB, 1), $delta)
     $previous = $size
+    if ($answer) {
+        Write-Output ("the setup environment answers as " + $answer)
+        $beat = $true
+        break
+    }
     if ($heartbeat -eq "OK") {
-        Write-Output "the setup environment is running"
+        Write-Output "the integration services report a running guest"
         $beat = $true
         break
     }
