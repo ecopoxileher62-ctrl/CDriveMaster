@@ -7,7 +7,8 @@ class CleanupHistoryDashboardTests(unittest.TestCase):
         result=build_cleanup_history_dashboard({
             "event_count":5,
             "successful_measured_event_count":2,
-            "successful_net_free_delta_bytes":4096,
+            "successful_net_free_delta_bytes":9999,
+            "successful_net_free_delta_by_volume":{"C:":4096,"D:":5903},
             "failed_event_count":1,
             "unmeasured_event_count":2,
             "notice":"ledger notice",

@@ -62,7 +62,7 @@ def format_bytes(value: int | float | None) -> str:
     amount = float(value)
     units = ("B", "KB", "MB", "GB", "TB")
     for unit in units:
-        if amount < 1024 or unit == units[-1]:
+        if abs(amount) < 1024 or unit == units[-1]:
             return f"{amount:,.1f} {unit}" if unit != "B" else f"{int(amount):,} B"
         amount /= 1024
     return f"{amount:,.1f} TB"
@@ -329,7 +329,7 @@ class CDriveMasterApp:
             ("cache_count", "缓存候选文件"),
             ("candidate_size", "候选逻辑大小"),
             ("opportunity_count", "待评估建议"),
-            ("verified_reclaim", "已验证净释放"),
+            ("verified_reclaim", "C盘历史实测净变化"),
         ]:
             cell = ttk.Frame(summary_frame)
             cell.pack(side="left", fill="x", expand=True, padx=8, pady=5)
@@ -2023,7 +2023,7 @@ class CDriveMasterApp:
             "注意：候选逻辑大小不是保证释放量；WinSxS 释放量未知；"
             "本版本没有执行任何删除、压缩、迁移或系统设置修改。\\n"
             f"历史账本：{history.get('notice', '未提供')}\\n"
-            f"历史成功事务卷级净变化：{format_bytes(history.get('verified_net_free_delta_bytes'))}"
+            f"C盘历史成功事务已归属净变化：{format_bytes(history.get('verified_net_free_delta_bytes'))}"
         )
 
     def choose_known_cache_profile(self):
@@ -2809,11 +2809,11 @@ class CDriveMasterApp:
         self.cleanup_history_summary.set(
             f"显示 {len(rows)} / 最近 {view.get('returned_count', 0)} 笔"
             f"（账本共 {view.get('total_count', 0)} 笔）｜"
-            f"成功事务实测净变化累计 {format_bytes(summary.get('successful_net_free_delta_bytes'))}｜"
+            f"各卷已归属净变化：{' / '.join(f'{drive} {format_bytes(delta)}' for drive, delta in summary.get('successful_net_free_delta_by_volume', {}).items()) or '无'}｜"
             f"已测量 {summary.get('measured_event_count', 0)} 笔｜"
             f"未测量 {summary.get('unmeasured_event_count', 0)} 笔｜"
             f"失败 {summary.get('failed_event_count', 0)} 笔。"
-            "累计值是事务卷级净变化之和，可能受同期系统活动影响，不代表纯清理收益。"
+            "未归属的历史测量不计入各卷；累计不代表当前空间或纯清理收益。"
         )
         if not rows:
             self.cleanup_history_detail.delete("1.0", "end")
@@ -2832,7 +2832,8 @@ class CDriveMasterApp:
             f"状态：{row.get('status')}",
             f"事务编号：{row.get('event_id')}",
             f"逻辑删除量：{format_bytes(row.get('logical_bytes'))}",
-            f"卷级实测净变化：{format_bytes(row.get('measured_delta_bytes'))}",
+            f"源卷实测净变化（{row.get('measured_volume') or '未知卷'}）：{format_bytes(row.get('measured_delta_bytes'))}",
+            f"备份卷实测净变化（{row.get('backup_measured_volume') or '未知卷'}）：{format_bytes(row.get('backup_measured_delta_bytes'))}",
             f"来源：{row.get('source') or '未记录'}",
             f"备份目录：{row.get('backup_directory') or '无'}",
             f"备份校验：{row.get('backup_verified')}",
@@ -3314,14 +3315,18 @@ def build_cleanup_history_dashboard(ledger_summary: dict | None = None, error: s
             "notice": f"历史账本暂不可读取：{error}；不以 0 代替未知数据。",
         }
     summary = ledger_summary or {}
+    by_volume = summary.get("successful_net_free_delta_by_volume") or {}
+    c_delta = by_volume.get("C:")
+    if c_delta is None and not summary.get("event_count"):
+        c_delta = 0
     return {
         "available": True,
         "event_count": int(summary.get("event_count", 0)),
         "successful_measured_event_count": int(summary.get("successful_measured_event_count", 0)),
-        "verified_net_free_delta_bytes": int(summary.get("successful_net_free_delta_bytes", 0)),
+        "verified_net_free_delta_bytes": c_delta,
         "failed_event_count": int(summary.get("failed_event_count", 0)),
         "unmeasured_event_count": int(summary.get("unmeasured_event_count", 0)),
-        "notice": str(summary.get("notice") or "历史数据只统计成功事务的卷级实测净变化。"),
+        "notice": "C盘仅显示已归属的成功事务净变化（含已测备份占用）；未知卷不计入。累计不代表当前空间或纯清理收益。",
     }
 
 

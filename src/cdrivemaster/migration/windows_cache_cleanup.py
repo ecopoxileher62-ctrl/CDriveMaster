@@ -1,19 +1,14 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 
-from .cache_cleanup import build_cache_cleanup_plan, execute_cache_cleanup
+from .cache_cleanup import build_cache_cleanup_plan, execute_cache_cleanup, _volume_id
 from .restart_manager import check_directory_with_restart_manager
 
 
 def _require_windows() -> None:
     if os.name != "nt":
         raise OSError("Windows 缓存清理协调器仅支持 Windows 10/11")
-
-
-def _volume_id(path: Path) -> str:
-    return path.drive.casefold()
 
 
 def build_windows_cache_cleanup_plan(candidate: dict, backup_parent: str) -> dict:

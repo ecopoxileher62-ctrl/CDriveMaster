@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,17 +10,29 @@ from pathlib import Path
 SPACE_MEASUREMENT_SCHEMA = "cdrivemaster.volume-space-measurement.v1"
 
 
+def _local_drive(resolved: Path, device: int) -> str | None:
+    """Attribute a reading only to a verified local drive root, not a mount alias."""
+    if os.name != "nt" or not re.fullmatch(r"[A-Za-z]:", resolved.drive) or device <= 0:
+        return None
+    try:
+        return resolved.drive.upper() if Path(resolved.anchor).stat().st_dev == device else None
+    except OSError:
+        return None
+
+
 def capture_volume_snapshot(path: str | Path) -> dict:
     """Capture filesystem free/total bytes for the volume containing path."""
     target = Path(path).expanduser()
     try:
         resolved = target.resolve(strict=False)
         usage = shutil.disk_usage(resolved)
+        device = int(resolved.stat().st_dev)
         return {
             "schema": SPACE_MEASUREMENT_SCHEMA,
             "status": "SUCCEEDED",
             "path": str(resolved),
-            "volume_device": int(resolved.stat().st_dev),
+            "volume_device": device,
+            "volume_drive": _local_drive(resolved, device),
             "total_bytes": int(usage.total),
             "used_bytes": int(usage.used),
             "free_bytes": int(usage.free),
@@ -71,6 +84,7 @@ def compare_volume_snapshots(before: dict, after: dict) -> dict:
         "schema": SPACE_MEASUREMENT_SCHEMA,
         "status": "MEASURED",
         "verified_free_space_delta_bytes": delta,
+        "volume_drive": before.get("volume_drive") if before.get("volume_drive") == after.get("volume_drive") else None,
         "before": before,
         "after": after,
         "notice": (

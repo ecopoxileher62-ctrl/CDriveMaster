@@ -61,3 +61,12 @@
 - 开发者 ChatGPT；详见 `docs/G9_RC_PREPARATION.md`。
 
 测试命令：`PYTHONPATH=src python -m pytest -q tests/test_c_drive_candidate_scope.py tests/test_slimming_priority.py tests/test_cleanup_preview.py tests/test_application_cache.py tests/test_application_cache_exact_inventory.py tests/test_cache_opportunities.py tests/test_opportunities.py tests/test_one_click_plan.py tests/test_unified_review.py tests/test_dashboard_summary.py tests/test_cleanup_task_center.py tests/test_system_governance_advice.py`；53 passed in 0.34s。测试前修改的两处源码及相关核心模块、既有测试文件均按接续基线 blob 核对；历史工作区并非最新整仓克隆。跨文件系统测试在 Linux /tmp 与 /dev/shm 上执行；Windows 没有第二个可写文件系统时该测试按设计跳过，须以 Windows 实机证据补齐。
+
+## 2026-12-31 — ChatGPT：G9 候选 / 跨卷瘦身净收益与账本
+
+- 基线 `d0641be57980af343857e5dbc6e1366d1786ef3c`。缓存清理原先只测源卷，账本把不同卷成功事务的净变化直接相加并在 C 盘仪表盘显示；D→C 备份甚至可能被误当 C 盘收益。现有缓存清理事务分别测源卷删除前后、备份卷复制前至最终日志写入前的可用空间；使用真实文件系统设备标识识别不同卷（Windows 协调器同步），同卷拒绝。源卷删除前测量失败仍阻断；删除后测量失败保留真实清理结果，空间值未知，不虚报中止或收益。
+- 账本保留旧格式及原有去重键，新增已归属源卷/备份卷与有符号净变化；按卷累计成功事务的已归属测量（包括备份占用），不把未知卷或旧无卷标记录归入 C。主仪表盘及历史视图改为 C 盘已归属净变化/各卷明细，负值正常显示。累计不是当前空间或纯清理收益，恢复、失败事务及尚未接入卷归属的旧维护路径不等于已完整计量；历史记录不删除、不回填猜测。
+- 新增 7 项定向测试，最初 4 项中 3 failed / 1 passed；修复后 68 passed（另 6 subtests passed），另有旧版 GUI 集成 3 passed，后者不计入 68。实际 Linux 两个文件系统 /tmp 与 /dev/shm 中，仅使用隔离测试文件，2 MiB 随机文件跨卷备份、清理、恢复 SHA-256 一致；一次实测源卷 +2,097,152 bytes、备份卷 -2,101,248 bytes（含备份目录/初始日志，受同期活动影响）。Windows 执行门仅在测试中模拟，未验证真实 Windows 盘符归属、Restart Manager、NTFS 或真实用户数据。核心源码和测试远端 blob 与本地版本一致；GUI/cleaner_center 按远端最新文本定点修改，旧工作区只验证同一逻辑及语法，未完成远端整仓 GUI 实测。
+- 开发者 ChatGPT。后续优先将剩余独立清理/恢复/系统维护路径接入按卷计量、修复批量缓存执行实际成功状态与总容量预检，再推进系统级瘦身和可用安装包。G9 未放行，最新 Windows 构建/全量回归仍待验。
+
+定向命令：`PYTHONPATH=src python -m pytest -q -s tests/test_volume_accounting.py tests/test_space_ledger.py tests/test_space_measurement.py tests/test_space_delta.py tests/test_cache_cleanup.py tests/test_cache_cleanup_restore.py tests/test_cleanup_history.py tests/test_cleanup_history_filters.py tests/test_cleanup_history_dashboard.py tests/test_cleanup_run_report.py tests/test_cleanup_report.py tests/test_cleanup_impact_analysis.py tests/test_windows_cache_cleanup.py`。另运行旧工作区 tests/test_gui_helpers.py；合计 71 passed / 6 subtests passed。非最新整仓克隆；Windows 缺失。

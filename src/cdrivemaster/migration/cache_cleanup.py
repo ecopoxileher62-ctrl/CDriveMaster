@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..platform_stat import entry_stat
+from ..analysis.space_measurement import capture_volume_snapshot, compare_volume_snapshots
 
 IS_WINDOWS = os.name == "nt"
 
@@ -107,6 +108,13 @@ def _safe_process_state(check, root: Path) -> dict:
     return state
 
 
+def _volume_id(path: Path) -> int:
+    device = int(path.stat().st_dev)
+    if device <= 0:
+        raise RuntimeError("无法确认磁盘卷身份，拒绝清理")
+    return device
+
+
 def build_cache_cleanup_plan(
     candidate: dict,
     backup_parent: str,
@@ -129,7 +137,7 @@ def build_cache_cleanup_plan(
         raise ValueError("拒绝对磁盘根目录执行缓存清理")
     if root == parent or root in parent.parents:
         raise ValueError("备份目标不能位于待清理缓存目录内部")
-    get_volume = volume_id or (lambda path: path.drive.casefold())
+    get_volume = volume_id or _volume_id
     source_volume, backup_volume = get_volume(root), get_volume(parent)
     if source_volume == backup_volume:
         raise ValueError("备份必须位于另一块磁盘，不能用同卷移动冒充释放空间")
@@ -184,7 +192,7 @@ def execute_cache_cleanup(plan: dict, process_check=None, confirm: bool = False,
     root = Path(plan["source"]).resolve(strict=True)
     parent = Path(plan["backup_parent"]).resolve(strict=True)
     backup = Path(plan["backup_directory"])
-    get_volume = volume_id or (lambda path: path.drive.casefold())
+    get_volume = volume_id or _volume_id
     if get_volume(root) != plan.get("source_volume") or get_volume(parent) != plan.get("backup_volume"):
         raise RuntimeError("磁盘卷身份已变化，拒绝执行")
     if get_volume(root) == get_volume(parent):
@@ -199,6 +207,7 @@ def execute_cache_cleanup(plan: dict, process_check=None, confirm: bool = False,
     if shutil.disk_usage(parent).free < int(plan["required_backup_free_bytes"]):
         raise RuntimeError("目标磁盘空间已不足")
 
+    backup_before = capture_volume_snapshot(parent)
     backup.mkdir(parents=False, exist_ok=False)
     copied: list[dict] = []
     try:
@@ -250,7 +259,10 @@ def execute_cache_cleanup(plan: dict, process_check=None, confirm: bool = False,
 
         # Measure immediately before deletion, not when the plan was created.
         # This excludes time spent reviewing the plan and copying the backup.
-        source_free_before_delete = int(shutil.disk_usage(root).free)
+        source_before = capture_volume_snapshot(root)
+        if source_before.get("status") != "SUCCEEDED":
+            raise RuntimeError("删除前无法测量源卷，拒绝清理")
+        source_free_before_delete = source_before.get("free_bytes")
         deleted: list[dict] = []
         try:
             for row in plan["manifest"]:
@@ -290,14 +302,20 @@ def execute_cache_cleanup(plan: dict, process_check=None, confirm: bool = False,
             _write_journal(backup, journal_data)
             raise
 
-        free_after = int(shutil.disk_usage(root).free)
-        space_delta = _space_delta(source_free_before_delete, free_after)
+        source_after = capture_volume_snapshot(root)
+        source_measurement = compare_volume_snapshots(source_before, source_after)
+        backup_measurement = compare_volume_snapshots(backup_before, capture_volume_snapshot(parent))
+        free_after = source_after.get("free_bytes")
+        delta = source_measurement["verified_free_space_delta_bytes"]
+        space_delta = _space_delta(source_free_before_delete, free_after) if delta is not None else None
         journal_data["status"] = "SOURCE_CACHE_FILES_REMOVED_BACKUP_RETAINED"
         journal_data["completed_at"] = datetime.now(timezone.utc).isoformat()
         journal_data["source_free_before_plan"] = int(plan["source_free_before"])
         journal_data["source_free_before_delete"] = source_free_before_delete
         journal_data["source_free_after"] = free_after
-        journal_data["measured_volume_free_delta"] = space_delta["net_free_delta_bytes"]
+        journal_data["measured_volume_free_delta"] = delta
+        journal_data["space_measurement"] = source_measurement
+        journal_data["backup_space_measurement"] = backup_measurement
         journal_data["measured_space_delta"] = space_delta
         journal_data["logical_bytes_evacuated"] = total
         _write_journal(backup, journal_data)
@@ -313,14 +331,16 @@ def execute_cache_cleanup(plan: dict, process_check=None, confirm: bool = False,
             "source_free_before_plan": int(plan["source_free_before"]),
             "source_free_before_delete": source_free_before_delete,
             "source_free_after": free_after,
-            "measured_volume_free_delta": space_delta["net_free_delta_bytes"],
+            "measured_volume_free_delta": delta,
+            "space_measurement": source_measurement,
+            "backup_space_measurement": backup_measurement,
             "measured_space_delta": space_delta,
             "backup_verified": True,
             "source_files_deleted": True,
             "backup_retained": True,
             "permanent_backup_deletion": False,
             "process_check": process_state,
-            "notice": "源缓存文件已清理，跨卷恢复副本保留。卷空闲变化是实测净变化，可能受同期系统活动影响。",
+            "notice": "源缓存文件已清理，跨卷恢复副本保留。源卷与备份卷分别测量（备份卷读数截至最终日志写入前）；同期系统活动可能影响结果。",
         }
     except Exception as exc:
         return {

@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -41,6 +42,19 @@ def _measured_delta(payload: dict) -> int | None:
         if isinstance(value, (int, float)):
             return int(value)
     return None
+
+
+def _drive(value) -> str | None:
+    return value.upper() if isinstance(value, str) and re.fullmatch(r"[A-Za-z]:", value) else None
+
+
+def _scoped_measurement(block) -> tuple[str | None, int | None]:
+    if not isinstance(block, dict) or block.get("status") != "MEASURED":
+        return None, None
+    delta = block.get("verified_free_space_delta_bytes")
+    if type(delta) is not int:
+        return None, None
+    return _drive(block.get("volume_drive")), delta
 
 
 def _identity(payload: dict, action: str, delta: int | None) -> str:
@@ -111,6 +125,15 @@ def record_space_event(payload: dict, *, action: str | None = None,
     status = str(payload.get("status", "UNKNOWN"))
     resolved_action = str(action or payload.get("application") or payload.get("schema") or "maintenance")
     delta = _measured_delta(payload)
+    block = payload.get("space_measurement")
+    if not isinstance(block, dict):
+        block = payload.get("space_measurement_at_timeout")
+    measured_volume, scoped_delta = _scoped_measurement(block)
+    if delta is None:
+        delta = scoped_delta
+    if scoped_delta != delta:
+        measured_volume = None
+    backup_volume, backup_delta = _scoped_measurement(payload.get("backup_space_measurement"))
     event_id = _identity(payload, resolved_action, delta)
     path = Path(ledger_path) if ledger_path is not None else default_ledger_path()
     rows = _load(path)
@@ -130,6 +153,9 @@ def record_space_event(payload: dict, *, action: str | None = None,
         "status": status,
         "successful": status in SUCCESS_STATUSES,
         "measured_net_free_delta_bytes": delta,
+        "measured_volume": measured_volume,
+        "backup_measured_volume": backup_volume,
+        "backup_measured_delta_bytes": backup_delta,
         "logical_bytes_evacuated": (
             int(payload["logical_bytes_evacuated"])
             if isinstance(payload.get("logical_bytes_evacuated"), (int, float))
@@ -177,8 +203,27 @@ def summarize_space_ledger(ledger_path: str | Path | None = None) -> dict:
     total = sum(int(r["measured_net_free_delta_bytes"]) for r in successful)
     positive = sum(max(0, int(r["measured_net_free_delta_bytes"])) for r in successful)
     negative = sum(min(0, int(r["measured_net_free_delta_bytes"])) for r in successful)
+    by_volume: dict[str, int] = {}
+    unattributed = 0
+    for row in rows:
+        if not row.get("successful"):
+            continue
+        unknown = False
+        for drive_key, delta_key in (("measured_volume", "measured_net_free_delta_bytes"),
+                                     ("backup_measured_volume", "backup_measured_delta_bytes")):
+            delta = row.get(delta_key)
+            if type(delta) is not int:
+                continue
+            drive = _drive(row.get(drive_key))
+            if drive is None:
+                unknown = True
+            else:
+                by_volume[drive] = by_volume.get(drive, 0) + delta
+        unattributed += int(unknown)
     return {
         "schema": LEDGER_SCHEMA,
+        "successful_net_free_delta_by_volume": dict(sorted(by_volume.items())),
+        "unattributed_successful_measurement_count": unattributed,
         "event_count": len(rows),
         "measured_event_count": len(measured),
         "successful_measured_event_count": len(successful),
@@ -192,7 +237,7 @@ def summarize_space_ledger(ledger_path: str | Path | None = None) -> dict:
             1 for r in rows if r.get("status") == "CLEANUP_FAILED_ROLLBACK_INCOMPLETE"
         ),
         "ledger_path": str(path),
-        "notice": "仅汇总成功事务的卷级实测净变化；不把候选逻辑大小计入释放量。",
+        "notice": "按卷汇总成功事务的已归属实测净变化（含已测备份占用）；旧记录或未知卷不计入各卷。累计不是当前空间或纯清理收益。",
     }
 
 

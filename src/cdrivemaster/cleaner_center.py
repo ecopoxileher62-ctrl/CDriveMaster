@@ -85,7 +85,7 @@ class CacheCleanupCenter:
         summary_text = (
             f"历史事务：{summary['event_count']} 条    "
             f"成功实测事务：{summary['successful_measured_event_count']} 条    "
-            f"成功事务净变化：{format_bytes(summary['successful_net_free_delta_bytes'])}    "
+            f"各卷已归属净变化：{' / '.join(f'{drive} {format_bytes(delta)}' for drive, delta in summary.get('successful_net_free_delta_by_volume', {}).items()) or '无'}    "
             f"未测量：{summary['unmeasured_event_count']} 条    "
             f"失败：{summary['failed_event_count']} 条"
         )
@@ -267,7 +267,8 @@ class CacheCleanupCenter:
                 f"状态：{report['transaction_status']}",
                 f"候选回收上限：{report['planned_candidate_upper_bound_bytes']}",
                 f"逻辑处理大小：{report['logical_bytes_processed']}",
-                f"卷可用空间净变化：{report['measured_net_free_delta_bytes']}",
+                f"源卷可用空间净变化：{format_bytes(report['measured_net_free_delta_bytes'])}",
+                f"备份卷可用空间净变化：{format_bytes((payload.get('backup_space_measurement') or {}).get('verified_free_space_delta_bytes'))}",
                 f"空间结果判断：{report['impact_analysis']['observed_result']}",
                 f"备份与源文件同卷：{report['impact_analysis']['backup_same_volume_as_source']}",
                 f"收益说明：{report['impact_analysis']['conclusion']}",
