@@ -53,9 +53,28 @@ def press(port: int, key: str, pause: float = 1.0) -> None:
 ANSWERS = (
     ("tab", "tab", "tab", "ret"),      # the language, then the next button
     ("ret",),                            # the confirmation to start
-    ("tab", "spc", "tab", "ret"),        # the terms of the licence
-    ("down", "tab", "ret"),              # the kind of the installation
+    ("spc", "ret"),                      # the terms of the licence, then the
+                                         # button that follows it
+    ("down", "ret"),                     # the kind of the installation
 )
+
+#: The place of the button that starts the installation on the screen that
+#: asks for the disk.  The screen is 1280 by 800 and the button sits in the
+#: lower right corner of the window that asks.
+NEXT_BUTTON = (758, 489)
+
+
+def click(port: int, x: int, y: int) -> None:
+    """Press the mouse at a place on the screen of the machine."""
+    # The mouse of the machine is a relative one, so it is moved to the top
+    # left corner first, and the place is then reached from there.
+    send(port, "mouse_move -10000 -10000")
+    time.sleep(0.4)
+    send(port, f"mouse_move {x} {y}")
+    time.sleep(0.4)
+    send(port, "mouse_button 1")
+    time.sleep(0.4)
+    send(port, "mouse_button 0")
 
 
 def main() -> int:
@@ -63,12 +82,17 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=4444)
     parser.add_argument("--screens", type=int, default=len(ANSWERS))
     parser.add_argument("--pause", type=float, default=12.0)
+    parser.add_argument("--click-next", action="store_true",
+                        help="press the button that starts the installation")
     args = parser.parse_args()
     for index, keys in enumerate(ANSWERS[: args.screens]):
         print(f"answering screen {index + 1}")
         for key in keys:
             press(args.port, key)
         time.sleep(args.pause)
+    if args.click_next:
+        print("pressing the button that starts the installation")
+        click(args.port, *NEXT_BUTTON)
     return 0
 
 
