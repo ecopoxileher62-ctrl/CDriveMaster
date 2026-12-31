@@ -37,7 +37,7 @@ def build_component_cleanup_plan(root: str = r"C:\\") -> dict:
         "schema": "cdrivemaster.winsxs-cleanup-plan.v1",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "target": "Windows component store (WinSxS)",
-        "root": str(Path(root)),
+        "root": str(root),
         "operation": [
             "dism.exe", "/Online", "/Cleanup-Image",
             "/StartComponentCleanup", "/NoRestart"

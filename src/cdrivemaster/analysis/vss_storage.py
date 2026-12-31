@@ -145,7 +145,7 @@ def inspect_vss_storage(
             "notice": "仅支持 Windows；未读取任何卷影副本存储信息。",
         }
 
-    vssadmin = shutil.which("vssadmin.exe") or "vssadmin"
+    vssadmin = shutil.which("vssadmin.exe") or "vssadmin.exe"
     try:
         proc = runner(
             [vssadmin, "list", "shadowstorage"],

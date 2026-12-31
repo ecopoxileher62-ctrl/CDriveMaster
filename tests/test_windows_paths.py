@@ -11,6 +11,7 @@ from cdrivemaster import windows_paths
 
 
 class WindowsPathHelperTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows-only path prefix")
     def test_extended_path_is_idempotent(self):
         first = windows_paths.extended_path("C:/Temp")
         second = windows_paths.extended_path(first)

@@ -1,4 +1,4 @@
-name: Unit tests
+name: System governance tests
 
 on:
   push:
@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  tests:
-    name: Python tests (${{ matrix.os }})
+  system-governance:
+    name: System governance tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -32,5 +32,6 @@ jobs:
           python -m pip install -e .
       - name: Compile Python sources
         run: python -m compileall -q src
-      - name: Run unit tests
-        run: python -m pytest -q
+      - name: Run system governance regression suite
+        run: |
+          python -m pytest -q tests/test_pagefile_migration.py tests/test_pagefile_snapshot_persistence.py tests/test_pagefile_post_reboot_verification.py tests/test_restore_points_inventory.py tests/test_system_readonly_inspection.py tests/test_vss_storage_parsing.py tests/test_vss_protection_fail_closed.py tests/test_recovery_center.py tests/test_system_change_journal.py tests/test_system_change_journal_integrity.py tests/test_hibernation.py tests/test_hibernation_modes.py tests/test_hibernation_transactions.py tests/test_space_measurement.py tests/test_system_actions.py

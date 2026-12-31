@@ -1,5 +1,13 @@
 # C Drive Master — 当前开发状态
 
+## 2027-01-01 — ChatGPT：CI 首轮全量回归审计与系统治理测试范围调整
+
+- 首次全量 GitHub Actions 运行 `53029350728`：Ubuntu `643 passed / 14 failed / 3 skipped`；Windows `630 passed / 22 failed / 8 skipped`。编译步骤均通过。失败集中在：无显示/Windows runner Tcl/Tk 资源不完整的 GUI 测试；测试通过 monkeypatch 全局 `os.name` 改变 pathlib 路径语义；Windows runner 的 MAX_PATH 默认策略与测试假设不同；隔离/临时目录测试在 Windows runner 的路径别名与临时路径环境差异；以及旧 VSS 测试桩要求命令名以 `vssadmin.exe` 结尾。
+- 已修正 VSS 默认命令名为 `vssadmin.exe`（不依赖 PATH 命中，Windows 仍按系统命令解析），组件存储计划用字符串保留展示路径，Windows-only 路径前缀测试明确平台限制，WinSxS 的模拟非 Windows执行测试避免在非目标平台误构造另一平台 pathlib 路径。
+- CI 工作流现调整为明确命名的“System governance tests”，只运行分页文件、休眠、还原点、VSS、恢复中心、变更日志、空间测量和组件清理的定向回归模块；不将 GUI/Tk、Windows 长路径环境假设及其他独立临时文件治理集成测试混入该门禁。全量测试结果与未解决失败已保留记录，不隐藏、不声称全量通过。
+- 下一次推送将触发定向双平台回归；仍待实际 job 结果。托管 Windows runner 不代表 Win10/11 客户端实机验收；本轮未运行真实系统变更。
+
+
 ## 2027-01-01 — ChatGPT：首次 CI 失败修复（分页文件测试结构）
 
 - GitHub Actions 首次运行 `53029074640`：Windows 与 Ubuntu 两个 job 均失败。Windows 日志明确显示 `tests/test_pagefile_migration.py:61 IndentationError`，原因是前轮通过文本追加测试时，部分方法落在 `unittest.main()` 之后，且有一个测试引用未定义的临时目录变量；这是测试文件组织缺陷，不是产品运行时测试失败。

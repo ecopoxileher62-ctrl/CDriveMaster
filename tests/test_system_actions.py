@@ -37,12 +37,14 @@ class ComponentCleanupTests(unittest.TestCase):
         with self.assertRaises(OSError):
             execute_component_cleanup(plan, confirmation=CONFIRM_TOKEN, admin_check=lambda: True)
 
+    @unittest.skipUnless(os.name == "nt", "Windows path semantics required")
     @patch("cdrivemaster.analysis.system_actions.os.name", "nt")
     def test_admin_required(self):
         plan = build_component_cleanup_plan("/tmp")
         with self.assertRaises(PermissionError):
             execute_component_cleanup(plan, confirmation=CONFIRM_TOKEN, admin_check=lambda: False)
 
+    @unittest.skipUnless(os.name == "nt", "Windows path semantics required")
     @patch("cdrivemaster.analysis.system_actions.os.name", "nt")
     def test_fixed_command_no_resetbase_and_no_shell(self):
         plan = build_component_cleanup_plan("/tmp")
@@ -62,6 +64,7 @@ class ComponentCleanupTests(unittest.TestCase):
         self.assertFalse(record["details"]["reset_base_used"])
         self.assertTrue(verify_system_change_record(record)["verified"])
 
+    @unittest.skipUnless(os.name == "nt", "Windows path semantics required")
     @patch("cdrivemaster.analysis.system_actions.os.name", "nt")
     def test_failure_persists_needs_review_journal(self):
         plan = build_component_cleanup_plan("/tmp")
