@@ -28,6 +28,7 @@ param(
     [string]$BootManagerPath = "C:\Windows\Boot\EFI\bootmgfw.efi",
     [string]$AnswerFile = "C:\cdmwork\autounattend.xml",
     [string]$BcdPath = "",
+    [string]$BootImagePath = "",
     [int]$EspSizeGb = 3
 )
 
@@ -104,8 +105,16 @@ if ($BcdPath -and (Test-Path $BcdPath)) {
 }
 Copy-Item-Or-Skip (Join-Path $source "efi\Microsoft\Boot\winsipolicy.p7b") `
     (Join-Path $mountPoint "EFI\Microsoft\Boot\winsipolicy.p7b")
-Copy-Item-Or-Skip (Join-Path $source "sources\boot.wim") `
-    (Join-Path $mountPoint "sources\boot.wim")
+if ($BootImagePath -and (Test-Path $BootImagePath)) {
+    # A copy of the setup environment that carries the answer file inside it
+    # is used when one is given.  The setup environment reads the answer file
+    # from its own folder before it looks at the media, so a copy that
+    # carries it needs no second medium and no key presses.
+    Copy-Item-Or-Skip $BootImagePath (Join-Path $mountPoint "sources\boot.wim")
+} else {
+    Copy-Item-Or-Skip (Join-Path $source "sources\boot.wim") `
+        (Join-Path $mountPoint "sources\boot.wim")
+}
 Copy-Item-Or-Skip (Join-Path $source "boot\boot.sdi") `
     (Join-Path $mountPoint "boot\boot.sdi")
 Copy-Item-Or-Skip (Join-Path $source "boot\boot.sdi") `

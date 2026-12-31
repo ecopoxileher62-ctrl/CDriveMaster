@@ -131,8 +131,12 @@ try {
     # The setup only reads a file called autounattend.xml from the root of the
     # medium it starts from, so the answer file carries that name.  The disk
     # that holds the target of the installation already has one partition, so
-    # the answer file names that one.  The evaluation image carries its own
-    # product key, so no key is written.
+    # the answer file names that one.
+    #
+    # The product key is the one of the evaluation edition, and it has to be
+    # written: without it the setup stops with a complaint that it cannot
+    # read the key from the answer file, even though the image carries one
+    # of its own.
     $unattend = @"
 <?xml version="1.0" encoding="utf-8"?>
 <unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
@@ -146,15 +150,23 @@ try {
     </component>
     <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
       <DiskConfiguration>
-        <Disk wcm:action="add">
+        <Disk wcm:action="add" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
           <DiskPartition wcm:action="add"><Type>Primary</Type><Extend>true</Extend></DiskPartition>
         </Disk>
         <WillShowUI>OnError</WillShowUI>
       </DiskConfiguration>
       <UserData>
         <AcceptEula>true</AcceptEula>
+        <ProductKey><Key>VK7JG-NPHTM-C97JM-9MPGT-3V66T</Key></ProductKey>
       </UserData>
-      <ImageInstall><OSImage><InstallTo><DiskID>0</DiskID><PartitionID>1</PartitionID></InstallTo></OSImage></ImageInstall>
+      <ImageInstall>
+        <OSImage>
+          <InstallFrom>
+            <MetaData wcm:action="add" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State"><Key>/IMAGE/INDEX</Key><Value>1</Value></MetaData>
+          </InstallFrom>
+          <InstallTo><DiskID>1</DiskID><PartitionID>1</PartitionID></InstallTo>
+        </OSImage>
+      </ImageInstall>
     </component>
   </settings>
   <settings pass="specialize">
@@ -186,7 +198,12 @@ try {
 </unattend>
 "@
     $unattendPath = Join-Path $work "autounattend.xml"
-    Set-Content -Path $unattendPath -Value $unattend.TrimStart() -Encoding UTF8
+    # The marker of the byte order is written by hand, because the setup
+    # reads the file as it is and a file without the marker is taken as
+    # plain text, which makes it ignore the settings.
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($unattend.TrimStart())
+    $marker = [byte[]](0xEF, 0xBB, 0xBF)
+    [System.IO.File]::WriteAllBytes($unattendPath, $marker + $bytes)
     Write-Log ("answer file written to " + $unattendPath)
 
     # The answer file has to be on the medium before the machine starts,

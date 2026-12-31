@@ -95,11 +95,12 @@ class HarnessAnswerFileTests(unittest.TestCase):
         start = self.script.index("Start-VM -Name $VmName -ErrorAction Stop")
         self.assertLess(build, start, "the answer file media is built too late")
 
-    def test_the_installation_targets_the_first_partition_of_the_first_disk(self):
-        """The target disk holds exactly one partition, so the answer file
-        names it without any guess."""
+    def test_the_installation_targets_the_first_partition_of_the_second_disk(self):
+        """The disk that carries the boot programs is the first one the setup
+        environment sees, so the target of the installation is the second
+        one, and it holds exactly one partition."""
         unattend = self._unattend()
-        self.assertIn("<DiskID>0</DiskID>", unattend)
+        self.assertIn("<DiskID>1</DiskID>", unattend)
         self.assertIn("<PartitionID>1</PartitionID>", unattend)
 
     def test_the_boot_medium_and_the_target_disk_are_separate(self):
@@ -121,11 +122,20 @@ class HarnessAnswerFileTests(unittest.TestCase):
         self.assertIn("BootIsoPath", self.script)
         self.assertIn("InstallVhdPath", self.script)
 
-    def test_no_invented_product_key_is_written(self):
-        """The evaluation image carries its own key, a made up one stops the
-        installation."""
+    def test_the_answer_file_names_the_product_key(self):
+        """The setup stops with a complaint that it cannot read the key from
+        the answer file when the element is missing, even though the image
+        carries a key of its own."""
         unattend = self._unattend()
-        self.assertNotIn("ProductKey", unattend)
+        self.assertIn("<ProductKey>", unattend)
+        self.assertIn("VK7JG-NPHTM-C97JM-9MPGT-3V66T", unattend)
+
+    def test_the_answer_file_names_the_image_and_the_target(self):
+        """Without the name of the image the setup asks which one to install,
+        and without the target it asks where to install it."""
+        unattend = self._unattend()
+        self.assertIn("/IMAGE/INDEX", unattend)
+        self.assertIn("<PartitionID>1</PartitionID>", unattend)
 
     def test_the_answer_file_uses_the_automatic_name(self):
         self.assertIn("autounattend.xml", self.script)

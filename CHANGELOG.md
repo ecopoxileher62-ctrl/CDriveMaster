@@ -1,12 +1,12 @@
 # Changelog
 
-## 0.10.5 — G8.5 Win10 引导链路突破至固件执行引导程序，guest harness 全面修复
-- **Win10 引导链路取得实质突破**：改用**通用 Windows Boot Manager**（`bootmgfw.efi`，从 `install.wim` 取出，与被装版本一致）后，固件行为改变——引导盘缺 BCD 时机器关机、BCD 完整时机器持续运行。这证明微软介质自带的 `\EFI\BOOT\BOOTX64.EFI` 是 `cdboot.efi`（"cd boot"）的封装、**只把介质当作光盘**，而通用引导器可以从磁盘 ESP 引导。新增 `tools/acceptance/build_boot_disk.ps1` 写出承载引导器与安装环境的引导磁盘。
-- **两处关键配置修正**：原 BCD 的 `timeout 30` 会让引导器停在启动菜单上等待（无人值守时无人按键），改用 `bcdedit /store` 置 0；guest 未起来时 PowerShell Direct 不是报错而是一直等待（一次轮询阻塞 15 分钟），改为 `Invoke-GuestCommand` 以 `Wait-Job -Timeout` 限时。
-- **Win10 实机验收仍未完成**：通用引导器已成功加载 BCD，但 WinPE 的 ramdisk 仍未启动；Hyper-V 的 UEFI 控制台无法输出到串口（`ConsoleMode` 仅 `Default/COM1/COM2/None`，改 COM1 无文本），虚拟机屏幕在无桌面环境下不可读，缺最后一条错误信息。8 种尝试与全部排除项记录在 `docs/G8.5_WIN10_MEDIA_AND_HARNESS_REPORT.md`。
-- **介质引导诊断工具化**：新增 `tools/acceptance/inspect_iso_boot.py` 读出介质的 El Torito 与 UDF 引导结构并给出判定；新增 `tools/acceptance/build_uefi_media.py` 自建带 EFI El Torito 记录（媒体类型与平台 id 均为 239、catalog 指针与 0x55AA 签名按规范补齐）的可引导介质。
-- **harness 的 8 处真实缺陷全部修复**：应答文件名（Setup 只认 `autounattend.xml`）、应答介质挂载时机、分区 Size 单位、编造的 ProductKey、不存在的 guest 解释器导致套件静默跳过、并发互抢磁盘、心跳误当"安装完成"、安装目标分区靠猜。新增 `package_guest_python.ps1` 与 `harness.lock` 互斥锁。
-- 回归 **593 passed / 4 skipped / 0 failed**，新增 24 项契约测试。
+## 0.10.5 — G8.5 Win10 引导链路打通到 Windows Setup，guest harness 全面修复
+- **Windows Setup 真的跑起来了**：改用 **QEMU + EDK2 参考固件（OVMF）** 后，Hyper-V 固件与介质之间的纠缠被分开。OVMF 明确报告微软原介质引导 `Time out`、自建介质 `No bootable option`（UDF 树里没有 El Torito Boot Record），而**从引导磁盘 + 通用引导器启动成功**，Setup 依次出现语言选择、`Install now`、许可条款、安装类型，进度到 `1 Collecting information / 2 Installing Windows`。
+- **修正的六处真实缺陷**：OVMF 变量存储区被填成了引导代码（改为同尺寸空白区）；引导器版本与被装版本不匹配（从 `install.wim` 用 7-Zip 取 10.0.19041.1266 那一份）；答案文件缺 `<ProductKey>`（Setup 明确报错 `Windows cannot read the <ProductKey> setting`）；答案文件放在介质根目录不被应用（改用 **wimlib** 注入 `boot.wim` 的 `Windows\Panther\`）；缺 `<InstallFrom>`/`<InstallTo>`（补 `/IMAGE/INDEX` 与 `DiskID 1 / PartitionID 1`）；BCD 的 `timeout 30` 会让引导器停在启动菜单（置 0）。
+- **调试手段是突破**：Hyper-V 的虚拟机屏幕无法读取、固件控制台也不写串口；QEMU monitor 的 `screendump` 把纯黑屏变成可读的错误信息。新增 `qemu_guest.ps1`、`qemu_screen_dump.py`、`screen_dump_to_png.py`。
+- **介质引导诊断工具化**：`inspect_iso_boot.py` 读出介质的 El Torito 与 UDF 引导结构并给出判定；`build_uefi_media.py` 自建带 EFI El Torito 记录（媒体类型与平台 id 均为 239、catalog 指针与 0x55AA 签名按规范补齐）的可引导介质。
+- **harness 的 8 处真实缺陷全部修复**：应答文件名（Setup 只认 `autounattend.xml`）、应答介质挂载时机、分区 Size 单位、缺失的 guest 解释器导致套件静默跳过、并发互抢磁盘、命令通道探测会阻塞 15 分钟（改为 `Wait-Job -Timeout` 限时）、安装目标分区靠猜、`<InstallFrom>`/`<InstallTo>` 缺失。新增 `package_guest_python.ps1` 与 `harness.lock` 互斥锁。
+- 回归 **595 passed / 4 skipped / 0 failed**，新增 25 项契约测试。
 
 ## 0.10.5 — G8.4 签名链路跑通、DPI 实测与 Windows 10 环境
 - **代码签名链路完整跑通**：安装包与两个 EXE 已签名并带 DigiCert 时间戳。把证书装入受信任根后三个产物状态均为 **Valid**。此前显示的 `UnknownError` 并不表示签名缺失——签名已嵌入文件，只是自签名发行者不在任何受信任根中；换成受信任机构签发的证书即可对外分发，构建与签名代码无需改动。新增 `tools/acceptance/selfsign_release.ps1` 与 `tools/acceptance/verify_signing_trust.ps1`，证据 `docs/evidence/signing/`。
