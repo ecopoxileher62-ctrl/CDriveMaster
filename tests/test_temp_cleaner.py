@@ -117,4 +117,58 @@ class TempCleanerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 preview_stale_temp_files({"path":str(root),"kind":"USER_TEMP"},min_age_days=0)
 
+    def test_parent_link_replacement_does_not_delete_outside_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            root = base / "Temp"
+            child = root / "child"
+            child.mkdir(parents=True)
+            outside = base / "outside"
+            outside.mkdir()
+            original, unrelated = child / "old.tmp", outside / "old.tmp"
+            now = time.time()
+            for item in (original, unrelated):
+                item.write_bytes(b"x")
+                os.utime(item, (now - 10*86400, now - 10*86400))
+            preview = preview_stale_temp_files({"path": str(root), "kind": "USER_TEMP"}, now=now)
+            child.rename(root / "saved")
+            try:
+                child.symlink_to(outside, target_is_directory=True)
+            except OSError:
+                self.skipTest("directory symlink unavailable")
+            result = clean_stale_temp_files(preview, CONFIRM_TOKEN, now=now)
+            self.assertEqual(result["removed_file_count"], 0)
+            self.assertTrue(unrelated.exists())
+            self.assertTrue((root / "saved" / "old.tmp").exists())
+
+    def test_dotdot_candidate_cannot_escape_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            root = base / "Temp"
+            root.mkdir()
+            unrelated = base / "old.tmp"
+            unrelated.write_bytes(b"x")
+            now = time.time()
+            os.utime(unrelated, (now - 10*86400, now - 10*86400))
+            preview = preview_stale_temp_files({"path": str(root), "kind": "USER_TEMP"}, now=now)
+            st = unrelated.stat()
+            preview["candidates"] = [{"path": str(root / ".." / "old.tmp"),
+                                      "size_bytes": st.st_size, "mtime": st.st_mtime}]
+            result = clean_stale_temp_files(preview, CONFIRM_TOKEN, now=now)
+            self.assertEqual(result["removed_file_count"], 0)
+            self.assertTrue(unrelated.exists())
+
+    def test_root_link_is_rejected_before_resolution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            target = base / "other" / "Temp"
+            target.mkdir(parents=True)
+            root = base / "Temp"
+            try:
+                root.symlink_to(target, target_is_directory=True)
+            except OSError:
+                self.skipTest("directory symlink unavailable")
+            with self.assertRaises(ValueError):
+                preview_stale_temp_files({"path": str(root), "kind": "USER_TEMP"})
+
 if __name__=="__main__": unittest.main()

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,7 @@ def capture_volume_snapshot(path: str | Path) -> dict:
             "schema": SPACE_MEASUREMENT_SCHEMA,
             "status": "SUCCEEDED",
             "path": str(resolved),
+            "volume_device": int(resolved.stat().st_dev),
             "total_bytes": int(usage.total),
             "used_bytes": int(usage.used),
             "free_bytes": int(usage.free),
@@ -42,14 +44,27 @@ def compare_volume_snapshots(before: dict, after: dict) -> dict:
             "verified_free_space_delta_bytes": None,
             "notice": "清理前或清理后磁盘空间读取失败，无法核实实际空间变化。",
         }
-    if before.get("total_bytes") != after.get("total_bytes"):
+    def valid(snapshot: dict) -> bool:
+        path = snapshot.get("path")
+        device = snapshot.get("volume_device")
+        total = snapshot.get("total_bytes")
+        free = snapshot.get("free_bytes")
+        return (isinstance(path, str) and bool(path.strip())
+                and type(device) is int and device >= 0
+                and type(total) is int and total > 0
+                and type(free) is int and 0 <= free <= total)
+
+    if (not valid(before) or not valid(after)
+            or os.path.normcase(before["path"]) != os.path.normcase(after["path"])
+            or before["volume_device"] != after["volume_device"]
+            or before["total_bytes"] != after["total_bytes"]):
         return {
             "schema": SPACE_MEASUREMENT_SCHEMA,
             "status": "UNVERIFIED",
             "verified_free_space_delta_bytes": None,
             "before": before,
             "after": after,
-            "notice": "前后卷容量信息不同，可能发生卷变更；不计算可验证空间变化。",
+            "notice": "前后测量目标、卷标识或容量不一致，或测量数据无效；不计算可验证空间变化。",
         }
     delta = int(after["free_bytes"]) - int(before["free_bytes"])
     return {

@@ -24,6 +24,20 @@ def _is_reparse(path: Path) -> bool:
         return is_reparse_point(path)
 
 
+def _has_reparse_ancestor(path: Path) -> bool:
+    """Check the unresolved path, including every parent, before traversal."""
+    return any(_is_reparse(part) for part in (*reversed(path.parents), path))
+
+
+def _validated_temp_root(raw: Path) -> Path:
+    if not raw.is_absolute() or ".." in raw.parts or _has_reparse_ancestor(raw):
+        raise ValueError("临时目录路径异常或包含链接/重解析点")
+    path = raw.resolve(strict=True)
+    if path.name.casefold() != "temp" or not path.is_dir() or _has_reparse_ancestor(path):
+        raise ValueError("临时目录无效或为重解析点")
+    return path
+
+
 def discover_temp_roots(env: dict | None = None, home: str | Path | None = None) -> list[dict]:
     """Return only standard per-user Temp and Windows Temp roots; never arbitrary paths."""
     env = dict(os.environ if env is None else env)
@@ -38,7 +52,7 @@ def discover_temp_roots(env: dict | None = None, home: str | Path | None = None)
     seen = set()
     for label, raw, kind in candidates:
         try:
-            path = raw.resolve(strict=True)
+            path = _validated_temp_root(raw)
             key = os.path.normcase(str(path))
             if key in seen or not path.is_dir() or _is_reparse(path):
                 continue
@@ -64,6 +78,9 @@ def _measure_old_files(root: Path, cutoff: float, max_entries: int = MAX_SCAN_EN
     while stack:
         current = stack.pop()
         try:
+            if _has_reparse_ancestor(current):
+                errors += 1
+                continue
             entries = scandir_entries(current, scanner=os.scandir)
         except OSError:
             errors += 1
@@ -105,7 +122,7 @@ def preview_stale_temp_files(root_info: dict, min_age_days: int = DEFAULT_MIN_AG
                              *, now: float | None = None) -> dict:
     if min_age_days < 1 or min_age_days > 365:
         raise ValueError("临时文件最短保留天数必须在 1–365 天之间")
-    path = Path(str(root_info.get("path", ""))).resolve(strict=True)
+    path = _validated_temp_root(Path(str(root_info.get("path", ""))))
     kind = root_info.get("kind")
     if kind not in {"USER_TEMP", "WINDOWS_TEMP"} or path.name.casefold() != "temp":
         raise ValueError("目标不是允许的标准临时目录")
@@ -140,7 +157,7 @@ def clean_stale_temp_files(preview: dict, confirmation: str = "", *,
         raise RuntimeError("扫描达到安全上限，拒绝执行；请缩小目录或另行分析")
     if preview.get("errors"):
         raise RuntimeError("预览发现链接或无法访问对象；为避免漏项，本次拒绝清理")
-    path = Path(preview["path"]).resolve(strict=True)
+    path = _validated_temp_root(Path(preview["path"]))
     kind = preview.get("kind")
     if kind not in {"USER_TEMP", "WINDOWS_TEMP"} or path.name.casefold() != "temp" or _is_reparse(path):
         raise ValueError("临时目录在预览后发生变化，拒绝清理")
@@ -167,7 +184,8 @@ def clean_stale_temp_files(preview: dict, confirmation: str = "", *,
     for index, candidate in enumerate(candidates, start=1):
         item = Path(candidate["path"])
         try:
-            if not item.is_relative_to(path) or _is_reparse(item):
+            if (not item.is_absolute() or ".." in item.parts
+                    or not item.is_relative_to(path) or _has_reparse_ancestor(item)):
                 failed_count += 1
                 failures.append({"path": str(item), "reason": "路径越界或重解析点"})
                 continue
@@ -177,6 +195,10 @@ def clean_stale_temp_files(preview: dict, confirmation: str = "", *,
                 continue
             if int(st.st_size) != int(candidate["size_bytes"]) or float(st.st_mtime) != float(candidate["mtime"]):
                 changed_count += 1
+                continue
+            if _has_reparse_ancestor(item):
+                failed_count += 1
+                failures.append({"path": str(item), "reason": "删除前路径发生变化或包含重解析点"})
                 continue
             item.unlink()
             removed_count += 1
