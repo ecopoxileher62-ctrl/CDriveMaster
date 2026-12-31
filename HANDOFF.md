@@ -1,5 +1,13 @@
 # C Drive Master — 跨端接续开发提示词（0.10.5）
 
+## 2027-01-01 — ChatGPT：WinRE/OEM 分区识别加固与恢复面板透明化
+
+- VSS/恢复分区审查继续深入：原分区盘点只取 `Type`，对 OEM 使用 GPT recovery GUID、MBR 0x27、隐藏/系统/启动/无默认盘符的分区识别证据不足。现在只读采集 `GptType`、`MbrType`、`IsHidden`、`IsSystem`、`IsBoot`、`NoDefaultDriveLetter` 等元数据；Windows Recovery GPT GUID、MBR 0x27、Recovery/Reserved 类型以及隐藏/系统/启动/无盘符分区进入保护清单并记录保护原因。此分类是保守保护，不会改动分区。
+- GUI 进一步明确显示分区表是否已核验；UNKNOWN 时明确提示暂不列为可回收，即使当前没有 VSS 关联卷也显示核验状态；VERIFIED 时显示受保护分区数量。新增纯格式化回归覆盖未知盘点与无 VSS 卷情形。
+- 上一版恢复面板与卷序列号代码的定向 CI：Windows 92 passed / 12 subtests passed；Ubuntu 89 passed / 3 skipped / 12 subtests passed。当前新增 GPT/MBR/隐藏分区识别与最新 GUI 文案尚未进入该次 CI，等待本次提交后重跑。
+- 本轮仍未在真实 Windows 客户端读取 WinRE/OEM 分区、未执行分页文件修改/重启、未调整 VSS 配额或清理还原点。托管 runner 测试不替代真实 Win10/11 实机。G9 未放行。
+
+
 ## 2027-01-01 — ChatGPT：恢复能力面板状态文案修正
 
 - GUI 复核发现，新增的系统保护状态虽然已由只读模块独立返回，但面板仍主要根据“还原点数量”判断，可能把“保护关闭/状态未知”显示成“未读取到还原点”；VSS 分区盘点 UNKNOWN 也可能因 `protected=True` 的 fail-closed 标记而被文案误称为“已保护恢复分区”。

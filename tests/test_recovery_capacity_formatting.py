@@ -36,6 +36,14 @@ class RecoveryCapacityFormattingTests(unittest.TestCase):
         self.assertIn("暂不列为可回收", result)
         self.assertNotIn("恢复分区（已识别并保护", result)
 
+    def test_unknown_recovery_partition_inventory_is_explicit_even_without_vss_volumes(self):
+        result = self.format(
+            {"supported": True, "protection_enabled": True, "count": 0, "restore_points": []},
+            {"volumes": [], "recovery_protection": {"inventory_status": "UNKNOWN"}},
+        )
+        self.assertIn("未能核实分区表", result)
+        self.assertIn("暂不列为可回收", result)
+
     def test_verified_recovery_partition_is_labelled_as_protected(self):
         result = self.format(
             {"supported": True, "protection_enabled": True, "count": 0, "restore_points": []},

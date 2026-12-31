@@ -23,13 +23,15 @@ class VssProtectionFailClosedTests(unittest.TestCase):
                 return SimpleNamespace(returncode=0, stdout=VSS, stderr="")
             return SimpleNamespace(returncode=0, stdout=json.dumps([
                 {"DiskNumber":0,"PartitionNumber":1,"DriveLetter":"C","Type":"Basic","Size":1000},
-                {"DiskNumber":0,"PartitionNumber":2,"DriveLetter":None,"Type":"Recovery","Size":500},
+                {"DiskNumber":0,"PartitionNumber":2,"DriveLetter":None,"Type":"Basic","GptType":"{de94bba4-06d1-4d40-a16a-bfd50179d6ac}","IsHidden":true,"NoDefaultDriveLetter":true,"Size":500},
             ]), stderr="")
         result = inspect_vss_storage(is_windows=True, runner=runner)
         self.assertEqual(result["recovery_protection"]["inventory_status"], "VERIFIED")
         self.assertFalse(result["volumes"][0]["protected"])
         self.assertTrue(result["volumes"][0]["reclaimable"])
         self.assertEqual(len(result["recovery_protection"]["recovery_partitions"]), 1)
+        self.assertTrue(result["recovery_protection"]["recovery_partitions"][0]["protected"])
+        self.assertIn("no default drive letter", result["recovery_protection"]["recovery_partitions"][0]["protection_reasons"])
 
     def test_recovery_volume_with_drive_letter_is_never_reclaimable(self):
         def runner(argv, **kwargs):

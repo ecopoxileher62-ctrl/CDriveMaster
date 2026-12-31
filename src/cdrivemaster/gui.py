@@ -1159,6 +1159,12 @@ class CDriveMasterApp:
             lines.append("卷影副本存储：" + "；".join(parts) + "。")
         else:
             lines.append("卷影副本存储：未读取到关联卷。")
+        recovery_inventory = (vss.get("recovery_protection") or {}).get("inventory_status")
+        if recovery_inventory == "UNKNOWN":
+            lines.append("恢复分区识别：未能核实分区表；相关空间暂不列为可回收，请先在 Windows 磁盘管理中核对。")
+        elif recovery_inventory == "VERIFIED":
+            protected_count = len((vss.get("recovery_protection") or {}).get("protected_partitions") or [])
+            lines.append(f"恢复分区识别：已核验 {protected_count} 个受保护分区（不参与清理）。")
         policy = (vss.get("retention_policy") or {}).get("action")
         if policy:
             lines.append(f"保留策略：{policy}")

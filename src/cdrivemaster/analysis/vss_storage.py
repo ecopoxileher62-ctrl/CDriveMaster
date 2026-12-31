@@ -89,7 +89,7 @@ def _list_recovery_partitions(runner=subprocess.run, timeout: int = 60) -> list[
     powershell = shutil.which("powershell.exe") or "powershell.exe"
     script = (
         "Get-Partition -ErrorAction SilentlyContinue | "
-        "Select-Object DiskNumber,PartitionNumber,DriveLetter,Type,Size | ConvertTo-Json -Compress"
+        "Select-Object DiskNumber,PartitionNumber,DriveLetter,Type,GptType,MbrType,Size,IsHidden,IsSystem,IsBoot,NoDefaultDriveLetter | ConvertTo-Json -Compress"
     )
     try:
         proc = runner(
@@ -117,12 +117,53 @@ def _list_recovery_partitions(runner=subprocess.run, timeout: int = 60) -> list[
     for item in payload:
         if not isinstance(item, dict):
             continue
+        drive_letter = str(item.get("DriveLetter") or "").strip()
+        partition_type = str(item.get("Type") or "")
+        gpt_type = str(item.get("GptType") or "").strip().casefold()
+        mbr_type = str(item.get("MbrType") or "").strip().casefold()
+        hidden = bool(item.get("IsHidden"))
+        system = bool(item.get("IsSystem"))
+        boot = bool(item.get("IsBoot"))
+        no_default_letter = bool(item.get("NoDefaultDriveLetter"))
+        recovery_guid = "de94bba4-06d1-4d40-a16a-bfd50179d6ac"
+        recovery = (
+            "recovery" in partition_type.casefold()
+            or gpt_type.strip("{}") == recovery_guid
+            or mbr_type in {"0x27", "39"}
+        )
+        protected = (
+            recovery or "reserved" in partition_type.casefold()
+            or hidden or system or boot or no_default_letter
+            or not drive_letter
+        )
+        reasons = []
+        if recovery:
+            reasons.append("Windows Recovery partition type")
+        if "reserved" in partition_type.casefold():
+            reasons.append("reserved partition")
+        if hidden:
+            reasons.append("hidden partition")
+        if system:
+            reasons.append("system partition")
+        if boot:
+            reasons.append("boot partition")
+        if no_default_letter or not drive_letter:
+            reasons.append("no default drive letter")
         partitions.append({
             "disk_number": item.get("DiskNumber"),
             "partition_number": item.get("PartitionNumber"),
-            "drive_letter": item.get("DriveLetter"),
-            "type": item.get("Type"),
+            "drive_letter": drive_letter or None,
+            "type": partition_type,
+            "gpt_type": gpt_type or None,
+            "mbr_type": mbr_type or None,
             "size_bytes": item.get("Size"),
+            "is_hidden": hidden,
+            "is_system": system,
+            "is_boot": boot,
+            "no_default_drive_letter": no_default_letter,
+            "recovery_partition": recovery,
+            "protected": protected,
+            "protection_reasons": reasons,
         })
     return partitions
 
@@ -184,11 +225,8 @@ def inspect_vss_storage(
         partitions = []
         partition_inventory_status = "UNKNOWN"
         partition_inventory_error = repr(exc)
-    recovery_partitions = [
-        item for item in partitions
-        if str(item.get("type") or "").casefold() in ("recovery", "reserved")
-        or "recovery" in str(item.get("type") or "").casefold()
-    ]
+    protected_partitions = [item for item in partitions if item.get("protected")]
+    recovery_partitions = [item for item in protected_partitions if item.get("recovery_partition")]
     protected_drives = set()
     for item in recovery_partitions:
         letter = str(item.get("drive_letter") or "").strip().rstrip(":").upper()
@@ -228,6 +266,7 @@ def inspect_vss_storage(
             "inventory_status": partition_inventory_status,
             "inventory_error": partition_inventory_error,
             "recovery_partitions": recovery_partitions,
+            "protected_partitions": protected_partitions,
             "protected_drives": sorted(protected_drives),
             "policy": (
                 "WinRE / OEM 恢复分区不参与卷影副本清理，任何情况下都不得删除或调整其配额。"

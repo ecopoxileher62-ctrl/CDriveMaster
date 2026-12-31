@@ -149,3 +149,11 @@
 - 已调整恢复能力面板：系统保护明确显示“未启用 / 状态无法确认 / 已启用但没有还原点 / 有还原点”；VSS 分区元数据未知时显示“保护状态未知，暂不列为可回收”，只有识别到 Recovery 分区才显示“已识别并保护”。
 - 新增无 Tk 窗口创建的纯格式化测试 4 项，并纳入双平台系统治理 CI。此 GUI 文案改动与测试尚未经过新一轮 Actions；不代表 GUI 实机视觉验收。
 
+
+## 2027-01-01 — ChatGPT：WinRE/OEM 分区识别加固与恢复面板透明化
+
+- VSS/恢复分区审查继续深入：原分区盘点只取 `Type`，对 OEM 使用 GPT recovery GUID、MBR 0x27、隐藏/系统/启动/无默认盘符的分区识别证据不足。现在只读采集 `GptType`、`MbrType`、`IsHidden`、`IsSystem`、`IsBoot`、`NoDefaultDriveLetter` 等元数据；Windows Recovery GPT GUID、MBR 0x27、Recovery/Reserved 类型以及隐藏/系统/启动/无盘符分区进入保护清单并记录保护原因。此分类是保守保护，不会改动分区。
+- GUI 进一步明确显示分区表是否已核验；UNKNOWN 时明确提示暂不列为可回收，即使当前没有 VSS 关联卷也显示核验状态；VERIFIED 时显示受保护分区数量。新增纯格式化回归覆盖未知盘点与无 VSS 卷情形。
+- 上一版恢复面板与卷序列号代码的定向 CI：Windows 92 passed / 12 subtests passed；Ubuntu 89 passed / 3 skipped / 12 subtests passed。当前新增 GPT/MBR/隐藏分区识别与最新 GUI 文案尚未进入该次 CI，等待本次提交后重跑。
+- 本轮仍未在真实 Windows 客户端读取 WinRE/OEM 分区、未执行分页文件修改/重启、未调整 VSS 配额或清理还原点。托管 runner 测试不替代真实 Win10/11 实机。G9 未放行。
+
