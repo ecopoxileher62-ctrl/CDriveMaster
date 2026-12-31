@@ -8,6 +8,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .temp_quarantine import _is_within, _reject_reparse_ancestors
+
 CONFIRM_TOKEN = "QUARANTINE_OLD_WER_REPORTS"
 WER_RELATIVE_TARGETS = (
     ("ReportQueue", Path("System32/config/systemprofile/AppData/Local/Microsoft/Windows/WER/ReportQueue")),
@@ -155,7 +157,7 @@ def quarantine_old_wer_reports(preview: dict, confirmation: str = "", *,
         for row in preview["candidates"]:
             source = Path(row["source"])
             try:
-                if not source.is_relative_to(root) or _is_reparse(source):
+                if not _is_within(source, root) or _reject_reparse_ancestors(source):
                     failures.append({"source": str(source), "reason": "路径越界或重解析点"})
                     continue
                 st = source.stat(follow_symlinks=False)
@@ -232,11 +234,14 @@ def restore_wer_quarantine(manifest_path: str | Path, confirmation: str = "") ->
         source = Path(item["quarantined_path"])
         target = Path(item["original_path"])
         try:
-            if not source.is_relative_to(manifest_file.parent) or _is_reparse(source):
+            if not _is_within(source, manifest_file.parent) or _reject_reparse_ancestors(source) or not source.is_file():
                 failures.append({"path": str(source), "reason": "隔离路径越界或异常"})
                 continue
-            if target.exists() or (target.exists() and _is_reparse(target)):
+            if os.path.lexists(target):
                 conflicts.append(str(target))
+                continue
+            if not _is_within(target, Path(manifest["windows_root"])) or _reject_reparse_ancestors(target.parent):
+                failures.append({"path": str(target), "reason": "原始路径越界或包含重解析点"})
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             os.replace(source, target)

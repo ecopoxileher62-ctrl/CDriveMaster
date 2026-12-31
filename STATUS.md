@@ -1,5 +1,12 @@
 # C Drive Master — 当前开发状态
 
+## 2027-01-01 — ChatGPT：WER 隔离恢复路径别名缺陷修复（待回归）
+
+- WER 定向测试首次纳入 CI 后，Ubuntu 通过；Windows 2 项恢复测试失败：文件成功隔离，但恢复阶段用词法 is_relative_to 比较清单中的长路径与批次目录 resolve 后的 8.3 短路径，导致合法隔离文件被误判越界，既未恢复也未记录冲突。
+- 已统一复用临时文件隔离的规范路径包含判断，WER 移动/恢复阶段校验源路径在批次内、目标路径在 Windows 根目录内，并检查重解析点；目标冲突使用 lexists 判断，避免覆盖后来创建的文件。
+- 尚未通过新一轮 Windows/Ubuntu Actions；没有对真实 WER 报告执行移动或恢复。
+
+
 ## 2027-01-01 — ChatGPT：Windows 隔离路径规范化双平台回归通过
 
 - GitHub Actions `53031190350`：Windows **119 passed / 12 subtests passed**；Ubuntu **116 passed / 3 skipped / 12 subtests passed**。覆盖系统治理与新增临时文件隔离/到期清理回归。Windows 短路径/长路径别名修复通过对应隔离和到期测试，包含隔离目录不能放入 Temp 根目录的拒绝门。
