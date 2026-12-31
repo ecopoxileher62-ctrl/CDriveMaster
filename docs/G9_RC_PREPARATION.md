@@ -51,3 +51,13 @@
 - 开发者 ChatGPT。证据见 `docs/G9_RC_PREPARATION.md`；G9 未放行。
 
 核心测试命令：`PYTHONPATH=src python -m pytest -q tests/test_slimming_priority.py tests/test_cleanup_preview.py tests/test_opportunities.py tests/test_one_click_plan.py tests/test_unified_review.py tests/test_dashboard_summary.py tests/test_cleanup_task_center.py tests/test_system_governance_advice.py`；35 passed in 0.41s。五个修改前模块、platform_stat、windows_paths、system_governance、unified_review、cleanup_task_center 与七个既有核心测试文件均对照接续基线 blob 一致。旧函数基准 blob 354148dec9738bfd0424d624380be4f213f85b32。Linux 定向工作区，不是最新整仓克隆。
+
+## 2026-12-31 — ChatGPT：G9 候选 / C 盘候选空间口径修正
+
+- 基线 `811b4a3b81ebaaaff6ae3f7f26cd73bd1766efc1`。Windows 默认临时文件/浏览器及媒体缓存只读预览原来没有目标卷限制，迁移到 D/E 的缓存可能被计入 C 盘候选；根目录父级链接也可能被跟随。新增目标卷范围，以实际文件系统设备标识比较根、目录及文件；目标卷无法识别则不扫描候选，不退回全卷。默认 Windows 全面分析使用 C:/，显式自定义根仍可独立指定目标卷。沿用长路径扫描辅助函数，拒绝根路径的重解析点和链接。
+- 应用缓存报告原来在明细截断时只按保留的文件计算，可能漏掉整个应用。现在采用预览完整分类统计并标记路径不完整，仍保留真实明细，不把候选逻辑量作为净释放量，也不授予清理权限。
+- 本轮四项新增测试，旧版 4 failed（两项为目标卷接口缺失，两项为实际结果错误），修复后 53 passed；两处修改源码 compileall 通过，修改源码和测试 blob 与远端一致。真实 Linux 两个文件系统测试：目标卷 100 bytes、另一卷 900 bytes，候选及建议仅统计 100 bytes，另一卷文件保留。截断测试实际候选 350 bytes，旧应用报告仅 200 bytes，新报告 350 bytes，未虚构路径。
+- 仅完成通用候选预览及其应用缓存报告链路的范围/统计修复。独立开发工具缓存、历史空间账本按卷区分、跨卷清理的源/目标净变化仍需完善。Windows C/D 实机、重解析点、长路径及最新完整构建/全量回归待验；无新安装包，G9 未放行。
+- 开发者 ChatGPT；详见 `docs/G9_RC_PREPARATION.md`。
+
+测试命令：`PYTHONPATH=src python -m pytest -q tests/test_c_drive_candidate_scope.py tests/test_slimming_priority.py tests/test_cleanup_preview.py tests/test_application_cache.py tests/test_application_cache_exact_inventory.py tests/test_cache_opportunities.py tests/test_opportunities.py tests/test_one_click_plan.py tests/test_unified_review.py tests/test_dashboard_summary.py tests/test_cleanup_task_center.py tests/test_system_governance_advice.py`；53 passed in 0.34s。测试前修改的两处源码及相关核心模块、既有测试文件均按接续基线 blob 核对；历史工作区并非最新整仓克隆。跨文件系统测试在 Linux /tmp 与 /dev/shm 上执行；Windows 没有第二个可写文件系统时该测试按设计跳过，须以 Windows 实机证据补齐。

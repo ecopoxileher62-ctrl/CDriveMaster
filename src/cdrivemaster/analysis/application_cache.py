@@ -85,13 +85,33 @@ def build_application_cache_report(cleanup_preview: dict, process_probe=None) ->
     rows = []
     total_overlaps = 0
     used_exact_inventory = bool(cleanup_preview.get("candidates"))
+    truncated = cleanup_preview.get("candidate_list_truncated") is True
+    precision = ("CATEGORY_TOTALS_PARTIAL_PATHS" if truncated else
+                 "EXACT_FILE_PATHS" if used_exact_inventory else "CATEGORY_AGGREGATE_FALLBACK")
     for app, rule in APP_RULES.items():
         categories = []
         files = 0
         logical_bytes = 0
         exact_rows, overlaps = _candidate_inventory(cleanup_preview, rule["labels"])
         total_overlaps += overlaps
-        if used_exact_inventory:
+        if truncated:
+            # The preview aggregates all discovered files even when details are capped.
+            # Keep only known paths, never fabricate missing per-file evidence.
+            for label in rule["labels"]:
+                entries = [x for x in exact_rows if x["category"] == label]
+                stats = cleanup_preview.get("categories", {}).get(label) or {}
+                count = max(len(entries), int(stats.get("files", 0) or 0))
+                size = max(sum(x["size_bytes"] for x in entries), int(stats.get("bytes", 0) or 0))
+                if not count and not size:
+                    continue
+                categories.append({
+                    "category": label, "files": count, "logical_bytes": size,
+                    "candidate_paths": [x["path"] for x in entries[:500]],
+                    "path_list_truncated": count > min(len(entries), 500),
+                })
+                files += count
+                logical_bytes += size
+        elif used_exact_inventory:
             by_label: dict[str, list[dict]] = {}
             for candidate in exact_rows:
                 by_label.setdefault(candidate["category"], []).append(candidate)
@@ -145,7 +165,7 @@ def build_application_cache_report(cleanup_preview: dict, process_probe=None) ->
             "process_state": process_state,
             "active_processes": active,
             "can_consider_quarantine": can_consider_quarantine,
-            "inventory_precision": "EXACT_FILE_PATHS" if used_exact_inventory else "CATEGORY_AGGREGATE_FALLBACK",
+            "inventory_precision": precision,
             "duplicate_path_entries_skipped": overlaps,
             "risk": "中",
             "recommended_action": (
@@ -167,14 +187,14 @@ def build_application_cache_report(cleanup_preview: dict, process_probe=None) ->
             "supported": bool(probe.get("supported")),
             "error": probe.get("error"),
         },
-        "inventory_precision": "EXACT_FILE_PATHS" if used_exact_inventory else "CATEGORY_AGGREGATE_FALLBACK",
+        "inventory_precision": precision,
         "duplicate_path_entries_skipped": total_overlaps,
         "applications": rows,
         "total_candidate_files": sum(x["candidate_files"] for x in rows),
         "total_candidate_logical_bytes": sum(x["candidate_logical_bytes"] for x in rows),
         "notice": (
             "优先使用逐文件候选清单并按规范化路径去重，避免重复条目放大缓存统计；"
-            "旧版报告缺少逐文件路径时回退到分类汇总。"
+            "明细达到上限时采用完整分类统计并标记路径不全；旧版报告缺少逐文件路径时回退到分类汇总。"
             "本报告不读取缓存内容、不终止进程、不移动或删除文件；"
             "进程未检测到不能替代 Windows 句柄检查。"
         ),
