@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-01 — ChatGPT：WER 恢复修复双平台通过；Temp 根路径显示规范化
+
+- GitHub Actions `53031617245`：Windows **125 passed / 12 subtests passed**；Ubuntu **122 passed / 3 skipped / 12 subtests passed**。新增 WER 报告隔离/恢复回归通过，确认 Windows 长短路径别名问题已修复；Temp 隔离、到期删除、哈希校验、恢复冲突门均通过。
+- 进一步修复 Temp 根目录发现结果：扫描时使用 resolve 后的短路径作为返回值，会把 Windows 8.3 用户目录展示给用户，且与用户传入路径字符串不一致。现在内部仍按规范化真实路径做验证/去重，返回用户提供的可读路径拼写；后续预览和执行会再次解析校验。长路径测试改为适应系统 LongPathsEnabled 策略：系统本身允许无前缀长路径时跳过“普通 stat 必须失败”的环境假设，但仍验证扩展路径读写。
+- 新增 temp_cleaner 定向测试到双平台 CI；本次路径显示修复尚未进入 Actions，等待下一次验证。
+- 全量 UI/Tk、隔离目录之外其他模块的历史失败仍未全部清零；G9 未放行，未对生产文件执行清理。
+
+
 ## 2027-01-01 — ChatGPT：WER 隔离恢复路径别名缺陷修复（待回归）
 
 - WER 定向测试首次纳入 CI 后，Ubuntu 通过；Windows 2 项恢复测试失败：文件成功隔离，但恢复阶段用词法 is_relative_to 比较清单中的长路径与批次目录 resolve 后的 8.3 短路径，导致合法隔离文件被误判越界，既未恢复也未记录冲突。

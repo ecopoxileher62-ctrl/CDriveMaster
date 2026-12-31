@@ -41,9 +41,10 @@ def _validated_temp_root(raw: Path) -> Path:
 def discover_temp_roots(env: dict | None = None, home: str | Path | None = None) -> list[dict]:
     """Return only standard per-user Temp and Windows Temp roots; never arbitrary paths."""
     env = dict(os.environ if env is None else env)
-    home_path = Path(home or Path.home()).resolve()
+    home_input = Path(home or Path.home()).absolute()
+    home_path = home_input.resolve()
     candidates: list[tuple[str, Path, str]] = []
-    user_temp = home_path / "AppData" / "Local" / "Temp"
+    user_temp = home_input / "AppData" / "Local" / "Temp"
     candidates.append(("用户临时文件", user_temp, "USER_TEMP"))
     windir = env.get("WINDIR") or env.get("SystemRoot")
     if windir:
@@ -53,7 +54,7 @@ def discover_temp_roots(env: dict | None = None, home: str | Path | None = None)
     for label, raw, kind in candidates:
         try:
             path = _validated_temp_root(raw)
-            key = os.path.normcase(str(path))
+            key = os.path.normcase(os.path.realpath(str(path)))
             if key in seen or not path.is_dir() or _is_reparse(path):
                 continue
             if kind == "USER_TEMP":
@@ -64,7 +65,9 @@ def discover_temp_roots(env: dict | None = None, home: str | Path | None = None)
                 if path != system_root / "Temp" or path.name.casefold() != "temp":
                     continue
             seen.add(key)
-            found.append({"label": label, "kind": kind, "path": str(path),
+            # Preserve the caller-visible long path spelling; the preview/execute
+            # stages independently resolve and validate the real filesystem path.
+            found.append({"label": label, "kind": kind, "path": str(raw.absolute()),
                           "requires_administrator": kind == "WINDOWS_TEMP"})
         except (OSError, RuntimeError, ValueError):
             continue
