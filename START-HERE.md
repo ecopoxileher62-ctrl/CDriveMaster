@@ -1,5 +1,9 @@
 # C Drive Master — START HERE
 
+## 2027-01-02 Codex · 0.10.6 Windows x64 便携预览版
+
+Windows portable 工作流独立打包，中文空格目录解压后测试双入口启动退出，附文件 SHA256。下载 Actions 产物完整解压，运行 CDriveMaster.exe。免安装，历史及配置仍保存在本机用户目录。未签名。
+
 ## 2027-01-02 Codex · 0.10.6 Windows 预览构建
 
 独立清理入口自动只读扫描，关闭时退出隐藏主循环。新增托管 Windows 安装、双入口开关、卸载及 SHA256 验证。未签名，真实客户端仍待验。
