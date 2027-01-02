@@ -548,7 +548,7 @@ class CacheCleanupCenter:
                         *[f"- {item}" for item in overview["protected_scope"]],
                         "", overview["notice"],
                     ])
-                    self._set_detail("\\n".join(overview_lines))
+                    self._set_detail("\n".join(payload["su_notes"] + overview_lines))
                 elif kind=="plan":
                     self.plan_button.configure(state="normal")
                     if self.plan_request != (tuple(self.tree.selection()),self.backup_parent.get().strip()):

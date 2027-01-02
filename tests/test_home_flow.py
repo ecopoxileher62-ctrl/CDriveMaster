@@ -5,7 +5,7 @@ import pytest
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows Tk desktop")
-def test_home_shortcuts_and_scan():
+def test_home_shortcuts_and_scan(tmp_path, monkeypatch):
     import tkinter as tk
     from tkinter import ttk
     from cdrivemaster.gui import CDriveMasterApp
@@ -41,5 +41,14 @@ def test_home_shortcuts_and_scan():
                 center.make_plan()
                 choose.assert_called_once()
                 assert not center.busy and center.plan is None
+        monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+        folder = tmp_path / "Temp/SKETCHUP/cache"
+        folder.mkdir(parents=True)
+        (folder/"new.tmp").write_bytes(b"sample")
+        center.design = False
+        center._scan_worker()
+        center._poll()
+        assert "SU 近 24 小时" in center.detail.get("1.0", "end")
+        assert any("模型临时文件" in str(center.tree.item(i, "values")) for i in center.tree.get_children())
     finally:
         root.destroy()
