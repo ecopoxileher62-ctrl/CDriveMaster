@@ -34,3 +34,24 @@ def test_session_round_trip(tmp_path, monkeypatch):
     assert (folder/"work.skp").exists() and (folder/"work.skb").exists()
     cache.restore_cache_cleanup_backup(result["journal"], confirm=True)
     assert (folder/"old.tmp").read_bytes() == b"123"
+
+
+def test_both_scan_entries(tmp_path, monkeypatch):
+    import queue
+    from types import SimpleNamespace
+    from cdrivemaster.cleaner_center import CacheCleanupCenter
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("TEMP", str(tmp_path/"Temp"))
+    monkeypatch.setenv("TMP", str(tmp_path/"Temp"))
+    folder = tmp_path/"Temp/SKETCHUP/cache"
+    folder.mkdir(parents=True)
+    (folder/"fresh.tmp").write_bytes(b"new")
+    (folder/"saved.skp").write_bytes(b"keep")
+    for design in (False, True):
+        obj = SimpleNamespace(design=design, events=queue.Queue())
+        CacheCleanupCenter._scan_worker(obj)
+        kind, data = obj.events.get()
+        assert kind == "scan", data
+        row = next(r for r in data["candidates"] if r["path"] == str(folder))
+        assert row["recent_count"] == 1 and row["session_bytes"] == 3
+        assert data["su_notes"]

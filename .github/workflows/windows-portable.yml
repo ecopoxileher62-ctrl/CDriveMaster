@@ -23,13 +23,13 @@ jobs:
       - name: Assemble and verify portable folder
         run: |
           $base = "$env:RUNNER_TEMP\便携 测试"
-          $dir = "$base\CDriveMaster-0.10.8"
+          $dir = "$base\CDriveMaster-0.10.9"
           New-Item -ItemType Directory -Path $base | Out-Null
           Copy-Item dist\CDriveMaster $dir -Recurse
           Copy-Item dist\CDriveMaster-CleanupCenter "$dir\CleanupCenter" -Recurse
           Copy-Item '安全瘦身中心.bat' $dir
           @'
-          C Drive Master 0.10.8 · Windows x64 便携预览版
+          C Drive Master 0.10.9 · Windows x64 便携预览版
           完整解压后双击 CDriveMaster.exe，无需安装或配置 Python。
           日常清理点“扫描缓存”。也可以双击“安全瘦身中心.bat”直接扫描。
           请保持整个目录结构，移动时连同 _internal 和 CleanupCenter 一起复制。
@@ -42,7 +42,7 @@ jobs:
           $manifest | Set-Content "$dir\SHA256.txt"
           [IO.Compression.ZipFile]::CreateFromDirectory($base, "$env:RUNNER_TEMP\test.zip")
           [IO.Compression.ZipFile]::ExtractToDirectory("$env:RUNNER_TEMP\test.zip", "$env:RUNNER_TEMP\解压 测试")
-          $dir = "$env:RUNNER_TEMP\解压 测试\CDriveMaster-0.10.8"
+          $dir = "$env:RUNNER_TEMP\解压 测试\CDriveMaster-0.10.9"
           foreach ($exe in 'CDriveMaster.exe','CleanupCenter\CDriveMaster-CleanupCenter.exe') {
             $app = Start-Process "$dir\$exe" -PassThru
             try {
@@ -59,7 +59,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: CDriveMaster-0.10.8-Windows-x64-Portable
+          name: CDriveMaster-0.10.9-Windows-x64-Portable
           path: ${{ runner.temp }}/便携 测试/
           include-hidden-files: true
           if-no-files-found: error

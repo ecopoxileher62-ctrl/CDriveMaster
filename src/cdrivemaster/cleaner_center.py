@@ -27,10 +27,13 @@ class CacheCleanupCenter:
         self.backup_parent=tk.StringVar(); self.plan_request=None; self.status=tk.StringVar(value="扫描只读取目录信息，不修改文件。")
         outer=ttk.Frame(self.window,padding=16); outer.pack(fill="both",expand=True)
         ttk.Label(outer,text="安全瘦身中心",font=("Microsoft YaHei UI",18,"bold")).pack(anchor="w")
-        ttk.Label(outer,text="选缓存 → 检查空间 → 确认清理    |    请先退出相关应用。清理前会在其他盘备份并校验。").pack(anchor="w",pady=(4,10))
+        ttk.Label(outer,text="选缓存 → 检查空间 → 确认清理    |    请先退出相关应用。缓存跨盘备份；用户临时文件单独确认，永久删除。").pack(anchor="w",pady=(4,10))
         bar=ttk.Frame(outer); bar.pack(fill="x",pady=(0,8))
         self.scan_button=ttk.Button(bar,text="扫描缓存",command=self.scan); self.scan_button.pack(side="left")
         ttk.Button(bar,text="设计软件",command=lambda: self.scan(True)).pack(side="left", padx=4)
+        self.temp_preview = None
+        self.temp_button = ttk.Button(bar, text="用户临时文件", command=self.review_temp, state="disabled")
+        self.temp_button.pack(side="left")
         self.scope = tk.StringVar()
         ttk.Label(outer,textvariable=self.scope,wraplength=840).pack(fill="x")
         ttk.Label(bar,text="备份到其他盘：").pack(side="left",padx=(18,4))
@@ -275,9 +278,34 @@ class CacheCleanupCenter:
     def choose_backup(self):
         p=filedialog.askdirectory(parent=self.window,title="选择另一块磁盘上的备份目标目录")
         if p: self.backup_parent.set(p); self.plan=None; self.execute_button.configure(state="disabled")
+    def review_temp(self):
+        if self.busy or not self.temp_preview:
+            return
+        v = self.temp_preview
+        if v["errors"] or v["truncated"]:
+            messagebox.showwarning("未清理", "有无法读取的项目或扫描不完整，已保留。", parent=self.window)
+            return
+        if not messagebox.askyesno("永久删除过期用户临时文件",
+            f"{v['path']}\n仅删除超过 7 天的 {v['file_count']} 个普通文件，合计 {format_bytes(v['logical_bytes'])}。"
+            "\n此项不备份，无法撤销。请先保存工作、退出应用。是否继续？", default="no", parent=self.window):
+            return
+        self._selected()
+        self.busy = True
+        self.temp_button.configure(state="disabled")
+        self.status.set("正在核对并清理过期用户临时文件…")
+        def run():
+            try:
+                from .analysis.temp_cleaner import clean_stale_temp_files, CONFIRM_TOKEN
+                self.events.put(("user_temp", clean_stale_temp_files(v, confirmation=CONFIRM_TOKEN)))
+            except Exception as e:
+                self.events.put(("error", str(e)))
+        threading.Thread(target=run, daemon=True).start()
+
     def scan(self, design=False):
         if self.busy:return
         self.design = design
+        self.temp_preview = None
+        self.temp_button.configure(state="disabled", text="用户临时文件")
         self.tree.delete(*self.tree.get_children())
         self.candidates = []
         self._set_detail("正在检查设计软件缓存…" if design else "正在检查缓存…")
@@ -289,11 +317,23 @@ class CacheCleanupCenter:
         try:
             from .migration.profiles import design_inventory
             report = discover_migration_profiles()
+            from .migration.su_temp import inventory
             if self.design:
-                from .migration.su_temp import candidates
                 report = design_inventory(report)
-                report["candidates"][:0] = list(candidates())
-                report["candidate_count"] = len(report["candidates"])
+            sessions, notes = inventory()
+            report["candidates"][:0] = sessions
+            report["candidate_count"] = len(report["candidates"])
+            report["su_notes"] = notes
+            if not self.design:
+                from .analysis.temp_cleaner import discover_temp_roots, preview_stale_temp_files
+                try:
+                    root = next((r for r in discover_temp_roots() if r["kind"] == "USER_TEMP"), None)
+                    if root:
+                        report["temp"] = preview_stale_temp_files(root)
+                    else:
+                        notes.append("未找到标准用户 Temp 目录。")
+                except (OSError, ValueError, RuntimeError) as exc:
+                    notes.append(f"用户 Temp 检查失败：{exc}")
             self.events.put(("scan", report))
         except Exception as e:self.events.put(("error",repr(e)))
     def _selected(self,*_args):
@@ -319,6 +359,9 @@ class CacheCleanupCenter:
         if not Path(target).is_dir(): messagebox.showwarning("备份目录无效","请选择已存在的目标目录。",parent=self.window); return
         if os.name!="nt": messagebox.showerror("平台不支持","实际缓存清理仅允许在 Windows 10/11 执行。",parent=self.window); return
         rows=[self.candidates[int(i)] for i in sel]; self.plan=None
+        if any(r.get("recent_count") for r in rows):
+            if not messagebox.askyesno("含近期 SU 临时文件", "所选目录含不足 24 小时的文件。请确认模型已保存、SketchUp 已退出且没有待恢复工作。继续检查？", default="no", parent=self.window):
+                return
         self.plan_request=(tuple(sel),target)
         self.busy=True; self.scan_button.configure(state="disabled"); self.plan_button.configure(state="disabled"); self.execute_button.configure(state="disabled")
         self.status.set("正在进行 Restart Manager、文件清单和跨盘容量预检……")
@@ -459,7 +502,17 @@ class CacheCleanupCenter:
         try:
             while True:
                 kind,payload=self.events.get_nowait(); self.busy=False; self.scan_button.configure(state="normal")
+                if kind=="user_temp":
+                    self.temp_preview = None
+                    self.temp_button.configure(text="请重新扫描")
+                    self.status.set(f"删除 {payload['removed_file_count']} 个，跳过 {payload['changed_or_missing_count']} 个，失败 {payload['failed_count']} 个。实测空间变化 {format_bytes(payload.get('actual_free_space_delta_bytes'))}")
+                    self._set_detail(self.status.get() + "\n" + str(payload["failures"][:8]))
+                    continue
                 if kind=="scan":
+                    self.temp_preview = v = payload.get("temp")
+                    if v:
+                        self.temp_button.configure(text=f"用户临时文件 {format_bytes(v['logical_bytes'])}", state="normal" if v["file_count"] else "disabled")
+                        payload["su_notes"].insert(0, f"用户 Temp 超过 7 天 {v['file_count']} 个，近期保留 {v['skipped_recent']} 个，异常 {v['errors']} 个。点击上方用户临时文件单独处理。")
                     self.scope.set(("设计软件 · SketchUp / PS / Lightroom / Adobe 媒体缓存    |    "
                                     f"PS 暂存文件（C 盘根目录与临时目录，只读）{payload['scratch_count']} 个，{format_bytes(payload['scratch_bytes'])}"
                                     + ("，部分位置无法读取" if payload["incomplete"] else "")) if self.design else "")
@@ -467,9 +520,9 @@ class CacheCleanupCenter:
                     overview = build_execution_center_overview(payload)
                     for x in self.tree.get_children():self.tree.delete(x)
                     for i,r in enumerate(self.candidates):
-                        self.tree.insert("","end",iid=str(i),values=(r["application"],"超过 24 小时" if "session_bytes" in r else r["category"],format_bytes(r["session_bytes"]) if "session_bytes" in r else "待预检",r["risk"],r["path"]))
+                        self.tree.insert("","end",iid=str(i),values=(r["application"],("含近期文件" if r.get("recent_count") else "超过 24 小时") if "session_bytes" in r else r["category"],format_bytes(r["session_bytes"]) if "session_bytes" in r else "待预检",r["risk"],r["path"]))
                     self.plan_button.configure(state="disabled")
-                    self.status.set(f"找到 {len(self.candidates)} 个缓存目录。选中项目后点「检查空间和占用」，可按 Ctrl 多选。" if self.candidates else "未找到可处理的缓存目录。可返回首页全面分析其他占用。")
+                    self.status.set(f"找到 {len(self.candidates)} 个缓存目录。选中项目后点「检查空间和占用」，可按 Ctrl 多选。" if self.candidates else "没有匹配的缓存目录，请查看上方临时文件统计及扫描说明。")
                     overview_lines = [
                         "统一瘦身中心扫描摘要",
                         f"已发现缓存目录：{overview['cache_candidate_count']} 个",

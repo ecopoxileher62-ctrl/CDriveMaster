@@ -1,6 +1,6 @@
 #define AppName "C Drive Master"
 #ifndef AppVersion
-  #define AppVersion "0.10.8"
+  #define AppVersion "0.10.9"
 #endif
 #define AppPublisher "C Drive Master"
 #define AppExeName "CDriveMaster.exe"
