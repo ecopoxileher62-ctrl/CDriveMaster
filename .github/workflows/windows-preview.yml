@@ -1,0 +1,54 @@
+name: Windows preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows-preview.yml', 'packaging/windows/**', 'src/cdrivemaster/cleaner_center.py']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e . pytest pyinstaller==6.16.0
+      - run: python -m pytest -q tests/test_home_flow.py
+      - run: python -m PyInstaller --noconfirm packaging/windows/CDriveMaster.spec
+      - run: python -m PyInstaller --noconfirm packaging/windows/CDriveMaster-CleanupCenter.spec
+      - name: Compile and install preview
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup 6 unavailable" }
+          & $iscc /DAppVersion=0.10.6 packaging/windows/CDriveMaster.iss
+          if ($LASTEXITCODE) { throw "ISCC failed" }
+          $setup = 'dist/CDriveMaster-0.10.6-Windows-x64-Setup.exe'
+          $dir = "$env:RUNNER_TEMP\Preview Test"
+          $result = Start-Process $setup -ArgumentList "/VERYSILENT /CURRENTUSER /NORESTART /DIR=`"$dir`"" -PassThru -Wait -WindowStyle Hidden
+          if ($result.ExitCode) { throw "Setup failed" }
+          foreach ($exe in 'CDriveMaster.exe','CleanupCenter\CDriveMaster-CleanupCenter.exe') {
+            $app = Start-Process "$dir\$exe" -PassThru
+            try {
+              for ($i=0; $i -lt 40; $i++) {
+                Start-Sleep -Milliseconds 500
+                $app.Refresh()
+                if ($app.HasExited) { throw "Early exit" }
+                if ($app.MainWindowTitle -like 'C Drive Master*') { break }
+              }
+              if ($i -eq 40) { throw "No application window" }
+              Write-Host $app.MainWindowTitle
+              if (!$app.CloseMainWindow() -or !$app.WaitForExit(10000)) { throw "Close failed" }
+            } finally { if (!$app.HasExited) { $app.Kill() } }
+          }
+          $un = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru -WindowStyle Hidden
+          if ($un.ExitCode -or (Test-Path "$dir\CDriveMaster.exe")) { throw "Uninstall failed" }
+          (Get-FileHash $setup).Hash | Tee-Object -FilePath dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CDriveMaster-0.10.6-Windows-x64-Preview
+          path: |
+            dist/CDriveMaster-0.10.6-Windows-x64-Setup.exe
+            dist/SHA256.txt

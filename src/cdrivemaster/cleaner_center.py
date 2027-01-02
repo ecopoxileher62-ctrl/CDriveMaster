@@ -571,5 +571,10 @@ class CacheCleanupCenter:
 
 def open_cache_cleanup_center(master): CacheCleanupCenter(master)
 def launch_standalone():
-    root=tk.Tk(); root.withdraw(); CacheCleanupCenter(root); root.mainloop()
+    root = tk.Tk()
+    root.withdraw()
+    center = CacheCleanupCenter(root)
+    center.window.protocol("WM_DELETE_WINDOW", root.destroy)
+    center.scan()
+    root.mainloop()
 if __name__=="__main__": launch_standalone()

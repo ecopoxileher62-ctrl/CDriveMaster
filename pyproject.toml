@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cdrivemaster"
-version = "0.10.5"
+version = "0.10.6"
 description = "Local-first Windows C drive storage analyzer"
 requires-python = ">=3.11"
 
