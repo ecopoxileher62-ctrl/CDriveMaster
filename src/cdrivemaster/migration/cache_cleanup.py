@@ -11,9 +11,12 @@ from pathlib import Path
 from ..platform_stat import entry_stat
 from ..analysis.space_measurement import capture_volume_snapshot, compare_volume_snapshots
 
+from . import su_temp
+
 IS_WINDOWS = os.name == "nt"
 
 ALLOWED_CATEGORIES = {
+    su_temp.CATEGORY,
     "regenerable_media_cache",
     "browser_rebuildable_cache",
     "developer_package_cache",
@@ -42,7 +45,7 @@ def _space_delta(before_free: int, after_free: int) -> dict:
     }
 
 
-def _inventory(root: Path, max_files: int, max_bytes: int) -> tuple[list[dict], list[dict], int]:
+def _inventory(root: Path, max_files: int, max_bytes: int, session=False) -> tuple[list[dict], list[dict], int]:
     rows: list[dict] = []
     rejected: list[dict] = []
     total = 0
@@ -53,6 +56,8 @@ def _inventory(root: Path, max_files: int, max_bytes: int) -> tuple[list[dict], 
             with os.scandir(folder) as entries:
                 for entry in entries:
                     path = Path(entry.path)
+                    if session and not su_temp.eligible(path):
+                        continue
                     from ..analysis.temp_cleaner import protected_design_file
                     if protected_design_file(path.relative_to(root)):
                         rejected.append({"path": str(path), "reason": "设计文件或恢复数据"})
@@ -131,7 +136,10 @@ def build_cache_cleanup_plan(
     """Read-only plan for evacuating only an explicitly discovered cache candidate."""
     if not isinstance(candidate, dict) or candidate.get("category") not in ALLOWED_CATEGORIES:
         raise ValueError("只允许已识别的可重建缓存候选，拒绝未知目录")
-    if candidate.get("migration_candidate") is not True:
+    session = candidate["category"] == su_temp.CATEGORY
+    if session:
+        su_temp.check_source(Path(candidate["path"]))
+    elif candidate.get("migration_candidate") is not True:
         raise ValueError("候选未被识别为可迁移对象")
     root = Path(candidate["path"]).resolve(strict=True)
     parent = Path(backup_parent).resolve(strict=True)
@@ -147,7 +155,7 @@ def build_cache_cleanup_plan(
         raise ValueError("备份必须位于另一块磁盘，不能用同卷移动冒充释放空间")
 
     process_state = _safe_process_state(process_check, root)
-    rows, rejected, total = _inventory(root, max_files, max_total_bytes)
+    rows, rejected, total = _inventory(root, max_files, max_total_bytes, session=session)
     if rejected:
         raise RuntimeError(f"缓存目录存在重解析点、硬链接、权限异常或超限项目，拒绝整批执行：{len(rejected)} 项")
     usage = shutil.disk_usage(parent)
@@ -193,6 +201,9 @@ def execute_cache_cleanup(plan: dict, process_check=None, confirm: bool = False,
     if not plan.get("capacity_ok"):
         raise RuntimeError("目标磁盘空间不足")
 
+    session = plan["category"] == su_temp.CATEGORY
+    if session:
+        su_temp.check_source(Path(plan["source"]))
     root = Path(plan["source"]).resolve(strict=True)
     parent = Path(plan["backup_parent"]).resolve(strict=True)
     backup = Path(plan["backup_directory"])
@@ -205,7 +216,7 @@ def execute_cache_cleanup(plan: dict, process_check=None, confirm: bool = False,
         raise FileExistsError(backup)
 
     process_state = _safe_process_state(process_check, root)
-    current, rejected, total = _inventory(root, max(len(plan["manifest"]) + 1, 1), max(int(plan["total_bytes"]) + 1, 1))
+    current, rejected, total = _inventory(root, max(len(plan["manifest"]) + 1, 1), max(int(plan["total_bytes"]) + 1, 1), session=session)
     if rejected or current != plan["manifest"] or total != plan["total_bytes"]:
         raise RuntimeError("缓存目录在计划后发生变化；请重新扫描并生成计划")
     if shutil.disk_usage(parent).free < int(plan["required_backup_free_bytes"]):
@@ -256,13 +267,15 @@ def execute_cache_cleanup(plan: dict, process_check=None, confirm: bool = False,
         # Phase 2: recheck process handles and exact source snapshot immediately before deletion.
         process_state = _safe_process_state(process_check, root)
         current, rejected, current_total = _inventory(
-            root, max(len(plan["manifest"]) + 1, 1), max(int(plan["total_bytes"]) + 1, 1)
+            root, max(len(plan["manifest"]) + 1, 1), max(int(plan["total_bytes"]) + 1, 1), session=session
         )
         if rejected or current != plan["manifest"] or current_total != total:
             raise RuntimeError("备份完成后源缓存发生变化，拒绝删除源文件")
 
         # Measure immediately before deletion, not when the plan was created.
         # This excludes time spent reviewing the plan and copying the backup.
+        if session:
+            su_temp.check_source(root)
         source_before = capture_volume_snapshot(root)
         if source_before.get("status") != "SUCCEEDED":
             raise RuntimeError("删除前无法测量源卷，拒绝清理")
@@ -276,6 +289,8 @@ def execute_cache_cleanup(plan: dict, process_check=None, confirm: bool = False,
                     raise RuntimeError(f"删除前文件状态变化：{src}")
                 if _sha256(src) != row["sha256"]:
                     raise RuntimeError(f"删除前哈希变化：{src}")
+                if session and (src.parent != root or not su_temp.eligible(src) or su_temp._has_reparse_ancestor(src)):
+                    raise RuntimeError("临时文件已改变，停止清理")
                 src.unlink()
                 deleted.append(row)
         except Exception:

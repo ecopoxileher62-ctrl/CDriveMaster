@@ -289,7 +289,12 @@ class CacheCleanupCenter:
         try:
             from .migration.profiles import design_inventory
             report = discover_migration_profiles()
-            self.events.put(("scan", design_inventory(report) if self.design else report))
+            if self.design:
+                from .migration.su_temp import candidates
+                report = design_inventory(report)
+                report["candidates"][:0] = list(candidates())
+                report["candidate_count"] = len(report["candidates"])
+            self.events.put(("scan", report))
         except Exception as e:self.events.put(("error",repr(e)))
     def _selected(self,*_args):
         self.plan=None; self.execute_button.configure(state="disabled")
@@ -462,7 +467,7 @@ class CacheCleanupCenter:
                     overview = build_execution_center_overview(payload)
                     for x in self.tree.get_children():self.tree.delete(x)
                     for i,r in enumerate(self.candidates):
-                        self.tree.insert("","end",iid=str(i),values=(r["application"],r["category"],"待预检",r["risk"],r["path"]))
+                        self.tree.insert("","end",iid=str(i),values=(r["application"],"超过 24 小时" if "session_bytes" in r else r["category"],format_bytes(r["session_bytes"]) if "session_bytes" in r else "待预检",r["risk"],r["path"]))
                     self.plan_button.configure(state="disabled")
                     self.status.set(f"找到 {len(self.candidates)} 个缓存目录。选中项目后点「检查空间和占用」，可按 Ctrl 多选。" if self.candidates else "未找到可处理的缓存目录。可返回首页全面分析其他占用。")
                     overview_lines = [
