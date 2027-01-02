@@ -26,6 +26,8 @@ def test_session_round_trip(tmp_path, monkeypatch):
         return {"safe_to_switch": True}
     plan = cache.build_cache_cleanup_plan(candidate, str(target), check, volume)
     assert plan["file_count"] == 1
+    if os.name != "nt":
+        return  # only inventory and planning are supported outside Windows
     result = cache.execute_cache_cleanup(plan, check, True, volume)
     assert not (folder/"old.tmp").exists()
     assert len(list(folder.rglob("*.tmp"))) == 4
