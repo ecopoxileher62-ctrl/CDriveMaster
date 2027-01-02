@@ -27,46 +27,27 @@ class CacheCleanupCenter:
         self.backup_parent=tk.StringVar(); self.plan_request=None; self.status=tk.StringVar(value="扫描只读取目录信息，不修改文件。")
         outer=ttk.Frame(self.window,padding=16); outer.pack(fill="both",expand=True)
         ttk.Label(outer,text="安全瘦身中心",font=("Microsoft YaHei UI",18,"bold")).pack(anchor="w")
-        ttk.Label(outer,text="统一管理缓存清理与 Windows 系统治理。所有项目先分析、再预检、再单独确认；个人资料、项目文件和未知目录不进入清理范围。",wraplength=1020).pack(anchor="w",pady=(4,10))
-        overview = ttk.LabelFrame(outer, text="本机瘦身总览", padding=10)
-        overview.pack(fill="x", pady=(0, 8))
-        self.overview_vars = {
-            "cache": tk.StringVar(value="待扫描"),
-            "categories": tk.StringVar(value="—"),
-            "protected": tk.StringVar(value="系统保护"),
-            "auto": tk.StringVar(value="0"),
-        }
-        for key, title in [
-            ("cache", "发现缓存项目"), ("categories", "缓存类别"),
-            ("protected", "系统保护范围"), ("auto", "自动删除授权"),
-        ]:
-            cell = ttk.Frame(overview)
-            cell.pack(side="left", fill="x", expand=True, padx=8)
-            ttk.Label(cell, text=title).pack(anchor="w")
-            ttk.Label(cell, textvariable=self.overview_vars[key],
-                      font=("Microsoft YaHei UI", 13, "bold")).pack(anchor="w")
-        self.overview_notice = tk.StringVar(
-            value="扫描只发现已知缓存目录，不会清理；所有候选仍需逐项预检。"
-        )
-        ttk.Label(overview, textvariable=self.overview_notice, wraplength=1000).pack(anchor="w", pady=(8, 0))
+        ttk.Label(outer,text="选缓存 → 检查空间 → 确认清理    |    请先退出相关应用。清理前会在其他盘备份并校验。").pack(anchor="w",pady=(4,10))
         bar=ttk.Frame(outer); bar.pack(fill="x",pady=(0,8))
-        self.scan_button=ttk.Button(bar,text="扫描可处理缓存",command=self.scan); self.scan_button.pack(side="left")
-        ttk.Label(bar,text="备份目标磁盘目录：").pack(side="left",padx=(18,4))
+        self.scan_button=ttk.Button(bar,text="扫描缓存",command=self.scan); self.scan_button.pack(side="left")
+        ttk.Label(bar,text="备份到其他盘：").pack(side="left",padx=(18,4))
         ttk.Entry(bar,textvariable=self.backup_parent,width=52).pack(side="left",fill="x",expand=True)
         ttk.Button(bar,text="选择目录",command=self.choose_backup).pack(side="left",padx=6)
-        self.tree=ttk.Treeview(outer,columns=("app","category","size","risk","path"),show="headings",height=13)
+        self.tree=ttk.Treeview(outer,columns=("app","category","size","risk","path"),show="headings",height=9)
         for col,title,width,anchor in [("app","缓存项目",180,"w"),("category","类别",190,"center"),("size","预检状态",100,"center"),("risk","风险",80,"center"),("path","源目录",470,"w")]:
             self.tree.heading(col,text=title); self.tree.column(col,width=width,anchor=anchor)
         self.tree.pack(fill="both",expand=True); self.tree.bind("<<TreeviewSelect>>",self._selected)
         actions=ttk.Frame(outer); actions.pack(fill="x",pady=10)
-        self.plan_button=ttk.Button(actions,text="生成清理预检",command=self.make_plan,state="disabled"); self.plan_button.pack(side="left")
-        self.execute_button=ttk.Button(actions,text="备份校验后清理",command=self.execute,state="disabled"); self.execute_button.pack(side="left",padx=8)
+        self.plan_button=ttk.Button(actions,text="检查空间和占用",command=self.make_plan,state="disabled"); self.plan_button.pack(side="left")
+        self.execute_button=ttk.Button(actions,text="确认清理…",command=self.execute,state="disabled"); self.execute_button.pack(side="left",padx=8)
         ttk.Button(actions,text="恢复已有缓存备份",command=self.restore_backup).pack(side="left",padx=8)
-        ttk.Button(actions,text="分析 Windows 组件存储",command=self.analyze_component_store).pack(side="left",padx=8)
-        ttk.Button(actions,text="执行官方组件清理",command=self.cleanup_component_store).pack(side="left",padx=8)
-        ttk.Button(actions,text="清理传递优化缓存",command=self.cleanup_delivery_optimization).pack(side="left",padx=8)
+        maintenance = tk.Menu(actions, tearoff=False)
+        maintenance.add_command(label="分析 Windows 组件存储", command=self.analyze_component_store)
+        maintenance.add_command(label="执行官方组件清理", command=self.cleanup_component_store)
+        maintenance.add_command(label="清理传递优化缓存", command=self.cleanup_delivery_optimization)
+        ttk.Menubutton(actions, text="系统维护", menu=maintenance).pack(side="right")
         ttk.Button(actions,text="清理历史记录",command=self.open_history).pack(side="left",padx=8)
-        self.detail=tk.Text(outer,height=11,wrap="word"); self.detail.pack(fill="both",expand=True)
+        self.detail=tk.Text(outer,height=8,wrap="word"); self.detail.pack(fill="both",expand=True)
         self._set_detail("操作步骤：\n1. 扫描并选择一个或多个缓存目录（Ctrl/Shift 多选）。\n2. 选择另一块磁盘上的备份目录。\n3. 生成只读预检，检查占用、容量、文件清单和异常项。\n4. 通过后需两次确认，先备份并逐文件 SHA-256 校验，再清理源缓存。\n\n任何检查为占用、未知、异常或空间不足，都会拒绝执行。")
         ttk.Label(outer,textvariable=self.status,wraplength=1020).pack(anchor="w",pady=(8,0))
         self.backup_parent.trace_add("write", self._selected)
@@ -295,6 +276,7 @@ class CacheCleanupCenter:
         if self.busy:return
         self.plan=None; self.execute_button.configure(state="disabled")
         self.busy=True; self.scan_button.configure(state="disabled"); self.status.set("正在识别缓存目录……")
+        self.plan_button.configure(state="disabled")
         threading.Thread(target=self._scan_worker,daemon=True).start()
     def _scan_worker(self):
         try:self.events.put(("scan",discover_migration_profiles()))
@@ -302,6 +284,9 @@ class CacheCleanupCenter:
     def _selected(self,*_args):
         self.plan=None; self.execute_button.configure(state="disabled")
         sel=self.tree.selection()
+        if not self.busy:
+            self.plan_button.configure(state="normal" if sel else "disabled")
+            self.status.set(f"已选 {len(sel)} 项。点击「检查空间和占用」继续。" if sel else "请选择需要清理的缓存。")
         if len(sel)>1:
             self._set_detail(f"已选择 {len(sel)} 个缓存项目；生成预检后查看整批容量和各项清单。")
         elif sel:
@@ -311,7 +296,12 @@ class CacheCleanupCenter:
         if self.busy:return
         sel=self.tree.selection(); target=self.backup_parent.get().strip()
         if not sel: messagebox.showwarning("未选择缓存","请先选择一个或多个缓存项目。",parent=self.window); return
-        if not target or not Path(target).is_dir(): messagebox.showwarning("备份目录无效","请选择已存在的目标目录。",parent=self.window); return
+        if not target:
+            self.choose_backup()
+            target = self.backup_parent.get().strip()
+            if not target:
+                return
+        if not Path(target).is_dir(): messagebox.showwarning("备份目录无效","请选择已存在的目标目录。",parent=self.window); return
         if os.name!="nt": messagebox.showerror("平台不支持","实际缓存清理仅允许在 Windows 10/11 执行。",parent=self.window); return
         rows=[self.candidates[int(i)] for i in sel]; self.plan=None
         self.plan_request=(tuple(sel),target)
@@ -457,16 +447,11 @@ class CacheCleanupCenter:
                 if kind=="scan":
                     self.candidates=payload.get("candidates",[])
                     overview = build_execution_center_overview(payload)
-                    self.overview_vars["cache"].set(str(overview["cache_candidate_count"]))
-                    self.overview_vars["categories"].set(str(overview["cache_category_count"]))
-                    self.overview_vars["protected"].set(str(overview["protected_scope_count"]) + " 类")
-                    self.overview_vars["auto"].set(str(overview["automatic_deletion_count"]))
-                    self.overview_notice.set(overview["notice"])
                     for x in self.tree.get_children():self.tree.delete(x)
                     for i,r in enumerate(self.candidates):
                         self.tree.insert("","end",iid=str(i),values=(r["application"],r["category"],"待预检",r["risk"],r["path"]))
-                    self.plan_button.configure(state="normal" if self.candidates else "disabled")
-                    self.status.set(f"识别到 {len(self.candidates)} 个窄范围缓存目录；候选不等于清理许可。")
+                    self.plan_button.configure(state="disabled")
+                    self.status.set(f"找到 {len(self.candidates)} 个缓存目录。选中项目后点「检查空间和占用」，可按 Ctrl 多选。" if self.candidates else "未找到可处理的缓存目录。可返回首页全面分析其他占用。")
                     overview_lines = [
                         "统一瘦身中心扫描摘要",
                         f"已发现缓存目录：{overview['cache_candidate_count']} 个",
@@ -515,7 +500,7 @@ class CacheCleanupCenter:
                         lines.extend(f"- {item['relative_path']}：{format_bytes(item['size_bytes'])}" for item in preview['largest_files'])
                     lines.extend(["", *[str(error) for error in payload['errors']], "【完整预检数据】",json.dumps(payload,ensure_ascii=False,indent=2)])
                     self._set_detail("\n".join(lines))
-                    self.status.set(lines[0])
+                    self.status.set(f"检查通过，待备份 {format_bytes(payload['total_bytes'])}。核对明细后点「确认清理…」。" if ok else "检查未通过，未清理。请查看上方明细。")
                 elif kind=="execute":
                     self.plan=None; self.execute_button.configure(state="disabled")
                     succeeded=payload.get("succeeded_count",0)

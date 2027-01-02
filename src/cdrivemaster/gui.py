@@ -265,41 +265,26 @@ class CDriveMasterApp:
         header = ttk.Frame(outer)
         header.pack(fill="x")
         ttk.Label(header, text="C Drive Master", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(
-            header, text="本机 C 盘空间分析与安全治理 · 所有扫描数据仅在本机处理",
-            style="Sub.TLabel"
-        ).pack(anchor="w", pady=(4, 5))
-        ttk.Label(
-            header,
-            text="使用顺序：先体检了解空间去向，再按建议瘦身；系统设置单独管理，重要数据可在恢复与迁移中处理。",
-            style="Sub.TLabel", wraplength=1050
-        ).pack(anchor="w", pady=(0, 10))
-
+        ttk.Label(header, text="清理日常缓存，直接点「扫描缓存」。想知道空间花在哪儿，点「一键全面分析」。",
+                  style="Sub.TLabel").pack(anchor="w", pady=(3, 9))
         actions = ttk.Frame(outer)
-        actions.pack(fill="x", pady=(0, 10))
-        self.scan_button = ttk.Button(
-            actions, text="一键全面分析", style="Action.TButton", command=self.start_scan
-        )
+        actions.pack(fill="x", pady=(0, 8))
+        ttk.Button(actions, text="扫描缓存", style="Action.TButton",
+                   command=self.open_cleaner_center).pack(side="left", padx=(0, 8))
+        self.scan_button = ttk.Button(actions, text="一键全面分析", style="Action.TButton",
+                                      command=self.start_scan)
         self.scan_button.pack(side="left")
-        ttk.Button(
-            actions, text="安全瘦身中心", style="Action.TButton", command=self.open_cleaner_center
-        ).pack(side="left", padx=8)
-        ttk.Button(
-            actions, text="打开分析报告", style="Action.TButton", command=self.open_report
-        ).pack(side="left", padx=8)
-        ttk.Button(
-            actions, text="导出分析报告", style="Action.TButton", command=self.save_report_copy
-        ).pack(side="left")
-        ttk.Button(
-            actions, text="记录空间基线", style="Action.TButton", command=self.capture_baseline
-        ).pack(side="left", padx=8)
-        ttk.Button(
-            actions, text="对比空间变化", style="Action.TButton", command=self.compare_baseline
-        ).pack(side="left")
+        more = tk.Menu(actions, tearoff=False)
+        for label, command in (("打开分析报告", self.open_report), ("导出分析报告", self.save_report_copy),
+                               ("记录空间基线", self.capture_baseline), ("对比空间变化", self.compare_baseline)):
+            more.add_command(label=label, command=command)
+        ttk.Menubutton(actions, text="报告与对比", menu=more).pack(side="right")
+        shortcuts = ttk.Frame(outer)
+        shortcuts.pack(fill="x", pady=(0, 7))
 
         self.history_path = Path.home() / ".cdrivemaster" / "space-history.json"
         self.status = tk.StringVar(
-            value="就绪。点击“一键全面分析”扫描 C 盘并生成瘦身建议；本版本只读，不会修改系统。"
+            value="扫描只读取本机数据。清理、迁移和系统设置变更需另行确认。"
         )
         ttk.Label(outer, textvariable=self.status, wraplength=1050).pack(anchor="w", pady=(0, 4))
         self.scan_progress_text = tk.StringVar(value="扫描尚未开始")
@@ -309,7 +294,18 @@ class CDriveMasterApp:
         self.scan_progress = ttk.Progressbar(outer, mode="indeterminate", length=420)
         self.scan_progress.pack(fill="x", pady=(0, 9))
 
-        metrics = ttk.Frame(outer)
+        details = ttk.Frame(outer)
+        def toggle_details():
+            if details.winfo_manager():
+                details.pack_forget()
+                toggle.configure(text="展开统计与计划")
+            else:
+                details.pack(fill="x", before=self.notebook)
+                toggle.configure(text="收起统计与计划")
+        toggle = ttk.Button(actions, text="展开统计与计划", command=toggle_details)
+        toggle.pack(side="right", padx=6)
+
+        metrics = ttk.Frame(details)
         metrics.pack(fill="x")
         self.metric_vars = {}
         for key, title in [
@@ -322,7 +318,7 @@ class CDriveMasterApp:
             self.metric_vars[key] = var
             ttk.Label(card, textvariable=var, style="Metric.TLabel").pack(anchor="w")
 
-        summary_frame = ttk.LabelFrame(outer, text="瘦身收益总览（只读评估，不代表保证释放）", style="Card.TLabelframe")
+        summary_frame = ttk.LabelFrame(details, text="瘦身收益总览（只读评估，不代表保证释放）", style="Card.TLabelframe")
         summary_frame.pack(fill="x", pady=(0, 10))
         self.dashboard_vars = {}
         for key, label in [
@@ -358,7 +354,7 @@ class CDriveMasterApp:
             value="下一步建议：先运行全面分析；系统会按风险和证据整理人工复核队列。"
         )
         ttk.Label(
-            outer, textvariable=self.next_action_var, wraplength=1040,
+            details, textvariable=self.next_action_var, wraplength=1040,
             style="Sub.TLabel"
         ).pack(anchor="w", pady=(0, 8))
 
@@ -515,6 +511,20 @@ class CDriveMasterApp:
         recovery_notebook.add(quarantine_tab, text="隔离与恢复")
         system_history_tab = ttk.Frame(recovery_notebook, padding=10)
         recovery_notebook.add(system_history_tab, text="系统操作记录")
+        def jump(area, group, page):
+            notebook.select(area)
+            group.select(page)
+            self.scroll_canvas.yview_moveto(0)
+        for title, area, group, page in (
+            ("微信 QQ", health_area, health_notebook, tencent_tab),
+            ("大文件", slimming_area, slimming_notebook, large_file_tab),
+            ("重复文件", slimming_area, slimming_notebook, duplicate_tab),
+            ("数据迁移", recovery_area, recovery_notebook, migration_tab),
+            ("系统瘦身", system_area, system_notebook, system_governance_tab),
+            ("隔离恢复", recovery_area, recovery_notebook, quarantine_tab),
+        ):
+            ttk.Button(shortcuts, text=title, command=lambda a=area, g=group, p=page: jump(a, g, p)
+                       ).pack(side="left", padx=(0, 5))
         ttk.Label(
             system_history_tab,
             text="查看休眠、虚拟内存、系统还原等系统级操作的前后记录。此页面只读，不会自动回滚或修改 Windows 设置。",
@@ -2947,8 +2957,14 @@ class CDriveMasterApp:
         self.system_history_detail.insert("end", "\n".join(content))
 
     def open_cleaner_center(self):
-        from .cleaner_center import open_cache_cleanup_center
-        open_cache_cleanup_center(self.root)
+        from .cleaner_center import CacheCleanupCenter
+        center = getattr(self, "_cache_center", None)
+        if center is not None and center.window.winfo_exists():
+            center.window.deiconify()
+            center.window.lift()
+            return
+        self._cache_center = CacheCleanupCenter(self.root)
+        self._cache_center.scan()
 
     def _set_quarantine_details(self, text: str):
         widget = getattr(self, "quarantine_details", None)
