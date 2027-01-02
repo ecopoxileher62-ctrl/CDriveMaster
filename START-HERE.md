@@ -1,5 +1,9 @@
 # C Drive Master — START HERE
 
+## 2027-01-02 Codex · 0.10.7 预览
+
+处理异常文件时间及专项 OSError，保留统计并显示警告。首页设计软件入口，SketchUp 网页缓存、Camera Raw 和 Adobe 媒体缓存，PS 暂存只读。新增异常时间、模拟 errno 22 和 Windows 小目录扫描渲染测试。用户机器根因和真实清理仍待验证。
+
 ## 2027-01-02 Codex · 0.10.6 Windows x64 便携预览版
 
 Windows portable 工作流独立打包，中文空格目录解压后测试双入口启动退出，附文件 SHA256。下载 Actions 产物完整解压，运行 CDriveMaster.exe。免安装，历史及配置仍保存在本机用户目录。未签名。

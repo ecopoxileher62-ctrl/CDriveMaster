@@ -30,6 +30,9 @@ class CacheCleanupCenter:
         ttk.Label(outer,text="选缓存 → 检查空间 → 确认清理    |    请先退出相关应用。清理前会在其他盘备份并校验。").pack(anchor="w",pady=(4,10))
         bar=ttk.Frame(outer); bar.pack(fill="x",pady=(0,8))
         self.scan_button=ttk.Button(bar,text="扫描缓存",command=self.scan); self.scan_button.pack(side="left")
+        ttk.Button(bar,text="设计软件",command=lambda: self.scan(True)).pack(side="left", padx=4)
+        self.scope = tk.StringVar()
+        ttk.Label(outer,textvariable=self.scope,wraplength=840).pack(fill="x")
         ttk.Label(bar,text="备份到其他盘：").pack(side="left",padx=(18,4))
         ttk.Entry(bar,textvariable=self.backup_parent,width=52).pack(side="left",fill="x",expand=True)
         ttk.Button(bar,text="选择目录",command=self.choose_backup).pack(side="left",padx=6)
@@ -272,14 +275,21 @@ class CacheCleanupCenter:
     def choose_backup(self):
         p=filedialog.askdirectory(parent=self.window,title="选择另一块磁盘上的备份目标目录")
         if p: self.backup_parent.set(p); self.plan=None; self.execute_button.configure(state="disabled")
-    def scan(self):
+    def scan(self, design=False):
         if self.busy:return
+        self.design = design
+        self.tree.delete(*self.tree.get_children())
+        self.candidates = []
+        self._set_detail("正在检查设计软件缓存…" if design else "正在检查缓存…")
         self.plan=None; self.execute_button.configure(state="disabled")
         self.busy=True; self.scan_button.configure(state="disabled"); self.status.set("正在识别缓存目录……")
         self.plan_button.configure(state="disabled")
         threading.Thread(target=self._scan_worker,daemon=True).start()
     def _scan_worker(self):
-        try:self.events.put(("scan",discover_migration_profiles()))
+        try:
+            from .migration.profiles import design_inventory
+            report = discover_migration_profiles()
+            self.events.put(("scan", design_inventory(report) if self.design else report))
         except Exception as e:self.events.put(("error",repr(e)))
     def _selected(self,*_args):
         self.plan=None; self.execute_button.configure(state="disabled")
@@ -445,6 +455,9 @@ class CacheCleanupCenter:
             while True:
                 kind,payload=self.events.get_nowait(); self.busy=False; self.scan_button.configure(state="normal")
                 if kind=="scan":
+                    self.scope.set(("设计软件 · SketchUp / PS / Lightroom / Adobe 媒体缓存    |    "
+                                    f"PS 暂存文件（C 盘根目录与临时目录，只读）{payload['scratch_count']} 个，{format_bytes(payload['scratch_bytes'])}"
+                                    + ("，部分位置无法读取" if payload["incomplete"] else "")) if self.design else "")
                     self.candidates=payload.get("candidates",[])
                     overview = build_execution_center_overview(payload)
                     for x in self.tree.get_children():self.tree.delete(x)

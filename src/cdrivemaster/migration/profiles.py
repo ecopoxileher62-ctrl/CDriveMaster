@@ -66,6 +66,27 @@ def discover_migration_profiles(home: str | Path | None = None, env: dict | None
     roaming = Path(env.get("APPDATA", home_path / "AppData/Roaming"))
     candidates: list[dict] = []
 
+    import re
+    design = []
+    for base in (roaming / "SketchUp", local / "SketchUp"):
+        if not base.is_absolute() or _has_reparse_ancestor(base):
+            continue
+        try:
+            for version in base.iterdir():
+                if not re.fullmatch(r"SketchUp ?20[0-9]{2}", version.name, re.I) or _has_reparse_ancestor(version):
+                    continue
+                for web in version.iterdir():
+                    if not re.fullmatch(r"WebCache(?:[-_][0-9.]+)?", web.name, re.I):
+                        continue
+                    for profile in (web, web / "Default"):
+                        for leaf in ("Cache", "Code Cache", "GPUCache"):
+                            design.append((f"{version.name} · {leaf}", profile / leaf))
+        except OSError:
+            continue
+    candidates += _existing_dirs(design, "browser_rebuildable_cache", "MEDIUM",
+                                 "仅网页缓存。关闭 SketchUp 后检查，不含模型和登录数据。")
+    candidates += _existing_dirs([("Photoshop / Lightroom · Camera Raw", local / "Adobe/CameraRaw/Cache")],
+                                 "regenerable_media_cache", "MEDIUM", "共享预览缓存，退出 Adobe 软件后处理。")
     # Adobe: only known media/cache directories, never whole Adobe or user profile.
     adobe_paths = [
         ("Adobe Media Cache Files", local / "Adobe/Common/Media Cache Files"),
@@ -131,6 +152,7 @@ def discover_migration_profiles(home: str | Path | None = None, env: dict | None
         "只接受工具配置明确给出的缓存/Store 路径；迁移前需关闭包管理器与构建任务。"
     )
 
+    candidates = list({os.path.normcase(c["path"]): c for c in candidates}.values())
     candidates.sort(key=lambda x: (x["risk"], x["application"].casefold(), x["path"].casefold()))
     return {
         "schema": "cdrivemaster.migration-profiles.v2",
@@ -151,3 +173,24 @@ def discover_migration_profiles(home: str | Path | None = None, env: dict | None
             "候选路径及其现存祖先若为符号链接或 Windows 重解析点，将被排除。"
         ),
     }
+
+def design_inventory(report, roots=None):
+    rows = [r for r in report["candidates"] if r["application"].lower().startswith(
+        ("sketchup", "photoshop", "adobe media cache"))]
+    if roots is None:
+        roots = [Path("C:/"), Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local")) / "Temp"]
+        if os.environ.get("TEMP"):
+            roots.append(Path(os.environ["TEMP"]))
+    scratch, incomplete = {}, False
+    for root in set(roots):
+        if not root.is_absolute() or _has_reparse_ancestor(root):
+            incomplete = True
+            continue
+        try:
+            for path in root.iterdir():
+                if path.name.casefold().startswith("photoshop temp") and not _has_reparse_ancestor(path) and path.is_file():
+                    scratch[path] = path.stat().st_size
+        except OSError:
+            incomplete = True
+    return dict(report, candidates=rows, candidate_count=len(rows),
+                scratch_bytes=sum(scratch.values()), scratch_count=len(scratch), incomplete=incomplete)

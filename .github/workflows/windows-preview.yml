@@ -16,16 +16,16 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -e . pytest pyinstaller==6.16.0
-      - run: python -m pytest -q tests/test_home_flow.py
+      - run: python -m pytest -q tests/test_home_flow.py tests/test_design_scan.py
       - run: python -m PyInstaller --noconfirm packaging/windows/CDriveMaster.spec
       - run: python -m PyInstaller --noconfirm packaging/windows/CDriveMaster-CleanupCenter.spec
       - name: Compile and install preview
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup 6 unavailable" }
-          & $iscc /DAppVersion=0.10.6 packaging/windows/CDriveMaster.iss
+          & $iscc /DAppVersion=0.10.7 packaging/windows/CDriveMaster.iss
           if ($LASTEXITCODE) { throw "ISCC failed" }
-          $setup = 'dist/CDriveMaster-0.10.6-Windows-x64-Setup.exe'
+          $setup = 'dist/CDriveMaster-0.10.7-Windows-x64-Setup.exe'
           $dir = "$env:RUNNER_TEMP\Preview Test"
           $result = Start-Process $setup -ArgumentList "/VERYSILENT /CURRENTUSER /NORESTART /DIR=`"$dir`"" -PassThru -Wait -WindowStyle Hidden
           if ($result.ExitCode) { throw "Setup failed" }
@@ -48,7 +48,7 @@ jobs:
           (Get-FileHash $setup).Hash | Tee-Object -FilePath dist/SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: CDriveMaster-0.10.6-Windows-x64-Preview
+          name: CDriveMaster-0.10.7-Windows-x64-Preview
           path: |
-            dist/CDriveMaster-0.10.6-Windows-x64-Setup.exe
+            dist/CDriveMaster-0.10.7-Windows-x64-Setup.exe
             dist/SHA256.txt

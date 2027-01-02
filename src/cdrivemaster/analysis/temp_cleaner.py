@@ -74,6 +74,12 @@ def discover_temp_roots(env: dict | None = None, home: str | Path | None = None)
     return found
 
 
+def protected_design_file(path):
+    return (path.suffix.casefold() in {".skp", ".skb", ".psd", ".psb", ".ai", ".indd", ".dwg", ".dwl", ".sv$"}
+            or any(part.casefold().startswith(("photoshop temp", "sketchup", "autorecover", "autosave"))
+                   for part in path.parts))
+
+
 def _measure_old_files(root: Path, cutoff: float, max_entries: int = MAX_SCAN_ENTRIES) -> dict:
     files = directories = total = errors = skipped_recent = scanned = 0
     stack = [root]
@@ -96,6 +102,8 @@ def _measure_old_files(root: Path, cutoff: float, max_entries: int = MAX_SCAN_EN
                         "skipped_recent": skipped_recent, "truncated": True,
                         "candidates": candidates}
             path = Path(strip_extended(entry.path))
+            if protected_design_file(path.relative_to(root)):
+                continue
             try:
                 if entry.is_symlink() or _is_reparse(path):
                     errors += 1
@@ -188,7 +196,7 @@ def clean_stale_temp_files(preview: dict, confirmation: str = "", *,
         item = Path(candidate["path"])
         try:
             if (not item.is_absolute() or ".." in item.parts
-                    or not item.is_relative_to(path) or _has_reparse_ancestor(item)):
+                    or not item.is_relative_to(path) or protected_design_file(item.relative_to(path)) or _has_reparse_ancestor(item)):
                 failed_count += 1
                 failures.append({"path": str(item), "reason": "路径越界或重解析点"})
                 continue

@@ -131,12 +131,17 @@ class DriveScanner:
 
         # Keep only the largest 100 files using O(log N) heap updates.
         # The previous per-file full sort became expensive on large volumes.
+        if len(self._largest_heap) >= 100 and size <= self._largest_heap[0][0]:
+            return
+        from datetime import datetime, timezone
+        try:
+            modified = datetime.fromtimestamp(st.st_mtime, timezone.utc).isoformat()
+        except (OSError, OverflowError, ValueError):
+            modified = None
         item = {
             "path": str(path),
             "size_bytes": size,
-            "modified_at": __import__("datetime").datetime.fromtimestamp(
-                st.st_mtime, __import__("datetime").timezone.utc
-            ).isoformat(),
+            "modified_at": modified,
         }
         self._largest_sequence += 1
         heap_item = (size, self._largest_sequence, item)
@@ -189,16 +194,19 @@ class DriveScanner:
                     self.errors.append(ScanError(str(path), repr(exc)))
                     continue
 
-                if entry.is_dir(follow_symlinks=False):
-                    if entry.name in self.skip_names:
-                        continue
-                    if _is_reparse_point(path, st):
-                        self.skipped_reparse += 1
-                        continue
-                    self.directory_count += 1
-                    stack.append(path)
-                elif entry.is_file(follow_symlinks=False):
-                    self._add_file(path, st)
+                try:
+                    if entry.is_dir(follow_symlinks=False):
+                        if entry.name in self.skip_names:
+                            continue
+                        if _is_reparse_point(path, st):
+                            self.skipped_reparse += 1
+                            continue
+                        self.directory_count += 1
+                        stack.append(path)
+                    elif entry.is_file(follow_symlinks=False):
+                        self._add_file(path, st)
+                except (OSError, OverflowError, ValueError) as exc:
+                    self.errors.append(ScanError(str(path), repr(exc)))
 
         elapsed = time.time() - self.started
         self.largest_files = [

@@ -53,6 +53,10 @@ def _inventory(root: Path, max_files: int, max_bytes: int) -> tuple[list[dict], 
             with os.scandir(folder) as entries:
                 for entry in entries:
                     path = Path(entry.path)
+                    from ..analysis.temp_cleaner import protected_design_file
+                    if protected_design_file(path.relative_to(root)):
+                        rejected.append({"path": str(path), "reason": "设计文件或恢复数据"})
+                        continue
                     try:
                         st = entry_stat(entry, follow_symlinks=False)
                         attrs = int(getattr(st, "st_file_attributes", 0))

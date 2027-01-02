@@ -88,14 +88,22 @@ def build_readonly_analysis(root: str = "C:/", scanner_factory=DriveScanner, pro
     """Run the current read-only scan and candidate analysis pipeline."""
     scanner = scanner_factory(root)
     scan = scanner.scan(progress_callback=progress_callback) if scanner_factory is DriveScanner else scanner.scan()
-    directory_inventory = analyze_directories()
-    tencent_data_inventory = build_tencent_data_inventory()
-    cleanup = preview_cleanup_candidates()
-    hibernation = build_hibernation_plan(root)
-    winsxs = build_component_cleanup_plan(root)
-    component_store_analysis = analyze_component_store()
-    system_storage = build_system_storage_report()
-    crash_dumps = build_crash_dump_report()
+    warnings = []
+    def optional(fn, *args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except (OSError, OverflowError, ValueError, RuntimeError) as exc:
+            warnings.append(f"{getattr(fn, '__name__', '专项')} ({type(exc).__name__}, {getattr(exc, 'errno', None)})")
+            return {"status": "UNKNOWN", "execution_performed": False, "errors": 1}
+
+    directory_inventory = optional(analyze_directories)
+    tencent_data_inventory = optional(build_tencent_data_inventory, )
+    cleanup = optional(preview_cleanup_candidates, )
+    hibernation = optional(build_hibernation_plan, root)
+    winsxs = optional(build_component_cleanup_plan, root)
+    component_store_analysis = optional(analyze_component_store, )
+    system_storage = optional(build_system_storage_report, )
+    crash_dumps = optional(build_crash_dump_report, )
     local_appdata = Path.home() / "AppData/Local"
     stale_temp_previews = []
     for temp_root in discover_temp_roots():
@@ -109,7 +117,7 @@ def build_readonly_analysis(root: str = "C:/", scanner_factory=DriveScanner, pro
                 "error": repr(exc),
                 "execution_performed": False,
             })
-    wer_quarantine = preview_old_wer_reports(
+    wer_quarantine = optional(preview_old_wer_reports, 
         Path("C:/Windows"),
         local_appdata / "CDriveMaster/Quarantine/WindowsErrorReports",
     ) if Path("C:/Windows").exists() else {
@@ -119,26 +127,27 @@ def build_readonly_analysis(root: str = "C:/", scanner_factory=DriveScanner, pro
         "read_only": True, "execution_performed": False,
         "notice": "当前未发现 C:/Windows，跳过 WER 隔离预览。",
     }
-    update_cache = build_update_cache_report()
-    application_cache = build_application_cache_report(cleanup)
-    developer_cache = build_developer_cache_report(discover_defaults=True)
-    opportunities = build_opportunity_report(
+    update_cache = optional(build_update_cache_report, )
+    application_cache = optional(build_application_cache_report, cleanup)
+    developer_cache = optional(build_developer_cache_report, discover_defaults=True)
+    opportunities = optional(build_opportunity_report, 
         cleanup_preview=cleanup,
         hibernation_plan=hibernation,
         winsxs_plan=winsxs,
         scan_report=scan,
         limit=20,
     )
-    action_queue = build_action_queue(opportunities, limit=20)
-    large_file_review = build_large_file_review(scan, limit=100)
-    package_inventory = build_package_inventory()
-    cache_opportunities = build_cache_opportunity_report(application_cache, developer_cache)
-    unified_review = build_unified_review_report(cleanup, large_file_review, action_queue, limit=50)
+    action_queue = optional(build_action_queue, opportunities, limit=20)
+    large_file_review = optional(build_large_file_review, scan, limit=100)
+    package_inventory = optional(build_package_inventory, )
+    cache_opportunities = optional(build_cache_opportunity_report, application_cache, developer_cache)
+    unified_review = optional(build_unified_review_report, cleanup, large_file_review, action_queue, limit=50)
     return {
         "product": "C Drive Master",
         "stage": "G4.45-reversible-temp-quarantine",
         "read_only": True,
         "scan": scan,
+        "analysis_warnings": warnings,
         "directory_inventory": directory_inventory,
         "tencent_data_inventory": tencent_data_inventory,
         "cleanup_preview": cleanup,
@@ -157,7 +166,7 @@ def build_readonly_analysis(root: str = "C:/", scanner_factory=DriveScanner, pro
         "large_file_review": large_file_review,
         "cache_opportunities": cache_opportunities,
         "unified_review": unified_review,
-        "cleanup_history": read_cleanup_history_dashboard(),
+        "cleanup_history": optional(read_cleanup_history_dashboard, ),
         "execution_performed": False,
         "notice": "本轮只分析和排序，不执行删除、压缩、迁移或系统设置修改。",
     }
@@ -271,6 +280,7 @@ class CDriveMasterApp:
         actions.pack(fill="x", pady=(0, 8))
         ttk.Button(actions, text="扫描缓存", style="Action.TButton",
                    command=self.open_cleaner_center).pack(side="left", padx=(0, 8))
+        ttk.Button(actions, text="设计软件", command=lambda: self.open_cleaner_center(True)).pack(side="left", padx=(0, 8))
         self.scan_button = ttk.Button(actions, text="一键全面分析", style="Action.TButton",
                                       command=self.start_scan)
         self.scan_button.pack(side="left")
@@ -1205,7 +1215,9 @@ class CDriveMasterApp:
             )
             self.events.put(("success", report))
         except Exception as exc:
-            self.events.put(("error", repr(exc)))
+            import traceback
+            frame = traceback.extract_tb(exc.__traceback__)[-1]
+            self.events.put(("error", f"全面分析 · {Path(frame.filename).name} 第{frame.lineno}行 · {frame.name} · {exc!r}"))
 
     def _poll_events(self):
         try:
@@ -1245,6 +1257,8 @@ class CDriveMasterApp:
                 if kind == "success":
                     self.scan_progress_text.set("扫描完成")
                     self._load_analysis(payload)
+                    if payload.get("analysis_warnings"):
+                        self.scan_progress_text.set("磁盘统计已保留，以下专项未完成：" + "、".join(payload["analysis_warnings"]))
                 elif kind == "error":
                     self.scan_progress.stop()
                     self.scan_progress.configure(mode="indeterminate", value=0)
@@ -2246,6 +2260,7 @@ class CDriveMasterApp:
             self.events.put(("error", repr(exc)))
 
     def start_temp_cleanup(self):
+        tk, ttk = self.tk, self.ttk
         if self.scanning:
             return
         roots = discover_temp_roots()
@@ -2956,15 +2971,17 @@ class CDriveMasterApp:
         self.system_history_detail.delete("1.0", "end")
         self.system_history_detail.insert("end", "\n".join(content))
 
-    def open_cleaner_center(self):
+    def open_cleaner_center(self, design=False):
         from .cleaner_center import CacheCleanupCenter
         center = getattr(self, "_cache_center", None)
         if center is not None and center.window.winfo_exists():
             center.window.deiconify()
             center.window.lift()
+            if not center.busy and design != getattr(center, "design", False):
+                center.scan(design=design)
             return
         self._cache_center = CacheCleanupCenter(self.root)
-        self._cache_center.scan()
+        self._cache_center.scan(design=True) if design else self._cache_center.scan()
 
     def _set_quarantine_details(self, text: str):
         widget = getattr(self, "quarantine_details", None)
